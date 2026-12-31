@@ -1,0 +1,1196 @@
+/*! Vajra v1.0.0 — sentence-simple, hacker-grade scripting language.
+ *  Works in the browser (window.Vajra) and in Node.js (node vajra.js run app.vj).
+ *  For authorized security testing, CTF and learning only.
+ */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) {
+    module.exports = api;
+    if (typeof require !== 'undefined' && require.main === module) {
+      api.cli(process.argv.slice(2)).catch(function (err) {
+        console.error('✖ ' + ((err && err.stack) || err));
+        process.exit(1);
+      });
+    }
+  } else {
+    root.Vajra = api;
+  }
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  const VERSION = '1.0.0';
+  const isNode = typeof process !== 'undefined' && !!(process.versions && process.versions.node);
+
+  // ---------------------------------------------------------------- errors
+  class VajraError extends Error {
+    constructor(message, line) { super(message); this.name = 'VajraError'; this.line = line || null; }
+  }
+  class ReturnSignal { constructor(value, line) { this.value = value; this.line = line; } }
+  class BreakSignal { constructor(line) { this.line = line; } }
+
+  // ---------------------------------------------------------------- helpers
+  function truthy(v) { return !(v === null || v === undefined || v === false || v === 0 || v === ''); }
+  function formatValue(v) {
+    if (v === null || v === undefined) return 'null';
+    if (typeof v === 'string') return v;
+    if (typeof v === 'number' || typeof v === 'boolean') return String(v);
+    if (Array.isArray(v)) return '[' + v.map(formatValue).join(', ') + ']';
+    if (v && v.__task) return '<task ' + v.name + '>';
+    if (v && v.__native) return '<built-in ' + v.name + '>';
+    if (typeof v === 'object') { try { return JSON.stringify(v); } catch (e) { return '[map]'; } }
+    return String(v);
+  }
+  function asText(v) { return (v === null || v === undefined) ? '' : formatValue(v); }
+  function deepEqual(a, b) {
+    if (a === b) return true;
+    if (typeof a !== typeof b || a === null || b === null) return false;
+    if (Array.isArray(a) || Array.isArray(b)) {
+      if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+      for (let i = 0; i < a.length; i++) if (!deepEqual(a[i], b[i])) return false;
+      return true;
+    }
+    if (typeof a === 'object') {
+      const ka = Object.keys(a), kb = Object.keys(b);
+      if (ka.length !== kb.length) return false;
+      for (const k of ka) if (!deepEqual(a[k], b[k])) return false;
+      return true;
+    }
+    return false;
+  }
+  function escHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function safeUrl(u) {
+    u = String(u).trim();
+    if (/^(https?:\/\/|mailto:|#|\/|[^:]+$)/i.test(u)) return u;
+    throw new VajraError(`Unsafe link: '${u}' — sirf http(s)://, mailto:, #, / ya relative path allowed hai`);
+  }
+  function utf8Bytes(str) { return new TextEncoder().encode(String(str)); }
+  function bytesToHex(bytes) {
+    let out = '';
+    for (let i = 0; i < bytes.length; i++) out += bytes[i].toString(16).padStart(2, '0');
+    return out;
+  }
+
+  // ---------------------------------------------------------------- hashing (pure JS, same in browser + Node)
+  const SHA256_K = new Uint32Array([
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+  ]);
+  function rotr(x, n) { return (x >>> n) | (x << (32 - n)); }
+  function sha256(str) {
+    const bytes = utf8Bytes(str);
+    const l = bytes.length;
+    const total = (((l + 8) >> 6) + 1) << 6;
+    const data = new Uint8Array(total);
+    data.set(bytes);
+    data[l] = 0x80;
+    const dv = new DataView(data.buffer);
+    const bitLen = l * 8;
+    dv.setUint32(total - 8, Math.floor(bitLen / 4294967296), false);
+    dv.setUint32(total - 4, bitLen >>> 0, false);
+    const H = new Uint32Array([0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19]);
+    const w = new Uint32Array(64);
+    for (let off = 0; off < total; off += 64) {
+      for (let i = 0; i < 16; i++) w[i] = dv.getUint32(off + i * 4, false);
+      for (let i = 16; i < 64; i++) {
+        const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+        const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+      }
+      let a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+      for (let i = 0; i < 64; i++) {
+        const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+        const ch = (e & f) ^ (~e & g);
+        const t1 = (h + S1 + ch + SHA256_K[i] + w[i]) >>> 0;
+        const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+        const maj = (a & b) ^ (a & c) ^ (b & c);
+        const t2 = (S0 + maj) >>> 0;
+        h = g; g = f; f = e; e = (d + t1) >>> 0;
+        d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+      }
+      H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0; H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
+      H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0; H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+    }
+    let out = '';
+    for (let i = 0; i < 8; i++) out += H[i].toString(16).padStart(8, '0');
+    return out;
+  }
+  const MD5_S = [7,12,17,22,7,12,17,22,7,12,17,22,7,12,17,22, 5,9,14,20,5,9,14,20,5,9,14,20,5,9,14,20, 4,11,16,23,4,11,16,23,4,11,16,23,4,11,16,23, 6,10,15,21,6,10,15,21,6,10,15,21,6,10,15,21];
+  const MD5_K = new Uint32Array(64);
+  for (let i = 0; i < 64; i++) MD5_K[i] = Math.floor(Math.abs(Math.sin(i + 1)) * 4294967296) >>> 0;
+  function rotl(x, n) { return ((x << n) | (x >>> (32 - n))) >>> 0; }
+  function md5(str) {
+    const bytes = utf8Bytes(str);
+    const l = bytes.length;
+    const total = (((l + 8) >> 6) + 1) << 6;
+    const data = new Uint8Array(total);
+    data.set(bytes);
+    data[l] = 0x80;
+    const dv = new DataView(data.buffer);
+    const bitLen = l * 8;
+    dv.setUint32(total - 8, bitLen >>> 0, true);
+    dv.setUint32(total - 4, Math.floor(bitLen / 4294967296), true);
+    let a0 = 0x67452301, b0 = 0xefcdab89, c0 = 0x98badcfe, d0 = 0x10325476;
+    const M = new Uint32Array(16);
+    for (let off = 0; off < total; off += 64) {
+      for (let i = 0; i < 16; i++) M[i] = dv.getUint32(off + i * 4, true);
+      let A = a0, B = b0, C = c0, D = d0;
+      for (let i = 0; i < 64; i++) {
+        let F, g;
+        if (i < 16) { F = (B & C) | (~B & D); g = i; }
+        else if (i < 32) { F = (D & B) | (~D & C); g = (5 * i + 1) % 16; }
+        else if (i < 48) { F = B ^ C ^ D; g = (3 * i + 5) % 16; }
+        else { F = C ^ (B | ~D); g = (7 * i) % 16; }
+        F = (F + A + MD5_K[i] + M[g]) >>> 0;
+        A = D; D = C; C = B;
+        B = (B + rotl(F, MD5_S[i])) >>> 0;
+      }
+      a0 = (a0 + A) >>> 0; b0 = (b0 + B) >>> 0; c0 = (c0 + C) >>> 0; d0 = (d0 + D) >>> 0;
+    }
+    const hexLE = w => { let s = ''; for (let i = 0; i < 4; i++) s += ((w >>> (i * 8)) & 0xff).toString(16).padStart(2, '0'); return s; };
+    return hexLE(a0) + hexLE(b0) + hexLE(c0) + hexLE(d0);
+  }
+
+  // ---------------------------------------------------------------- lexer
+  const KEYWORDS = new Set(['set', 'to', 'say', 'when', 'then', 'otherwise', 'else', 'end', 'while', 'repeat', 'times', 'for', 'in', 'task', 'with', 'give', 'try', 'catch', 'stop', 'scope', 'show', 'and', 'or', 'not', 'true', 'false', 'yes', 'no', 'null', 'nothing']);
+  const OPS = '+-*/%=<>!(){},:[]';
+
+  function tokenize(src) {
+    const tokens = [];
+    let i = 0, line = 1, depth = 0;
+    const n = src.length;
+    const push = (type, value, ln) => tokens.push({ type, value, line: ln });
+    while (i < n) {
+      const c = src[i];
+      if (c === ' ' || c === '\t' || c === '\r') { i++; continue; }
+      if (c === '\n') { if (depth === 0) push('nl', '\n', line); line++; i++; continue; }
+      if (c === '/' && src[i + 1] === '/') { while (i < n && src[i] !== '\n') i++; continue; }
+      if (c === '#') { while (i < n && src[i] !== '\n') i++; continue; }
+      if (c === ';') { if (depth === 0) push('nl', '\n', line); i++; continue; }
+      if (c >= '0' && c <= '9') {
+        const start = i;
+        while (i < n && src[i] >= '0' && src[i] <= '9') i++;
+        if (src[i] === '.' && src[i + 1] >= '0' && src[i + 1] <= '9') { i++; while (i < n && src[i] >= '0' && src[i] <= '9') i++; }
+        push('num', Number(src.slice(start, i)), line); continue;
+      }
+      if (c === '"' || c === "'") {
+        const q = c, startLine = line; i++;
+        let val = '', closed = false;
+        while (i < n) {
+          const ch = src[i];
+          if (ch === '\\') {
+            i++;
+            if (i >= n) break;
+            const e = src[i];
+            if (e === 'n') val += '\n'; else if (e === 't') val += '\t'; else if (e === 'r') val += '\r';
+            else if (e === '\\') val += '\\'; else if (e === '"') val += '"'; else if (e === "'") val += "'";
+            else val += e;
+            i++; continue;
+          }
+          if (ch === q) { i++; closed = true; break; }
+          if (ch === '\n') line++;
+          val += ch; i++;
+        }
+        if (!closed) throw new VajraError('String band nahi hui — closing quote ' + q + ' bhool gaye', startLine);
+        push('str', val, startLine); continue;
+      }
+      if (/[A-Za-z_]/.test(c)) {
+        const start = i;
+        while (i < n && /[A-Za-z0-9_]/.test(src[i])) i++;
+        const word = src.slice(start, i);
+        push(KEYWORDS.has(word) ? 'kw' : 'ident', word, line); continue;
+      }
+      const two = src.slice(i, i + 2);
+      if (two === '==' || two === '!=' || two === '<=' || two === '>=' || two === '&&' || two === '||') {
+        push('op', two, line); i += 2; continue;
+      }
+      if (OPS.includes(c) || c === '.') {
+        if (c === '(' || c === '[' || c === '{') depth++;
+        if (c === ')' || c === ']' || c === '}') depth = Math.max(0, depth - 1);
+        push('op', c, line); i++; continue;
+      }
+      throw new VajraError(`Ye character samajh nahi aaya: '${c}'`, line);
+    }
+    push('nl', '\n', line);
+    push('eof', null, line);
+    return tokens;
+  }
+
+  // ---------------------------------------------------------------- parser
+  function describeTok(t) {
+    if (!t || t.type === 'eof') return 'line ka end';
+    if (t.type === 'nl') return 'line ka end';
+    return `'${t.value}'`;
+  }
+  class Parser {
+    constructor(tokens) { this.tokens = tokens; this.i = 0; }
+    peek() { return this.tokens[this.i]; }
+    next() { return this.tokens[this.i++]; }
+    at(type, value) { const t = this.peek(); return t.type === type && (value === undefined || t.value === value); }
+    ate(type, value) { if (this.at(type, value)) return this.next(); return null; }
+    expect(type, value, msg) {
+      if (this.at(type, value)) return this.next();
+      const t = this.peek();
+      const want = value !== undefined ? `'${value}'` : type;
+      throw new VajraError(msg || `Yahan ${want} chahiye tha, par ${describeTok(t)} mila`, t.line);
+    }
+    skipNl() { while (this.at('nl')) this.next(); }
+    expectNl() {
+      if (this.at('nl')) { this.skipNl(); return; }
+      if (this.at('eof')) return;
+      const t = this.peek();
+      throw new VajraError(`Line ke end me extra cheez mili: ${describeTok(t)}`, t.line);
+    }
+    parseProgram() {
+      const body = [];
+      this.skipNl();
+      while (!this.at('eof')) { body.push(this.parseStatement()); this.skipNl(); }
+      return { type: 'Program', body };
+    }
+    parseBlock(stopWords) {
+      const body = [];
+      this.skipNl();
+      while (!this.at('eof')) {
+        if (this.peek().type === 'kw' && stopWords.includes(this.peek().value)) break;
+        body.push(this.parseStatement());
+        this.skipNl();
+      }
+      return body;
+    }
+    parseStatement() {
+      const t = this.peek();
+      if (t.type === 'kw') {
+        switch (t.value) {
+          case 'set': return this.parseSet();
+          case 'say': return this.parseSay('Say');
+          case 'show': return this.parseSay('Show');
+          case 'when': return this.parseWhen();
+          case 'while': return this.parseWhile();
+          case 'repeat': return this.parseRepeat();
+          case 'for': return this.parseFor();
+          case 'task': return this.parseTask();
+          case 'give': return this.parseGive();
+          case 'try': return this.parseTry();
+          case 'stop': this.next(); this.expectNl(); return { type: 'Stop', line: t.line };
+          case 'scope': return this.parseScope();
+        }
+      }
+      const nx = this.tokens[this.i + 1];
+      if (t.type === 'ident' && nx && nx.type === 'op' && nx.value === '=') {
+        const name = this.next().value; this.next();
+        const value = this.parseExpr();
+        this.expectNl();
+        return { type: 'Set', name, value, line: t.line };
+      }
+      const expr = this.parseExpr();
+      this.expectNl();
+      return { type: 'ExprStmt', expr, line: t.line };
+    }
+    parseSet() {
+      const line = this.next().line;
+      const nameTok = this.expect('ident', undefined, `'set' ke baad variable ka naam likho — jaise: set x 5`);
+      if (!this.ate('kw', 'to')) this.ate('op', '=');
+      const value = this.parseExpr();
+      this.expectNl();
+      return { type: 'Set', name: nameTok.value, value, line };
+    }
+    parseSay(kind) {
+      const line = this.next().line;
+      const args = [this.parseExpr()];
+      while (this.ate('op', ',')) args.push(this.parseExpr());
+      this.expectNl();
+      return { type: kind, args, line };
+    }
+    parseWhen() {
+      const line = this.next().line;
+      const test = this.parseExpr();
+      this.ate('kw', 'then');
+      this.expectNl();
+      const consequent = this.parseBlock(['otherwise', 'else', 'end']);
+      let alternate = [];
+      if (this.ate('kw', 'otherwise') || this.ate('kw', 'else')) {
+        this.expectNl();
+        alternate = this.parseBlock(['end']);
+      }
+      this.expect('kw', 'end', `'when' ko band karne ke liye 'end' likho`);
+      this.expectNl();
+      return { type: 'When', test, consequent, alternate, line };
+    }
+    parseWhile() {
+      const line = this.next().line;
+      const test = this.parseExpr();
+      this.expectNl();
+      const body = this.parseBlock(['end']);
+      this.expect('kw', 'end', `'while' ko band karne ke liye 'end' likho`);
+      this.expectNl();
+      return { type: 'While', test, body, line };
+    }
+    parseRepeat() {
+      const line = this.next().line;
+      const count = this.parseExpr();
+      this.ate('kw', 'times');
+      this.expectNl();
+      const body = this.parseBlock(['end']);
+      this.expect('kw', 'end', `'repeat' ko band karne ke liye 'end' likho`);
+      this.expectNl();
+      return { type: 'Repeat', count, body, line };
+    }
+    parseFor() {
+      const line = this.next().line;
+      const nameTok = this.expect('ident', undefined, `'for' ke baad naam likho — jaise: for item in list`);
+      this.expect('kw', 'in', `'for' me 'in' chahiye — jaise: for item in list`);
+      const iter = this.parseExpr();
+      this.expectNl();
+      const body = this.parseBlock(['end']);
+      this.expect('kw', 'end', `'for' ko band karne ke liye 'end' likho`);
+      this.expectNl();
+      return { type: 'For', name: nameTok.value, iter, body, line };
+    }
+    parseTask() {
+      const line = this.next().line;
+      const nameTok = this.expect('ident', undefined, `'task' ke baad function ka naam likho — jaise: task add with a b`);
+      const params = [];
+      if (this.ate('kw', 'with')) {
+        while (!this.at('nl') && !this.at('eof')) {
+          if (this.ate('op', ',')) continue;
+          params.push(this.expect('ident', undefined, `'with' ke baad parameter ka naam likho`).value);
+        }
+      }
+      this.expectNl();
+      const body = this.parseBlock(['end']);
+      this.expect('kw', 'end', `'task' ko band karne ke liye 'end' likho`);
+      this.expectNl();
+      return { type: 'Task', name: nameTok.value, params, body, line };
+    }
+    parseGive() {
+      const line = this.next().line;
+      if (this.at('nl') || this.at('eof')) { this.expectNl(); return { type: 'Give', value: null, line }; }
+      const value = this.parseExpr();
+      this.expectNl();
+      return { type: 'Give', value, line };
+    }
+    parseTry() {
+      const line = this.next().line;
+      this.expectNl();
+      const body = this.parseBlock(['catch', 'end']);
+      let errName = 'err', handler = [];
+      if (this.ate('kw', 'catch')) {
+        if (this.at('ident')) errName = this.next().value;
+        this.expectNl();
+        handler = this.parseBlock(['end']);
+      }
+      this.expect('kw', 'end', `'try' ko band karne ke liye 'end' likho`);
+      this.expectNl();
+      return { type: 'Try', body, errName, handler, line };
+    }
+    parseScope() {
+      const line = this.next().line;
+      const targets = [this.parseExpr()];
+      while (this.ate('op', ',')) targets.push(this.parseExpr());
+      this.expectNl();
+      return { type: 'Scope', targets, line };
+    }
+    parseExpr() { return this.parseOr(); }
+    parseOr() {
+      let left = this.parseAnd();
+      while (this.at('kw', 'or') || this.at('op', '||')) {
+        const line = this.next().line;
+        left = { type: 'Logical', op: 'or', left, right: this.parseAnd(), line };
+      }
+      return left;
+    }
+    parseAnd() {
+      let left = this.parseNot();
+      while (this.at('kw', 'and') || this.at('op', '&&')) {
+        const line = this.next().line;
+        left = { type: 'Logical', op: 'and', left, right: this.parseNot(), line };
+      }
+      return left;
+    }
+    parseNot() {
+      if (this.at('kw', 'not') || this.at('op', '!')) {
+        const t = this.next();
+        return { type: 'Unary', op: 'not', expr: this.parseNot(), line: t.line };
+      }
+      return this.parseComparison();
+    }
+    parseComparison() {
+      let left = this.parseTerm();
+      while (this.peek().type === 'op' && ['==', '!=', '<', '<=', '>', '>='].includes(this.peek().value)) {
+        const t = this.next();
+        left = { type: 'Binary', op: t.value, left, right: this.parseTerm(), line: t.line };
+      }
+      return left;
+    }
+    parseTerm() {
+      let left = this.parseFactor();
+      while (this.peek().type === 'op' && ['+', '-'].includes(this.peek().value)) {
+        const t = this.next();
+        left = { type: 'Binary', op: t.value, left, right: this.parseFactor(), line: t.line };
+      }
+      return left;
+    }
+    parseFactor() {
+      let left = this.parseUnary();
+      while (this.peek().type === 'op' && ['*', '/', '%'].includes(this.peek().value)) {
+        const t = this.next();
+        left = { type: 'Binary', op: t.value, left, right: this.parseUnary(), line: t.line };
+      }
+      return left;
+    }
+    parseUnary() {
+      if (this.peek().type === 'op' && this.peek().value === '-') {
+        const t = this.next();
+        return { type: 'Unary', op: 'neg', expr: this.parseUnary(), line: t.line };
+      }
+      return this.parsePostfix();
+    }
+    parsePostfix() {
+      let expr = this.parsePrimary();
+      while (true) {
+        if (this.at('op', '(')) {
+          const line = this.next().line;
+          const args = [];
+          if (!this.at('op', ')')) {
+            args.push(this.parseExpr());
+            while (this.ate('op', ',')) args.push(this.parseExpr());
+          }
+          this.expect('op', ')', `Arguments band karne ke liye ')' chahiye`);
+          expr = { type: 'Call', callee: expr, args, line };
+        } else if (this.at('op', '.')) {
+          const line = this.next().line;
+          const pt = this.peek();
+          if (pt.type !== 'ident' && pt.type !== 'kw') throw new VajraError(`'.' ke baad property ka naam chahiye`, line);
+          this.next();
+          expr = { type: 'Member', object: expr, property: pt.value, line };
+        } else if (this.at('op', '[')) {
+          const line = this.next().line;
+          const index = this.parseExpr();
+          this.expect('op', ']', `Index band karne ke liye ']' chahiye`);
+          expr = { type: 'Index', object: expr, index, line };
+        } else break;
+      }
+      return expr;
+    }
+    parsePrimary() {
+      const t = this.peek();
+      if (t.type === 'num' || t.type === 'str') { this.next(); return { type: 'Literal', value: t.value, line: t.line }; }
+      if (t.type === 'kw') {
+        if (t.value === 'true' || t.value === 'yes') { this.next(); return { type: 'Literal', value: true, line: t.line }; }
+        if (t.value === 'false' || t.value === 'no') { this.next(); return { type: 'Literal', value: false, line: t.line }; }
+        if (t.value === 'null' || t.value === 'nothing') { this.next(); return { type: 'Literal', value: null, line: t.line }; }
+      }
+      if (t.type === 'ident') { this.next(); return { type: 'Ident', name: t.value, line: t.line }; }
+      if (this.at('op', '(')) { this.next(); const e = this.parseExpr(); this.expect('op', ')', `Bracket band karne ke liye ')' chahiye`); return e; }
+      if (this.at('op', '[')) {
+        const line = this.next().line, items = [];
+        if (!this.at('op', ']')) {
+          items.push(this.parseExpr());
+          while (this.ate('op', ',')) { if (this.at('op', ']')) break; items.push(this.parseExpr()); }
+        }
+        this.expect('op', ']', `List band karne ke liye ']' chahiye`);
+        return { type: 'List', items, line };
+      }
+      if (this.at('op', '{')) {
+        const line = this.next().line, entries = [];
+        while (!this.at('op', '}')) {
+          const kt = this.peek();
+          let key;
+          if (kt.type === 'ident' || kt.type === 'kw' || kt.type === 'str') { key = kt.value; this.next(); }
+          else throw new VajraError(`Map me key ke liye naam ya string chahiye — jaise {name: "Purav"}`, kt.line);
+          this.expect('op', ':', `Map me key ke baad ':' chahiye — jaise {name: "Purav"}`);
+          entries.push([key, this.parseExpr()]);
+          if (this.ate('op', ',')) continue;
+          break;
+        }
+        this.expect('op', '}', `Map band karne ke liye '}' chahiye`);
+        return { type: 'Map', entries, line };
+      }
+      throw new VajraError(t.type === 'nl' ? `Yahan kuch expression chahiye tha` : `Ye samajh nahi aaya: ${describeTok(t)}`, t.line);
+    }
+  }
+  function parse(tokens) { return new Parser(tokens).parseProgram(); }
+
+  // ---------------------------------------------------------------- interpreter
+  class Environment {
+    constructor(parent) { this.parent = parent; this.vars = Object.create(null); }
+    define(name, value) { this.vars[name] = value; }
+    assign(name, value) {
+      let e = this;
+      while (e) { if (name in e.vars) { e.vars[name] = value; return; } e = e.parent; }
+      this.vars[name] = value;
+    }
+    get(name, line) {
+      let e = this;
+      while (e) { if (name in e.vars) return e.vars[name]; e = e.parent; }
+      throw new VajraError(`'${name}' abhi tak set nahi kiya — pehle likho: set ${name} ...`, line);
+    }
+  }
+  function getMember(obj, prop, line) {
+    if (obj === null || obj === undefined) throw new VajraError(`'.${prop}' lene ke liye value null hai`, line);
+    if (typeof obj === 'string') {
+      if (prop === 'length' || prop === 'len') return obj.length;
+      throw new VajraError(`String me '${prop}' property nahi hoti`, line);
+    }
+    if (typeof obj === 'object') {
+      if (Array.isArray(obj) && (prop === 'length' || prop === 'len')) return obj.length;
+      if (Object.prototype.hasOwnProperty.call(obj, prop)) return obj[prop];
+      throw new VajraError(`'${prop}' naam ki property nahi mili`, line);
+    }
+    throw new VajraError(`'${prop}' property lene ke liye ye value object nahi hai`, line);
+  }
+  function getIndex(obj, idx, line) {
+    if (Array.isArray(obj) || typeof obj === 'string') {
+      if (typeof idx !== 'number' || !Number.isInteger(idx)) throw new VajraError(`Index number hona chahiye`, line);
+      const i = idx < 0 ? obj.length + idx : idx;
+      if (i < 0 || i >= obj.length) return null;
+      return obj[i];
+    }
+    if (obj && typeof obj === 'object') {
+      if (idx === null || idx === undefined) return null;
+      const k = String(idx);
+      return Object.prototype.hasOwnProperty.call(obj, k) ? obj[k] : null;
+    }
+    throw new VajraError(`Index sirf list, string ya map par chalta hai`, line);
+  }
+
+  class Interpreter {
+    constructor(ctx) { this.ctx = ctx; this.global = ctx.global; }
+    tick(line) {
+      if (++this.ctx.steps > this.ctx.maxSteps) {
+        throw new VajraError(`Script bahut lambi ho gayi (step limit ${this.ctx.maxSteps}) — infinite loop ho sakta hai`, line);
+      }
+    }
+    async execBlock(stmts, env) {
+      for (const s of stmts) await this.execStmt(s, env);
+    }
+    async execStmt(node, env) {
+      this.tick(node.line);
+      switch (node.type) {
+        case 'Set': {
+          const v = await this.evalExpr(node.value, env);
+          env.assign(node.name, v);
+          return;
+        }
+        case 'ExprStmt': await this.evalExpr(node.expr, env); return;
+        case 'Say': {
+          const parts = [];
+          for (const a of node.args) parts.push(formatValue(await this.evalExpr(a, env)));
+          this.ctx.output.push(parts.join(' '));
+          return;
+        }
+        case 'Show': {
+          const parts = [];
+          for (const a of node.args) parts.push(asText(await this.evalExpr(a, env)));
+          const html = parts.join('\n');
+          this.ctx.preview = html;
+          if (this.ctx.onPreview) await this.ctx.onPreview(html);
+          return;
+        }
+        case 'When': {
+          if (truthy(await this.evalExpr(node.test, env))) await this.execBlock(node.consequent, env);
+          else await this.execBlock(node.alternate, env);
+          return;
+        }
+        case 'While': {
+          while (truthy(await this.evalExpr(node.test, env))) {
+            this.tick(node.line);
+            try { await this.execBlock(node.body, env); }
+            catch (e) { if (e instanceof BreakSignal) break; throw e; }
+          }
+          return;
+        }
+        case 'Repeat': {
+          const n = await this.evalExpr(node.count, env);
+          if (typeof n !== 'number' || !Number.isFinite(n) || n < 0) throw new VajraError(`'repeat' ke baad 0 ya bada number chahiye`, node.line);
+          for (let k = 0; k < Math.floor(n); k++) {
+            this.tick(node.line);
+            try { await this.execBlock(node.body, env); }
+            catch (e) { if (e instanceof BreakSignal) break; throw e; }
+          }
+          return;
+        }
+        case 'For': {
+          const it = await this.evalExpr(node.iter, env);
+          let items;
+          if (Array.isArray(it)) items = it;
+          else if (typeof it === 'string') items = Array.from(it);
+          else if (it && typeof it === 'object' && !it.__task && !it.__native) items = Object.keys(it);
+          else throw new VajraError(`'for' ke liye list, string ya map chahiye`, node.line);
+          for (const item of items) {
+            this.tick(node.line);
+            env.define(node.name, item);
+            try { await this.execBlock(node.body, env); }
+            catch (e) { if (e instanceof BreakSignal) break; throw e; }
+          }
+          return;
+        }
+        case 'Task': {
+          env.define(node.name, { __task: true, name: node.name, params: node.params, body: node.body, closure: env, line: node.line });
+          return;
+        }
+        case 'Give': {
+          const v = node.value ? await this.evalExpr(node.value, env) : null;
+          throw new ReturnSignal(v, node.line);
+        }
+        case 'Stop': throw new BreakSignal(node.line);
+        case 'Try': {
+          try { await this.execBlock(node.body, env); }
+          catch (e) {
+            if (e instanceof VajraError) {
+              env.define(node.errName, e.line ? `Line ${e.line}: ${e.message}` : e.message);
+              await this.execBlock(node.handler, env);
+            } else throw e;
+          }
+          return;
+        }
+        case 'Scope': {
+          for (const t of node.targets) {
+            const v = await this.evalExpr(t, env);
+            if (typeof v !== 'string' || !v.trim()) throw new VajraError(`'scope' me target string likho — jaise: scope "lab.local"`, node.line);
+            this.ctx.scopes.push(v.trim().toLowerCase());
+          }
+          return;
+        }
+        default:
+          throw new VajraError(`Internal: unknown statement ${node.type}`, node.line);
+      }
+    }
+    async evalExpr(node, env) {
+      switch (node.type) {
+        case 'Literal': return node.value;
+        case 'List': { const arr = []; for (const it of node.items) arr.push(await this.evalExpr(it, env)); return arr; }
+        case 'Map': { const obj = {}; for (const [k, v] of node.entries) obj[k] = await this.evalExpr(v, env); return obj; }
+        case 'Ident': return env.get(node.name, node.line);
+        case 'Unary': {
+          const v = await this.evalExpr(node.expr, env);
+          if (node.op === 'not') return !truthy(v);
+          if (typeof v !== 'number') throw new VajraError(`'-' sirf number par chalta hai`, node.line);
+          return -v;
+        }
+        case 'Logical': {
+          const l = await this.evalExpr(node.left, env);
+          if (node.op === 'and') return truthy(l) ? await this.evalExpr(node.right, env) : l;
+          return truthy(l) ? l : await this.evalExpr(node.right, env);
+        }
+        case 'Binary': return this.binary(node, env);
+        case 'Member': return getMember(await this.evalExpr(node.object, env), node.property, node.line);
+        case 'Index': return getIndex(await this.evalExpr(node.object, env), await this.evalExpr(node.index, env), node.line);
+        case 'Call': {
+          const callee = await this.evalExpr(node.callee, env);
+          const args = [];
+          for (const a of node.args) args.push(await this.evalExpr(a, env));
+          return await this.callValue(callee, args, node.line);
+        }
+      }
+      throw new VajraError(`Internal: unknown expression ${node.type}`, node.line);
+    }
+    async binary(node, env) {
+      const a = await this.evalExpr(node.left, env);
+      const b = await this.evalExpr(node.right, env);
+      const op = node.op, line = node.line;
+      switch (op) {
+        case '+':
+          if (typeof a === 'number' && typeof b === 'number') return a + b;
+          if (typeof a === 'string' || typeof b === 'string') return formatValue(a) + formatValue(b);
+          if (Array.isArray(a) && Array.isArray(b)) return a.concat(b);
+          throw new VajraError(`'+' ke liye dono number ya string hone chahiye`, line);
+        case '-': case '*': case '/': case '%': {
+          if (typeof a !== 'number' || typeof b !== 'number') throw new VajraError(`'${op}' sirf numbers par chalta hai`, line);
+          if ((op === '/' || op === '%') && b === 0) throw new VajraError(`0 se ${op === '/' ? 'divide' : 'modulo'} nahi kar sakte`, line);
+          if (op === '-') return a - b;
+          if (op === '*') return a * b;
+          if (op === '/') return a / b;
+          return a % b;
+        }
+        case '==': return deepEqual(a, b);
+        case '!=': return !deepEqual(a, b);
+        case '<': case '<=': case '>': case '>=': {
+          const nums = typeof a === 'number' && typeof b === 'number';
+          const strs = typeof a === 'string' && typeof b === 'string';
+          if (!nums && !strs) throw new VajraError(`'${op}' ke liye dono number ya dono string chahiye`, line);
+          if (op === '<') return a < b;
+          if (op === '<=') return a <= b;
+          if (op === '>') return a > b;
+          return a >= b;
+        }
+      }
+      throw new VajraError(`Internal: unknown operator ${op}`, line);
+    }
+    async callValue(fn, args, line) {
+      if (fn && fn.__native) {
+        try { return await fn.fn(args, this.ctx, line); }
+        catch (e) { if (e instanceof VajraError && !e.line) e.line = line; throw e; }
+      }
+      if (fn && fn.__task) {
+        if (args.length !== fn.params.length) {
+          throw new VajraError(`'${fn.name}' ko ${fn.params.length} argument chahiye the, mile ${args.length}`, line);
+        }
+        if (++this.ctx.depth > this.ctx.maxDepth) {
+          this.ctx.depth--;
+          throw new VajraError(`Recursion bahut gehra ho gaya (limit ${this.ctx.maxDepth})`, line);
+        }
+        const callEnv = new Environment(fn.closure);
+        fn.params.forEach((p, i) => callEnv.define(p, args[i]));
+        try {
+          await this.execBlock(fn.body, callEnv);
+          return null;
+        } catch (e) {
+          if (e instanceof ReturnSignal) return e.value;
+          throw e;
+        } finally { this.ctx.depth--; }
+      }
+      throw new VajraError(`Ye function nahi hai, isliye call nahi kar sakte`, line);
+    }
+  }
+
+  function createSession(opts) {
+    opts = opts || {};
+    const g = typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : null);
+    const ctx = {
+      output: [], preview: null, scopes: [], steps: 0, depth: 0,
+      maxSteps: opts.maxSteps || 2000000, maxDepth: opts.maxDepth || 200,
+      onPreview: opts.onPreview || null, args: Array.isArray(opts.args) ? opts.args : [],
+      fetchImpl: opts.fetchImpl || (typeof fetch === 'function' ? fetch.bind(g) : null)
+    };
+    ctx.global = makeGlobals(ctx);
+    const interp = new Interpreter(ctx);
+    async function runSource(source) {
+      ctx.steps = 0; ctx.depth = 0;
+      try {
+        const ast = parse(tokenize(String(source)));
+        await interp.execBlock(ast.body, interp.global);
+        return { output: ctx.output.splice(0), preview: ctx.preview, error: null };
+      } catch (e) {
+        let error;
+        if (e instanceof VajraError) error = { message: e.message, line: e.line || null };
+        else if (e instanceof ReturnSignal) error = { message: `'give' sirf 'task' ke andar chal sakta hai`, line: e.line || null };
+        else if (e instanceof BreakSignal) error = { message: `'stop' sirf loop ke andar chal sakta hai`, line: e.line || null };
+        else error = { message: 'Internal error: ' + ((e && e.message) || String(e)), line: null };
+        return { output: ctx.output.splice(0), preview: ctx.preview, error };
+      }
+    }
+    return { run: runSource, ctx };
+  }
+  function run(source, opts) { return createSession(opts).run(source); }
+
+  // ---------------------------------------------------------------- built-ins
+  function need(args, min, max, name, line) {
+    if (args.length < min || args.length > max) {
+      const want = min === max ? `${min}` : `${min} se ${max}`;
+      throw new VajraError(`'${name}' ko ${want} argument chahiye, mile ${args.length}`, line);
+    }
+  }
+  function reqNum(v, name, line) {
+    if (typeof v !== 'number' || Number.isNaN(v)) throw new VajraError(`'${name}' ko number chahiye`, line);
+    return v;
+  }
+  function reqStr(v, name, line) {
+    if (typeof v !== 'string') throw new VajraError(`'${name}' ko string chahiye`, line);
+    return v;
+  }
+  function checkScope(ctx, url, line) {
+    let u;
+    try { u = new URL(String(url)); } catch (e) { throw new VajraError(`URL galat hai: '${url}' — poora URL do jaise https://example.com/path`, line); }
+    if (u.protocol !== 'http:' && u.protocol !== 'https:') throw new VajraError(`Sirf http/https URLs allowed hain`, line);
+    const host = u.hostname.toLowerCase();
+    if (!ctx.scopes.length) {
+      throw new VajraError(`Scope guard: pehle authorized target declare karo — jaise: scope "${host}"`, line);
+    }
+    const ok = ctx.scopes.some(p => {
+      let q = p.replace(/^[a-z]+:\/\//, '').split('/')[0].split(':')[0];
+      if (q.startsWith('*.')) { const base = q.slice(2); return host === base || host.endsWith('.' + base); }
+      return host === q || host.endsWith('.' + q);
+    });
+    if (!ok) throw new VajraError(`Scope guard ne block kiya: '${host}' allowed scope me nahi hai (allowed: ${ctx.scopes.join(', ')})`, line);
+  }
+  function b64enc(str) {
+    const bytes = utf8Bytes(str);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+  function b64dec(str) {
+    let bin;
+    try { bin = atob(String(str).trim()); } catch (e) { throw new VajraError(`Base64 galat hai`, null); }
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+  function unhexStr(s) {
+    s = String(s).trim();
+    if (!/^[0-9a-fA-F]*$/.test(s) || s.length % 2) throw new VajraError(`Hex galat hai`, null);
+    const bytes = new Uint8Array(s.length / 2);
+    for (let i = 0; i < bytes.length; i++) bytes[i] = parseInt(s.substr(i * 2, 2), 16);
+    return new TextDecoder().decode(bytes);
+  }
+  function nodeFs() {
+    if (!isNode) throw new VajraError(`file module sirf CLI (Node.js) me chalta hai — browser me nahi`, null);
+    return require('fs');
+  }
+  function makeNative(name, min, max, fn) {
+    return { __native: true, name, fn: async (args, ctx, line) => { need(args, min, max, name, line); return await fn(args, ctx, line); } };
+  }
+
+  function makeHashModule() {
+    return {
+      md5: makeNative('hash.md5', 1, 1, a => md5(asText(a[0]))),
+      sha256: makeNative('hash.sha256', 1, 1, a => sha256(asText(a[0])))
+    };
+  }
+  function makeEncodeModule() {
+    return {
+      base64: makeNative('encode.base64', 1, 1, a => b64enc(asText(a[0]))),
+      unbase64: makeNative('encode.unbase64', 1, 1, a => b64dec(asText(a[0]))),
+      hex: makeNative('encode.hex', 1, 1, a => bytesToHex(utf8Bytes(asText(a[0])))),
+      unhex: makeNative('encode.unhex', 1, 1, a => unhexStr(asText(a[0]))),
+      url: makeNative('encode.url', 1, 1, a => encodeURIComponent(asText(a[0]))),
+      unurl: makeNative('encode.unurl', 1, 1, a => { try { return decodeURIComponent(asText(a[0])); } catch (e) { throw new VajraError(`URL encoding galat hai`, null); } }),
+      html: makeNative('encode.html', 1, 1, a => escHtml(asText(a[0])))
+    };
+  }
+  function makeJsonModule() {
+    return {
+      parse: makeNative('json.parse', 1, 1, a => { try { return JSON.parse(reqStr(a[0], 'json.parse', null)); } catch (e) { if (e instanceof VajraError) throw e; throw new VajraError(`JSON galat hai: ${e.message}`, null); } }),
+      build: makeNative('json.build', 1, 2, a => JSON.stringify(a[0], null, a[1] ? 2 : 0))
+    };
+  }
+  function makeRegexModule() {
+    const compile = (p, flags) => { try { return new RegExp(String(p), flags); } catch (e) { throw new VajraError(`Regex pattern galat hai: ${e.message}`, null); } };
+    return {
+      test: makeNative('regex.test', 2, 2, a => compile(a[0], '').test(asText(a[1]))),
+      find: makeNative('regex.find', 2, 2, a => { const m = asText(a[1]).match(compile(a[0], '')); return m ? m[0] : null; }),
+      all: makeNative('regex.all', 2, 2, a => { const m = asText(a[1]).match(compile(a[0], 'g')); return m || []; }),
+      replace: makeNative('regex.replace', 3, 3, a => asText(a[1]).replace(compile(a[0], 'g'), asText(a[2])))
+    };
+  }
+  function makeMathModule() {
+    const num = (name, fn, n) => makeNative('math.' + name, n, n, a => fn(...a.map((x, i) => reqNum(x, 'math.' + name, null))));
+    return {
+      abs: num('abs', Math.abs, 1), floor: num('floor', Math.floor, 1), ceil: num('ceil', Math.ceil, 1),
+      round: num('round', Math.round, 1), sqrt: num('sqrt', Math.sqrt, 1),
+      pow: num('pow', Math.pow, 2), min: num('min', Math.min, 2), max: num('max', Math.max, 2),
+      random: makeNative('math.random', 0, 0, () => Math.random())
+    };
+  }
+  function makeHttpModule() {
+    async function request(ctx, url, opts, line) {
+      checkScope(ctx, url, line);
+      if (!ctx.fetchImpl) throw new VajraError(`Is environment me http available nahi hai`, line);
+      let res;
+      try { res = await ctx.fetchImpl(url, opts); }
+      catch (e) { throw new VajraError(`Request fail hui: ${(e && e.message) || e} (browser me CORS ya network block ho sakta hai)`, line); }
+      const body = await res.text();
+      const headers = {};
+      try { res.headers.forEach((v, k) => { headers[k] = v; }); } catch (e) {}
+      return { status: res.status, ok: res.ok, body, url: res.url || url, headers };
+    }
+    function headersOf(v) {
+      const h = {};
+      if (v && typeof v === 'object' && !Array.isArray(v)) for (const k of Object.keys(v)) h[k] = asText(v[k]);
+      return h;
+    }
+    return {
+      get: makeNative('http.get', 1, 2, async (a, ctx, line) => {
+        const url = reqStr(a[0], 'http.get', line);
+        return await request(ctx, url, { method: 'GET', headers: headersOf(a[1]) }, line);
+      }),
+      post: makeNative('http.post', 1, 3, async (a, ctx, line) => {
+        const url = reqStr(a[0], 'http.post', line);
+        const headers = headersOf(a[2]);
+        let body = '';
+        if (a[1] !== undefined && a[1] !== null) {
+          if (typeof a[1] === 'object') {
+            body = JSON.stringify(a[1]);
+            if (!Object.keys(headers).some(k => k.toLowerCase() === 'content-type')) headers['content-type'] = 'application/json';
+          } else body = asText(a[1]);
+        }
+        return await request(ctx, url, { method: 'POST', headers, body }, line);
+      })
+    };
+  }
+  function makeFileModule() {
+    return {
+      read: makeNative('file.read', 1, 1, a => {
+        const p = reqStr(a[0], 'file.read', null);
+        try { return nodeFs().readFileSync(p, 'utf8'); } catch (e) { throw new VajraError(`File nahi padh paye: ${p} (${e.code || e.message})`, null); }
+      }),
+      write: makeNative('file.write', 2, 2, a => {
+        const p = reqStr(a[0], 'file.write', null);
+        try { nodeFs().writeFileSync(p, asText(a[1]), 'utf8'); return true; } catch (e) { throw new VajraError(`File nahi likh paye: ${p} (${e.message})`, null); }
+      }),
+      exists: makeNative('file.exists', 1, 1, a => nodeFs().existsSync(reqStr(a[0], 'file.exists', null)))
+    };
+  }
+
+  const BASE_CSS = `
+:root{--bg:#060913;--text:#e9eefc;--muted:#93a1bd;--line:rgba(255,255,255,.1);--card:rgba(255,255,255,.055);--brand:#7c5cff;--brand2:#22d3ee;--ok:#34d399}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text);line-height:1.65;min-height:100vh;padding:36px 18px;background:radial-gradient(1100px 560px at 8% -10%,rgba(124,92,255,.28),transparent 60%),radial-gradient(900px 500px at 108% 8%,rgba(34,211,238,.2),transparent 55%),var(--bg)}
+.vj-wrap{max-width:1040px;margin:0 auto}
+.vj-hero{text-align:center;padding:46px 12px 34px}
+.vj-badge{display:inline-block;padding:6px 14px;border:1px solid var(--line);border-radius:999px;font-size:13px;color:var(--muted);background:var(--card);margin-bottom:18px}
+.vj-h1{font-size:clamp(32px,5vw,56px);letter-spacing:-.03em;line-height:1.08;margin-bottom:14px;background:linear-gradient(90deg,#fff,#b9c6ff 42%,#67e8f9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.vj-h2{font-size:clamp(24px,3.4vw,34px);letter-spacing:-.02em;margin-bottom:10px}
+.vj-h3{font-size:19px;margin-bottom:8px}
+.vj-p{color:var(--muted);margin-bottom:14px}
+.vj-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin:20px 0}
+.vj-stack{display:flex;flex-direction:column;gap:16px}
+.vj-card{background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.03));border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.vj-card h3{margin-bottom:8px;font-size:18px}
+.vj-card p{color:var(--muted);font-size:14.5px}
+.vj-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 22px;border-radius:12px;border:1px solid transparent;background:linear-gradient(135deg,var(--brand),#4f8cff 55%,var(--brand2));color:#fff;font-weight:700;font-size:15px;text-decoration:none;cursor:pointer;transition:transform .15s,box-shadow .15s;box-shadow:0 10px 30px rgba(124,92,255,.35);margin:6px 8px 6px 0}
+.vj-btn:hover{transform:translateY(-2px);box-shadow:0 16px 40px rgba(124,92,255,.45)}
+.vj-btn.ghost{background:var(--card);border-color:var(--line);color:var(--text);box-shadow:none}
+.vj-btn.ghost:hover{border-color:rgba(255,255,255,.28)}
+.vj-input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.32);color:var(--text);font:inherit;font-size:15px;margin:6px 0 14px;outline:none;transition:border-color .15s,box-shadow .15s}
+.vj-input:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(124,92,255,.25)}
+.vj-label{display:block;font-size:13px;color:var(--muted);font-weight:600}
+.vj-form{display:flex;flex-direction:column}
+.vj-list{padding-left:20px;color:var(--muted);margin:8px 0 16px}
+.vj-list li{margin:5px 0}
+.vj-code{background:rgba(0,0,0,.45);border:1px solid var(--line);border-radius:14px;padding:16px;overflow:auto;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.6;color:#c7d2fe;margin:12px 0;white-space:pre-wrap}
+.vj-table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14.5px}
+.vj-table th,.vj-table td{padding:11px 14px;border-bottom:1px solid var(--line);text-align:left}
+.vj-table th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.vj-tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(52,211,153,.15);color:var(--ok);border:1px solid rgba(52,211,153,.35)}
+.vj-a{color:#a5b4fc;text-decoration:none;font-weight:600}
+.vj-a:hover{text-decoration:underline}
+.vj-footer{text-align:center;color:var(--muted);font-size:13px;margin-top:44px;padding-top:20px;border-top:1px solid var(--line)}
+.vj-center{text-align:center}
+`;
+
+  function makeWebModule() {
+    const N = (name, min, max, fn) => makeNative('web.' + name, min, max, fn);
+    const flat = items => { const out = []; for (const x of items) { if (Array.isArray(x)) for (const y of x) out.push(asText(y)); else out.push(asText(x)); } return out; };
+    const attr = v => escHtml(asText(v));
+    return {
+      page: N('page', 2, 3, a => {
+        const title = escHtml(asText(a[0]));
+        const body = asText(a[1]);
+        const extra = a[2] ? String(a[2]).replace(/<\/style/gi, '<\\/style') : '';
+        return '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>' + title + '</title>\n<style>' + BASE_CSS + extra + '</style>\n</head>\n<body>\n<div class="vj-wrap">\n' + body + '\n</div>\n</body>\n</html>';
+      }),
+      hero: N('hero', 3, 4, a => {
+        let out = '<section class="vj-hero">';
+        if (asText(a[0])) out += '<span class="vj-badge">' + escHtml(asText(a[0])) + '</span>';
+        out += '<h1 class="vj-h1">' + escHtml(asText(a[1])) + '</h1>';
+        out += '<p class="vj-p">' + escHtml(asText(a[2])) + '</p>';
+        if (a[3] !== undefined && a[3] !== null && asText(a[3])) out += '<div>' + asText(a[3]) + '</div>';
+        return out + '</section>';
+      }),
+      heading: N('heading', 1, 2, a => {
+        const lvl = a[1] === undefined ? 2 : Math.max(1, Math.min(3, Math.floor(reqNum(a[1], 'web.heading', null))));
+        return '<h' + lvl + ' class="vj-h' + lvl + '">' + escHtml(asText(a[0])) + '</h' + lvl + '>';
+      }),
+      p: N('p', 1, 1, a => '<p class="vj-p">' + escHtml(asText(a[0])) + '</p>'),
+      text: N('text', 1, 1, a => '<p class="vj-p">' + escHtml(asText(a[0])) + '</p>'),
+      card: N('card', 1, 2, a => {
+        if (a.length === 1) return '<div class="vj-card">' + asText(a[0]) + '</div>';
+        return '<div class="vj-card"><h3>' + escHtml(asText(a[0])) + '</h3>' + asText(a[1]) + '</div>';
+      }),
+      grid: N('grid', 0, 50, a => '<div class="vj-grid">' + flat(a).join('\n') + '</div>'),
+      stack: N('stack', 0, 50, a => '<div class="vj-stack">' + flat(a).join('\n') + '</div>'),
+      button: N('button', 1, 3, a => {
+        const cls = 'vj-btn' + (a[2] === 'ghost' ? ' ghost' : '');
+        if (a[1] === undefined || a[1] === null || a[1] === '') return '<button class="' + cls + '" type="button">' + escHtml(asText(a[0])) + '</button>';
+        return '<a class="' + cls + '" href="' + attr(safeUrl(asText(a[1]))) + '">' + escHtml(asText(a[0])) + '</a>';
+      }),
+      link: N('link', 2, 2, a => '<a class="vj-a" href="' + attr(safeUrl(asText(a[1]))) + '" target="_blank" rel="noopener">' + escHtml(asText(a[0])) + '</a>'),
+      input: N('input', 2, 4, a => {
+        const types = ['text', 'email', 'password', 'number', 'search', 'tel', 'url', 'date'];
+        const type = a[2] === undefined ? 'text' : asText(a[2]).toLowerCase();
+        if (!types.includes(type)) throw new VajraError(`web.input type galat hai — allowed: ${types.join(', ')}`, null);
+        const label = asText(a[0]);
+        const name = asText(a[1]);
+        const ph = a[3] === undefined ? '' : asText(a[3]);
+        return (label ? '<label class="vj-label">' + escHtml(label) + '</label>' : '') + '<input class="vj-input" name="' + attr(name) + '" type="' + type + '" placeholder="' + attr(ph) + '">';
+      }),
+      form: N('form', 2, 3, a => {
+        const action = attr(safeUrl(asText(a[0])));
+        const method = a[2] === undefined ? 'post' : asText(a[2]).toLowerCase();
+        if (method !== 'get' && method !== 'post') throw new VajraError(`web.form method sirf get ya post ho sakta hai`, null);
+        return '<form class="vj-form" action="' + action + '" method="' + method + '">' + asText(a[1]) + '</form>';
+      }),
+      list: N('list', 1, 1, a => {
+        if (!Array.isArray(a[0])) throw new VajraError(`web.list ko list chahiye — jaise ["a", "b"]`, null);
+        return '<ul class="vj-list">' + a[0].map(it => '<li>' + escHtml(asText(it)) + '</li>').join('') + '</ul>';
+      }),
+      code: N('code', 1, 1, a => '<pre class="vj-code">' + escHtml(asText(a[0])) + '</pre>'),
+      table: N('table', 2, 2, a => {
+        if (!Array.isArray(a[0]) || !Array.isArray(a[1])) throw new VajraError(`web.table ko headers list aur rows list chahiye`, null);
+        let out = '<table class="vj-table"><thead><tr>';
+        for (const h of a[0]) out += '<th>' + escHtml(asText(h)) + '</th>';
+        out += '</tr></thead><tbody>';
+        for (const row of a[1]) {
+          if (!Array.isArray(row)) throw new VajraError(`web.table ki har row list honi chahiye`, null);
+          out += '<tr>' + row.map(c => '<td>' + escHtml(asText(c)) + '</td>').join('') + '</tr>';
+        }
+        return out + '</tbody></table>';
+      }),
+      tag: N('tag', 1, 1, a => '<span class="vj-tag">' + escHtml(asText(a[0])) + '</span>'),
+      footer: N('footer', 1, 1, a => '<footer class="vj-footer">' + escHtml(asText(a[0])) + '</footer>'),
+      raw: N('raw', 1, 1, a => asText(a[0]))
+    };
+  }
+
+  // ---------------------------------------------------------------- globals
+  function makeGlobals(ctx) {
+    const g = new Environment(null);
+    const N = (name, min, max, fn) => makeNative(name, min, max, fn);
+    g.define('args', ctx.args);
+    g.define('version', VERSION);
+    g.define('len', N('len', 1, 1, a => {
+      const v = a[0];
+      if (typeof v === 'string' || Array.isArray(v)) return v.length;
+      if (v && typeof v === 'object') return Object.keys(v).length;
+      throw new VajraError(`'len' ke liye string, list ya map chahiye`, null);
+    }));
+    g.define('str', N('str', 1, 1, a => formatValue(a[0])));
+    g.define('num', N('num', 1, 1, a => {
+      if (typeof a[0] === 'number') return a[0];
+      if (typeof a[0] === 'string' && a[0].trim() !== '' && !Number.isNaN(Number(a[0]))) return Number(a[0]);
+      throw new VajraError(`'num' is value ko number nahi bana sakta`, null);
+    }));
+    g.define('type', N('type', 1, 1, a => {
+      const v = a[0];
+      if (v === null || v === undefined) return 'null';
+      if (Array.isArray(v)) return 'list';
+      if (v.__task) return 'task';
+      if (v.__native) return 'builtin';
+      return typeof v === 'object' ? 'map' : typeof v;
+    }));
+    g.define('range', N('range', 1, 2, a => {
+      const lo = a.length === 2 ? Math.floor(reqNum(a[0], 'range', null)) : 0;
+      const hi = Math.floor(reqNum(a.length === 2 ? a[1] : a[0], 'range', null));
+      const out = [];
+      for (let i = lo; i < hi; i++) out.push(i);
+      return out;
+    }));
+    g.define('join', N('join', 1, 2, a => {
+      if (!Array.isArray(a[0])) throw new VajraError(`'join' ke liye list chahiye`, null);
+      return a[0].map(asText).join(a[1] === undefined ? ', ' : asText(a[1]));
+    }));
+    g.define('split', N('split', 1, 2, a => {
+      const s = asText(a[0]);
+      const sep = a[1] === undefined ? ' ' : asText(a[1]);
+      return sep === '' ? Array.from(s) : s.split(sep);
+    }));
+    g.define('push', N('push', 2, 2, a => {
+      if (!Array.isArray(a[0])) throw new VajraError(`'push' ke liye list chahiye`, null);
+      a[0].push(a[1]); return a[0];
+    }));
+    g.define('pop', N('pop', 1, 1, a => {
+      if (!Array.isArray(a[0])) throw new VajraError(`'pop' ke liye list chahiye`, null);
+      return a[0].length ? a[0].pop() : null;
+    }));
+    g.define('keys', N('keys', 1, 1, a => {
+      if (!a[0] || typeof a[0] !== 'object' || Array.isArray(a[0])) throw new VajraError(`'keys' ke liye map chahiye`, null);
+      return Object.keys(a[0]);
+    }));
+    g.define('has', N('has', 2, 2, a => {
+      const v = a[0];
+      if (typeof v === 'string') return v.includes(asText(a[1]));
+      if (Array.isArray(v)) return v.some(x => deepEqual(x, a[1]));
+      if (v && typeof v === 'object') return Object.prototype.hasOwnProperty.call(v, String(a[1]));
+      throw new VajraError(`'has' ke liye string, list ya map chahiye`, null);
+    }));
+    g.define('upper', N('upper', 1, 1, a => asText(a[0]).toUpperCase()));
+    g.define('lower', N('lower', 1, 1, a => asText(a[0]).toLowerCase()));
+    g.define('trim', N('trim', 1, 1, a => asText(a[0]).trim()));
+    g.define('replace', N('replace', 3, 3, a => asText(a[0]).split(asText(a[1])).join(asText(a[2]))));
+    g.define('contains', N('contains', 2, 2, a => {
+      if (Array.isArray(a[0])) return a[0].some(x => deepEqual(x, a[1]));
+      return asText(a[0]).includes(asText(a[1]));
+    }));
+    g.define('rand', N('rand', 0, 2, a => {
+      if (a.length === 0) return Math.random();
+      if (a.length === 1) { const hi = Math.floor(reqNum(a[0], 'rand', null)); return hi > 0 ? Math.floor(Math.random() * hi) : 0; }
+      const lo = Math.floor(reqNum(a[0], 'rand', null)), hi = Math.floor(reqNum(a[1], 'rand', null));
+      return lo + Math.floor(Math.random() * (hi - lo + 1));
+    }));
+    g.define('time', N('time', 0, 0, () => Date.now()));
+    g.define('sleep', N('sleep', 1, 1, async a => { await new Promise(r => setTimeout(r, Math.max(0, reqNum(a[0], 'sleep', null)))); return null; }));
+    g.define('hash', makeHashModule());
+    g.define('encode', makeEncodeModule());
+    g.define('json', makeJsonModule());
+    g.define('regex', makeRegexModule());
+    g.define('math', makeMathModule());
+    g.define('http', makeHttpModule());
+    g.define('web', makeWebModule());
+    g.define('file', makeFileModule());
+    return g;
+  }
+
+  // ---------------------------------------------------------------- CLI
+  const HELP = `Vajra ${VERSION} — sentence-simple, hacker-grade scripting language (.vj)
+
+Usage:
+  node vajra.js run <file.vj> [args...]   Run a Vajra script
+  node vajra.js repl                      Interactive shell (single lines)
+  node vajra.js version                   Show version
+  node vajra.js help                      Show this help
+
+Example:
+  node vajra.js run examples/hello.vj
+
+Note: 'show' statement se bani HTML page vajra-preview.html me save hoti hai.
+Authorized security testing, CTF aur learning ke liye hi use karo.`;
+
+  async function cli(argv) {
+    const cmd = argv[0];
+    if (!cmd || cmd === 'help' || cmd === '--help' || cmd === '-h') { console.log(HELP); return; }
+    if (cmd === 'version' || cmd === '--version' || cmd === '-v') { console.log('Vajra ' + VERSION); return; }
+    if (cmd === 'run' || cmd === 'r') {
+      const fs = require('fs');
+      const file = argv[1];
+      if (!file) { console.error('Usage: node vajra.js run <file.vj> [args...]'); process.exitCode = 1; return; }
+      let src;
+      try { src = fs.readFileSync(file, 'utf8'); }
+      catch (e) { console.error(`File nahi padh paye: ${file}`); process.exitCode = 1; return; }
+      let previewSaved = false;
+      const result = await run(src, {
+        args: argv.slice(2),
+        onPreview: html => { fs.writeFileSync('vajra-preview.html', html, 'utf8'); previewSaved = true; }
+      });
+      for (const line of result.output) console.log(line);
+      if (previewSaved) console.log('🌐 Preview saved → vajra-preview.html (browser me kholo)');
+      if (result.error) {
+        console.error(`\n✖ Vajra Error — line ${result.error.line || '?'}: ${result.error.message}`);
+        process.exitCode = 1;
+      }
+      return;
+    }
+    if (cmd === 'repl') {
+      const readline = require('readline');
+      const session = createSession({});
+      console.log(`Vajra ${VERSION} REPL — ek-line statements chalao. "exit" se band karo.`);
+      const rl = readline.createInterface({ input: process.stdin, output: process.stdout, prompt: 'vajra> ' });
+      rl.prompt();
+      rl.on('line', async ln => {
+        const s = ln.trim();
+        if (!s) { rl.prompt(); return; }
+        if (s === 'exit' || s === 'quit') { rl.close(); return; }
+        const res = await session.run(ln);
+        for (const o of res.output) console.log(o);
+        if (res.error) console.log(`✖ Vajra Error — line ${res.error.line || '?'}: ${res.error.message}`);
+        rl.prompt();
+      });
+      rl.on('close', () => process.exit(0));
+      return;
+    }
+    console.error(`Unknown command: ${cmd}\n`);
+    console.log(HELP);
+    process.exitCode = 1;
+  }
+
+  return { VERSION, tokenize, parse, run, createSession, cli };
+});

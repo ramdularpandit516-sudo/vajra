@@ -1,0 +1,4 @@
+// hello.vj — pehla Vajra program
+set name "Purav"
+say "Hello " + name + "! Vajra me swagat hai ⚡"
+say "5 + 7 = " + (5 + 7)

@@ -1,0 +1,9 @@
+// hash-encode.vj — hashing aur encoding built-in
+say "md5(hello)    = " + hash.md5("hello")
+say "sha256(hello) = " + hash.sha256("hello")
+
+set hidden encode.base64("Vajra is here")
+say "base64: " + hidden
+say "decoded: " + encode.unbase64(hidden)
+say "hex: " + encode.hex("VJ")
+say "url: " + encode.url("a b&c=d")

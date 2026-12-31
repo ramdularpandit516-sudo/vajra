@@ -1,0 +1,11 @@
+// recon.vj — authorized target par HTTP request (scope guard ke saath)
+// Sirf apne ya allowed target ke liye use karo.
+scope "api.github.com"
+
+try
+  set r http.get("https://api.github.com/zen")
+  say "Status: " + r.status
+  say "Body:   " + r.body
+catch e
+  say "Request fail: " + e
+end

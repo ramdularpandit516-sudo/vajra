@@ -1,0 +1,19 @@
+// site.vj — Vajra se premium website, bina ek HTML tag likhe
+set page web.page("Nova — Vajra se bana", web.hero(
+  "Naya launch",
+  "Build fast. Stay secure.",
+  "Ye page Vajra language se generate hua hai — ek bhi HTML tag haath se nahi likha.",
+  web.button("Get Started", "/start") + web.button("Docs", "/docs", "ghost")
+) + web.grid(
+  web.card("Scope Guard", web.p("Network calls sirf authorized targets par — pehle scope declare karo.")),
+  web.card("Safe HTML", web.p("web.p aur web.card har text ko escape karte hain — XSS se bachao.")),
+  web.card("One Language", web.p("Security scripts aur websites — dono ek hi sentence-simple bhasha me."))
+) + web.heading("Features", 2) + web.table(
+  ["Feature", "Value"],
+  [["File extension", ".vj"], ["Keywords", "12"], ["Install", "Zero (browser)"]]
+) + web.stack(
+  web.p("Neeche form ka example — apne lab ke page me use karo:"),
+  web.form("/api/feedback", web.input("Naam", "name", "text", "Aapka naam") + web.button("Bhejo"))
+) + web.footer("Made with Vajra ⚡"))
+
+show page

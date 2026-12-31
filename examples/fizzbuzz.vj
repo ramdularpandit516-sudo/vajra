@@ -1,0 +1,14 @@
+// fizzbuzz.vj — sentence jaisa logic
+for i in range(1, 16)
+  set word ""
+  when i % 3 == 0
+    set word word + "Fizz"
+  end
+  when i % 5 == 0
+    set word word + "Buzz"
+  end
+  when word == ""
+    set word i
+  end
+  say word
+end

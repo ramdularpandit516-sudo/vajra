@@ -1,0 +1,11 @@
+// fib.vj — task + recursion
+task fib with n
+  when n < 2
+    give n
+  end
+  give fib(n - 1) + fib(n - 2)
+end
+
+for i in range(10)
+  say "fib(" + i + ") = " + fib(i)
+end
