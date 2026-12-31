@@ -1,29 +1,27 @@
-// tour.vj — Vajra 2.0 ka full tour (sentence-simple, huge power)
-
-// 1) string interpolation
+// tour.vj — the full Vajra 3.0 tour: English syntax, multi-line calls, smart web builders
 set name "Purav"
 say "Hello ${name}! 2 + 2 = ${2 + 2}"
 
-// 2) otherwise when (elif chain)
+// if / else if / else / done with natural comparisons
 for score from 1 to 5
-  when score == 5
+  if score is 5
     say "${score} → gold"
-  otherwise when score >= 3
+  else if score is above 2
     say "${score} → silver"
-  otherwise
+  else
     say "${score} → bronze"
   end
-end
+done
 
-// 3) task + higher-order map / filter / reduce / sortBy
+// tasks use return (give works too)
 task square with n
-  give n * n
+  return n * n
 end
 task isEven with n
-  give n % 2 == 0
+  return n % 2 is 0
 end
 task add with a b
-  give a + b
+  return a + b
 end
 
 set nums range(1, 7)
@@ -32,13 +30,22 @@ say "evens:   " + str(filter(nums, isEven))
 say "sum:     " + str(reduce(nums, add, 0))
 say "sorted:  " + str(sort([3, 1, 4, 1, 5], "desc"))
 
-// 4) new modules: crypto, text, url, csv, date, jwt
+// built-in modules
 say "hmac:    " + crypto.hmacSha256("key", "hello")
 say "uuid:    " + crypto.uuid()
-say "slug:    " + text.slug("Vajra 2.0 is HUGE!")
+say "slug:    " + text.slug("Vajra 3.0 is HUGE!")
 set u url.parse("https://api.example.com/v1/items?page=2&sort=asc")
 say "url:     " + u.hostname + u.path + " page=" + u.query.page
 say "csv:     " + csv.build([["name", "score"], ["Purav", 100]])
 say "date:    " + date.iso(0)
-set t jwt.decode("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjMiLCJuYW1lIjoiUHVyYXYifQ.sig")
-say "jwt:     " + str(keys(t.payload))
+
+// multi-line call with trailing commas + triple-quoted raw code block
+set card web.card(
+  "Multi-line friendly",
+  web.code("""
+  if x is above 10
+    say "big"
+  end
+  """),
+)
+show web.page("Tour", web.hero("Vajra 3.0", "English-first, multi-line, huge") + card)

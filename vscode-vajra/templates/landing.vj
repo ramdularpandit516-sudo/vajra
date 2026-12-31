@@ -1,0 +1,39 @@
+// landing.vj — a SaaS-style landing page built with Vajra 3.0 web builders.
+// No HTML tags, no CSS files — just sentences. Edit the text and press ▶ Run.
+set brand "Nebula"
+set year 2026
+
+set features [
+  { title: "Fast by default", text: "One engine for scripts, APIs and full websites." },
+  { title: "Secure by design", text: "Every value is escaped — XSS has no way in." },
+  { title: "Scope guarded", text: "Network calls only reach targets you declare." }
+]
+
+set featureCards []
+for f in features
+  push(featureCards, web.card(f.title, web.p(f.text)))
+end
+
+set plans web.table(
+  ["Plan", "Price", "Best for"],
+  [
+    ["Starter", "$0", "Personal projects"],
+    ["Pro", "$12/mo", "Growing teams"],
+    ["Scale", "Custom", "Large products"]
+  ]
+)
+
+set page web.page("${brand} — launch your next product", web.nav(
+  brand,
+  web.link("Features", "#features") + " " + web.link("Pricing", "#pricing") + " " + web.link("Docs", "/docs")
+) + web.hero(
+  "New",
+  "Ship your next product without the setup",
+  "A calm, secure platform for teams that want to launch fast. Built with ${brand}.",
+  web.button("Start free", "/signup") + " " + web.button("See pricing", "#pricing", "ghost")
+) + web.heading("Why teams choose ${brand}", 2) + web.grid(featureCards) + web.heading("Plans", 2) + plans + web.note("Tip: replace these links with your real pages — every link is validated by the web.* builders.") + web.form("/subscribe", web.stack(
+  web.input("Your email", "email"),
+  web.button("Get product updates")
+), "post") + web.footer("© ${year} ${brand} · Built with Vajra ⚡"))
+
+show page

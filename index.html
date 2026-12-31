@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vajra 2.0 ⚡ — sentence-simple, huge & hacker-grade language (.vj)</title>
-<meta name="description" content="Vajra 2.0 ek sentence-simple, huge security scripting & web language hai — 45+ built-ins, zero install browser playground, CLI, scope guard aur premium website builders ke saath.">
+<title>Vajra 3.0 ⚡ — English-first, sentence-simple, hacker-grade language (.vj)</title>
+<meta name="description" content="Vajra 3.0 is an English-first, sentence-simple scripting and web language — 45+ built-ins, zero-install browser playground, VS Code extension with website templates, CLI, scope guard and premium website builders.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
 <style>
 :root{--bg:#05070f;--bg2:#0a0f1f;--panel:#0c1224;--text:#e9eefc;--muted:#94a3bd;--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.16);--brand:#7c5cff;--brand2:#22d3ee;--ok:#34d399;--warn:#fbbf24;--err:#f87171;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Cascadia Code",monospace;--sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -28,7 +28,7 @@ a{color:inherit}
 .pill b{color:var(--text)}
 h1.title{font-size:clamp(38px,6.4vw,76px);line-height:1.02;letter-spacing:-.04em;font-weight:850;margin-bottom:20px}
 .grad{background:linear-gradient(90deg,#fff 0%,#b9c6ff 35%,#7c5cff 65%,#22d3ee 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.lead{max-width:660px;margin:0 auto 28px;color:var(--muted);font-size:clamp(15.5px,1.7vw,18.5px)}
+.lead{max-width:680px;margin:0 auto 28px;color:var(--muted);font-size:clamp(15.5px,1.7vw,18.5px)}
 .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:42px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 24px;border-radius:13px;border:1px solid transparent;font:inherit;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;transition:transform .15s,box-shadow .15s,border-color .15s,background .15s;white-space:nowrap}
 .btn.primary{background:linear-gradient(135deg,var(--brand),#4f8cff 55%,var(--brand2));color:#fff;box-shadow:0 12px 34px rgba(124,92,255,.4)}
@@ -46,12 +46,12 @@ h1.title{font-size:clamp(38px,6.4vw,76px);line-height:1.02;letter-spacing:-.04em
 .sec-head{margin-bottom:26px}
 .sec-head .kicker{font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--brand2);margin-bottom:8px}
 .sec-head h2{font-size:clamp(26px,3.6vw,40px);letter-spacing:-.03em;line-height:1.1;margin-bottom:8px}
-.sec-head p{color:var(--muted);max-width:640px}
+.sec-head p{color:var(--muted);max-width:660px}
 /* playground */
 .play{display:grid;grid-template-columns:1.06fr .94fr;gap:16px;align-items:stretch}
 .pane{border:1px solid var(--line);border-radius:20px;background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));overflow:hidden;display:flex;flex-direction:column;min-width:0;box-shadow:0 24px 60px rgba(0,0,0,.35)}
 .toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);background:rgba(0,0,0,.22);flex-wrap:wrap}
-select{font:inherit;font-size:13.5px;color:var(--text);background:#101731;border:1px solid var(--line2);border-radius:10px;padding:8px 12px;outline:none;cursor:pointer;max-width:230px}
+select{font:inherit;font-size:13.5px;color:var(--text);background:#101731;border:1px solid var(--line2);border-radius:10px;padding:8px 12px;outline:none;cursor:pointer;max-width:260px}
 select:focus{border-color:var(--brand)}
 .tb-right{display:flex;align-items:center;gap:8px}
 .mini{font:inherit;font-size:13px;color:var(--muted);background:transparent;border:1px solid var(--line2);border-radius:10px;padding:8px 12px;cursor:pointer;transition:color .15s,border-color .15s}
@@ -112,7 +112,7 @@ footer.foot{border-top:1px solid var(--line);margin-top:70px;padding:28px 0 40px
 <body>
 <header class="nav">
   <div class="wrap nav-in">
-    <a class="brand" href="#"><span class="bolt">⚡</span> Vajra <span class="ver">v2.0 · .vj</span></a>
+    <a class="brand" href="#"><span class="bolt">⚡</span> Vajra <span class="ver">v3.0 · .vj</span></a>
     <nav class="nav-links">
       <a href="#playground">Playground</a>
       <a href="#install">Install</a>
@@ -125,32 +125,32 @@ footer.foot{border-top:1px solid var(--line);margin-top:70px;padding:28px 0 40px
 
 <main>
   <section class="wrap hero">
-    <div class="pill">⚡ <b>Vajra 2.0 — HUGE</b> · 12 keywords · 45+ built-ins · zero install · sirf <b>.vj</b> file</div>
-    <h1 class="title">Python bhool jao.<br><span class="grad">Vajra seekho.</span></h1>
-    <p class="lead">Sentence jaisi easy, hacker jaisi powerful. Security scripts, CTF labs aur premium websites — sab ek hi simple bhasha me. Browser me turant chalao, VS Code me ek click me, ya standalone HTML bana ke kisi ko bhi bhejo.</p>
+    <div class="pill">⚡ <b>Vajra 3.0 — English-first</b> · 12 keywords · 45+ built-ins · zero install · just a <b>.vj</b> file</div>
+    <h1 class="title">Write it like English.<br><span class="grad">Build like magic.</span></h1>
+    <p class="lead">Sentence-simple syntax with hacker-grade power. Security scripts, CTF labs, APIs and complete websites — all in one tiny language. Run it instantly in your browser, one click inside VS Code, or export a standalone HTML file you can send to anyone.</p>
     <div class="cta">
-      <a class="btn primary" href="#playground">▶ Playground me chalao</a>
+      <a class="btn primary" href="#playground">▶ Run in the playground</a>
       <a class="btn ghost" href="#install">🧩 VS Code extension / Install</a>
-      <a class="btn ghost" href="#docs">📖 Docs padho</a>
+      <a class="btn ghost" href="#docs">📖 Read the docs</a>
     </div>
     <div class="stats">
-      <div class="stat"><b>12</b><span>keywords — bas itna hi</span></div>
+      <div class="stat"><b>12</b><span>keywords — that's all</span></div>
       <div class="stat"><b>.vj</b><span>script file extension</span></div>
-      <div class="stat"><b>45+</b><span>built-in words & modules</span></div>
-      <div class="stat"><b>0</b><span>install browser me</span></div>
+      <div class="stat"><b>45+</b><span>built-in words &amp; modules</span></div>
+      <div class="stat"><b>0</b><span>installs in the browser</span></div>
     </div>
   </section>
 
   <section id="playground" class="wrap section">
     <div class="sec-head">
       <div class="kicker">Live Playground</div>
-      <h2>Likh do, chala do.</h2>
-      <p>Example chuno ya apna code likho — <b>Run</b> (Ctrl+Enter) dabao. Output turant dikhega; <code>web</code> module se bani website sandboxed Preview tab me render hogi.</p>
+      <h2>Type it. Run it.</h2>
+      <p>Pick an example or write your own — hit <b>Run</b> (Ctrl+Enter). Output appears instantly; pages built with the <code class="inline">web</code> module render in the sandboxed Preview tab.</p>
     </div>
     <div class="play">
       <div class="pane">
         <div class="toolbar">
-          <select id="examples" title="Example chuno"></select>
+          <select id="examples" title="Choose an example"></select>
           <div class="tb-right">
             <button id="clearBtn" class="mini" type="button">Clear</button>
             <button id="runBtn" class="btn primary small" type="button">▶ Run <kbd>Ctrl+Enter</kbd></button>
@@ -167,77 +167,79 @@ footer.foot{border-top:1px solid var(--line);margin-top:70px;padding:28px 0 40px
           <button class="tab" data-tab="prev" id="prevTab" type="button">🌐 Preview</button>
           <span id="status" class="status">Ready</span>
         </div>
-        <pre id="output" class="output">// Output yahan dikhega — Run dabao ya Ctrl+Enter 😎</pre>
+        <pre id="output" class="output">// Output appears here — hit Run or press Ctrl+Enter</pre>
         <div id="previewWrap" class="preview-wrap hidden"><iframe id="preview" sandbox="allow-scripts allow-forms" title="Vajra website preview"></iframe></div>
       </div>
     </div>
     <div class="run-note">
-      <span>🧠 <code>say</code> se output</span>
-      <span>🌐 <code>show web.page(...)</code> se website preview</span>
-      <span>🛡️ <code>scope "host"</code> ke bina network block</span>
+      <span>🧠 <code>say</code> prints to the console</span>
+      <span>🌐 <code>show web.page(...)</code> renders a website preview</span>
+      <span>🛡️ <code>scope "host"</code> is required before any network call</span>
       <span>🧩 VS Code: <code>Ctrl+Alt+R</code></span>
       <span>📦 <code>node vajra.js build app.vj</code> → app.html</span>
     </div>
   </section>
+
   <section id="install" class="wrap section">
     <div class="sec-head">
       <div class="kicker">Install &amp; Run Anywhere</div>
-      <h2>Likho, chalao — kuch aur install mat karo.</h2>
-      <p>Vajra ki engine ek hi file me hai, isliye har jagah zero setup: VS Code extension me engine bundled hai, browser me runner page, aur output ek standalone <code class="inline">.html</code> bhi ban sakta hai — double-click karo, chal gaya.</p>
+      <h2>Install once — or not at all.</h2>
+      <p>The whole Vajra engine lives in one file, so every path is zero-setup: the VS Code extension bundles the engine, the browser runner needs no server, and any script can become a standalone <code class="inline">.html</code> file — double-click it and it runs.</p>
     </div>
     <div class="docs-grid">
       <div class="card">
         <h3>🧩 VS Code extension — recommended</h3>
-        <p>Ek baar VSIX install karo, phir koi bhi <code class="inline">.vj</code> file kholo aur <b>▶ Run</b> dabao. Node.js, npm, Python — <b>kuch nahi chahiye</b>, engine extension ke andar bundled hai.</p>
+        <p>Install the VSIX once, then open any <code class="inline">.vj</code> file and hit <b>▶ Run</b>. No Node.js, no npm, no Python needed — the engine is bundled inside the extension.</p>
         <ol class="steps">
-          <li><a href="download/vajra-lang-2.0.0.vsix" download style="color:#a5b4fc"><b>vajra-lang-2.0.0.vsix download karo</b></a></li>
-          <li>VS Code me <code class="inline">Ctrl+Shift+X</code> → <code class="inline">...</code> → <b>Install from VSIX…</b> → file chuno (ya terminal me <code class="inline">code --install-extension vajra-lang-2.0.0.vsix</code>)</li>
-          <li><code class="inline">.vj</code> file kholo → code ke upar <b>▶ Run Vajra</b> ya <code class="inline">Ctrl+Alt+R</code>. Output <b>Output → Vajra</b> me, website <b>Vajra Preview</b> panel me.</li>
+          <li><a href="download/vajra-lang-3.0.0.vsix" download style="color:#a5b4fc"><b>Download vajra-lang-3.0.0.vsix</b></a></li>
+          <li>In VS Code press <code class="inline">Ctrl+Shift+X</code> → <code class="inline">...</code> → <b>Install from VSIX…</b> → choose the file (or run <code class="inline">code --install-extension vajra-lang-3.0.0.vsix</code>)</li>
+          <li>Open a <code class="inline">.vj</code> file → click <b>▶ Run Vajra</b> above the code or press <code class="inline">Ctrl+Alt+R</code>. Output goes to <b>Output → Vajra</b>, websites open in the <b>Vajra Preview</b> panel. To start a big website, press <code class="inline">Ctrl+Alt+N</code> and pick a template.</li>
         </ol>
-        <p style="margin-top:10px">Syntax highlighting, 13 snippets, auto-indent, error line number, live preview, <code class="inline">Ctrl+Alt+B</code> se standalone HTML — sab included.</p>
+        <p style="margin-top:10px">Syntax highlighting, 37 snippets, <b>8 runnable templates</b> (Starter, Landing page, Portfolio, Documentation, Dashboard, Contact, Security lab report, Blank — via <b>Vajra: New .vj File from Template</b>, <code class="inline">Ctrl+Alt+N</code>), live plain-English error squiggles, auto-indent, side preview and <code class="inline">Ctrl+Alt+B</code> for standalone HTML — all included.</p>
       </div>
       <div class="card">
-        <h3>🌐 Browser Runner — bina install</h3>
-        <p>Ek self-contained page jo <code class="inline">.vj</code> files ko browser me chalata hai. Kuch install nahi, server nahi.</p>
+        <h3>🌐 Browser Runner — nothing to install</h3>
+        <p>A self-contained page that runs <code class="inline">.vj</code> files right in the browser. No install, no server.</p>
         <ol class="steps">
-          <li><a href="runner.html" style="color:#a5b4fc"><b>Runner kholo</b></a> — ya <a href="runner.html" download style="color:#a5b4fc">runner.html download</a> karke offline bhi rakh sakte ho.</li>
-          <li>Apni <code class="inline">.vj</code> file <b>drag &amp; drop</b> karo ya <b>📂 Open .vj</b> dabao — turant run hogi.</li>
-          <li>Output + sandboxed website preview ek saath, aur <b>📦 Download standalone HTML</b> button bhi.</li>
+          <li><a href="runner.html" style="color:#a5b4fc"><b>Open the Runner</b></a> — or <a href="runner.html" download style="color:#a5b4fc">download runner.html</a> to keep it offline.</li>
+          <li><b>Drag &amp; drop</b> your <code class="inline">.vj</code> file or click <b>📂 Open .vj</b> — it runs instantly.</li>
+          <li>See output and a sandboxed website preview side by side, plus a <b>📦 Download standalone HTML</b> button.</li>
         </ol>
       </div>
       <div class="card">
-        <h3>📦 Standalone HTML banao — jaise <code class="inline">.html</code> file</h3>
-        <p>Kisi bhi Vajra script ko ek <b>self-contained HTML</b> me badlo jisme engine + code dono andar hain. Double-click karo — browser me chalti hai; kisi ko bhejo, unhe kuch install nahi karna.</p>
+        <h3>📦 Standalone HTML — just a <code class="inline">.html</code> file</h3>
+        <p>Turn any Vajra script into one <b>self-contained HTML file</b> with the engine and your code inside. Double-click it — it runs in the browser; send it to someone and they install nothing.</p>
         <pre class="snippet">node vajra.js build app.vj        # → app.html
 node vajra.js build site.vj out.html</pre>
-        <p>Ya bina CLI: VS Code me <b>📦 Build standalone HTML</b> (<code class="inline">Ctrl+Alt+B</code>), ya Runner me <b>Download standalone HTML</b>.</p>
+        <p>No CLI needed: use <b>📦 Build standalone HTML</b> (<code class="inline">Ctrl+Alt+B</code>) in VS Code, or <b>Download standalone HTML</b> in the Runner.</p>
       </div>
       <div class="card">
-        <h3>⌨️ CLI — developers ke liye</h3>
-        <p>Sirf <a href="vajra.js" download style="color:#a5b4fc">vajra.js</a> + Node.js 18+:</p>
+        <h3>⌨️ CLI — for developers</h3>
+        <p>Just <a href="vajra.js" download style="color:#a5b4fc">vajra.js</a> + Node.js 18+:</p>
         <pre class="snippet">node vajra.js run app.vj
 node vajra.js build app.vj
 node vajra.js repl
 node vajra.js version</pre>
-        <p>Ya npm style: <code class="inline">npm install -g .</code> → <code class="inline">vajra run app.vj</code>.</p>
+        <p>Or npm-style: <code class="inline">npm install -g .</code> → <code class="inline">vajra run app.vj</code>.</p>
       </div>
     </div>
   </section>
+
   <section id="docs" class="wrap section">
     <div class="sec-head">
       <div class="kicker">Documentation</div>
-      <h2>Poore language ka cheat-sheet.</h2>
-      <p>Keywords sirf 12 hain, aur baaki sab built-in "words" hain — koi library install nahi karni padti.</p>
+      <h2>The whole language on one page.</h2>
+      <p>Only 12 keywords, and everything else is a built-in "word" — no libraries to install.</p>
     </div>
     <div class="docs-grid">
       <div class="card" id="run">
-        <h3>🚀 Kaise run karein?</h3>
+        <h3>🚀 How do I run Vajra?</h3>
         <ol class="steps">
-          <li><b>Browser (zero install):</b> upar <a href="#playground" style="color:#a5b4fc">Playground</a> me code likho aur <b>Run</b> (Ctrl+Enter) dabao.</li>
-          <li><b>VS Code extension (zero setup):</b> <a href="#install" style="color:#a5b4fc">VSIX install karo</a> — engine andar bundled hai, Node/npm ki zaroorat nahi. <code class="inline">.vj</code> file kholo, <b>▶ Run</b> ya <code class="inline">Ctrl+Alt+R</code>.</li>
-          <li><b>Browser Runner:</b> <a href="runner.html" style="color:#a5b4fc">runner.html</a> kholo aur apni <code class="inline">.vj</code> file drag &amp; drop karo.</li>
-          <li><b>Standalone HTML:</b> <code class="inline">node vajra.js build app.vj</code> → <code class="inline">app.html</code> — double-click karo, browser me chalti hai, kisi ko bhejo to unhe kuch install nahi karna.</li>
-          <li><b>CLI (full power):</b> <a href="vajra.js" download style="color:#a5b4fc">vajra.js download karo</a> (Node.js 18+ chahiye), phir terminal me chalao:
+          <li><b>Browser (zero install):</b> use the <a href="#playground" style="color:#a5b4fc">Playground</a> above — write code and press <b>Run</b> (Ctrl+Enter).</li>
+          <li><b>VS Code extension (zero setup):</b> <a href="#install" style="color:#a5b4fc">install the VSIX</a> — the engine is bundled, no Node/npm needed. Open a <code class="inline">.vj</code> file, press <b>▶ Run</b> or <code class="inline">Ctrl+Alt+R</code>.</li>
+          <li><b>Browser Runner:</b> open <a href="runner.html" style="color:#a5b4fc">runner.html</a> and drag &amp; drop your <code class="inline">.vj</code> file.</li>
+          <li><b>Standalone HTML:</b> <code class="inline">node vajra.js build app.vj</code> → <code class="inline">app.html</code> — double-click it in any browser and share it with anyone.</li>
+          <li><b>CLI (full power):</b> <a href="vajra.js" download style="color:#a5b4fc">download vajra.js</a> (Node.js 18+), then run:
             <pre class="snippet">node vajra.js run app.vj
 node vajra.js build app.vj
 node vajra.js repl
@@ -247,20 +249,20 @@ node vajra.js version</pre>
       </div>
 
       <div class="card">
-        <h3>🗣️ Statements — 12 keywords</h3>
+        <h3>🗣️ Statements — 12 keywords (plain English)</h3>
         <table class="ref">
-          <tr><td><code>set x 5</code></td><td>variable banao / badlo (ya <code>set x to 5</code>, <code>set x = 5</code>, <code>x = 5</code>)</td></tr>
-          <tr><td><code>say expr</code></td><td>print karo (comma se multiple: <code>say "a", 1</code>)</td></tr>
-          <tr><td><code>when cond</code> … <code>otherwise when c2</code> … <code>otherwise</code> … <code>end</code></td><td>condition chain (optional <code>then</code>, alias <code>else</code>)</td></tr>
-          <tr><td><code>while cond</code> … <code>end</code></td><td>condition true tak loop</td></tr>
-          <tr><td><code>repeat 3 times</code> … <code>end</code></td><td>N baar loop (<code>times</code> optional)</td></tr>
-          <tr><td><code>for x in list</code> … <code>end</code></td><td>list, string ya map keys par loop</td></tr>
-          <tr><td><code>for i from 1 to 10</code> … <code>end</code></td><td>number range loop (ulti bhi: <code>from 10 to 1</code>)</td></tr>
-          <tr><td><code>task add with a b</code> … <code>end</code></td><td>function banao; wapas bhejne ke liye <code>give expr</code></td></tr>
-          <tr><td><code>try</code> … <code>catch e</code> … <code>end</code></td><td>runtime error pakdo (error message <code>e</code> me)</td></tr>
-          <tr><td><code>stop</code></td><td>loop se bahar niklo (break)</td></tr>
-          <tr><td><code>scope "host"</code></td><td>authorized target declare karo — network ke liye zaroori</td></tr>
-          <tr><td><code>show expr</code></td><td>HTML preview dikhao (browser) / file me save karo (CLI)</td></tr>
+          <tr><td><code>set x 5</code></td><td>create or update a variable (also <code>set x to 5</code>, <code>set x = 5</code>, <code>x = 5</code>)</td></tr>
+          <tr><td><code>say expr</code></td><td>print (comma-separated: <code>say "a", 1</code>)</td></tr>
+          <tr><td><code>if cond</code> … <code>else if c2</code> … <code>else</code> … <code>done</code></td><td>condition chain — <code>when</code>, <code>otherwise</code>, <code>otherwise when</code> and <code>end</code> also work</td></tr>
+          <tr><td><code>while cond</code> … <code>done</code></td><td>loop while the condition is true</td></tr>
+          <tr><td><code>repeat 3 times</code> … <code>done</code></td><td>loop N times (<code>times</code> is optional)</td></tr>
+          <tr><td><code>for x in list</code> … <code>done</code></td><td>loop over a list, string or map keys</td></tr>
+          <tr><td><code>for i from 1 to 10</code> … <code>done</code></td><td>number range loop (counts down too: <code>from 10 to 1</code>)</td></tr>
+          <tr><td><code>task add with a b</code> … <code>done</code></td><td>define a function; send a value back with <code>return expr</code> (or <code>give expr</code>)</td></tr>
+          <tr><td><code>try</code> … <code>catch e</code> … <code>done</code></td><td>catch runtime errors (message in <code>e</code>, with line number)</td></tr>
+          <tr><td><code>stop</code></td><td>break out of a loop</td></tr>
+          <tr><td><code>scope "host"</code></td><td>declare an authorized target — required before any network call</td></tr>
+          <tr><td><code>show expr</code></td><td>render an HTML preview (browser) / save it to a file (CLI)</td></tr>
         </table>
       </div>
 
@@ -271,41 +273,63 @@ node vajra.js version</pre>
           <tr><td><code>range, join, split, push, pop, keys, has, contains</code></td><td>list / map / string</td></tr>
           <tr><td><code>upper, lower, trim, replace</code></td><td>string helpers</td></tr>
           <tr><td><code>rand, time, sleep</code></td><td>utility</td></tr>
-          <tr><td><code>hash.md5(x)</code>, <code>hash.sha256(x)</code></td><td>hashing (browser + CLI same)</td></tr>
+          <tr><td><code>hash.md5(x)</code>, <code>hash.sha256(x)</code></td><td>hashing (browser + CLI identical)</td></tr>
           <tr><td><code>encode.base64 / unbase64 / hex / unhex / url / unurl / html</code></td><td>encoding</td></tr>
           <tr><td><code>json.parse(t)</code>, <code>json.build(v, pretty)</code></td><td>JSON</td></tr>
           <tr><td><code>regex.test / find / all / replace</code></td><td>pattern matching</td></tr>
           <tr><td><code>math.abs / floor / ceil / round / sqrt / pow / min / max / random</code></td><td>math</td></tr>
           <tr><td><code>http.get(url, headers?)</code>, <code>http.post(url, body?, headers?)</code></td><td>scope-guarded requests → <code>{status, ok, body, headers, url}</code></td></tr>
-          <tr><td><code>file.read / write / exists</code></td><td>sirf CLI me</td></tr>
-          <tr><td><code>web.page / nav / hero / heading / p / card / grid / stack / button / link / input / form / list / code / table / tag / note / footer / raw</code></td><td>premium website builder</td></tr>
-          <tr><td><code>reverse, slice, indexOf, sort, sortBy, unique, flatten, sum, values, merge, del, pick, shuffle, assert, print</code></td><td><b>2.0:</b> list / map helpers</td></tr>
-          <tr><td><code>map(list, task)</code>, <code>filter(list, task)</code>, <code>reduce(list, task, start?)</code>, <code>each(list, task)</code></td><td><b>2.0:</b> higher-order functions</td></tr>
-          <tr><td><code>text.words / lines / chars / title / slug / truncate / padStart / padEnd / count</code></td><td><b>2.0:</b> text module</td></tr>
-          <tr><td><code>url.parse(u)</code>, <code>url.query(u)</code></td><td><b>2.0:</b> URL parsing</td></tr>
-          <tr><td><code>date.now / iso / today / parts / addDays / diffDays</code></td><td><b>2.0:</b> dates</td></tr>
-          <tr><td><code>csv.parse / build / records</code></td><td><b>2.0:</b> CSV (quotes + newlines safe)</td></tr>
-          <tr><td><code>crypto.uuid / randomHex / hmacSha256 / base64UrlDecode</code>, <code>jwt.decode(t)</code></td><td><b>2.0:</b> hashing, HMAC, JWT decode (no verify)</td></tr>
-          <tr><td><code>http.get / post / put / patch / delete</code></td><td><b>2.0:</b> saare methods, sab scope-guarded</td></tr>
+          <tr><td><code>file.read / write / exists</code></td><td>CLI only</td></tr>
+          <tr><td><code>web.page / nav / hero / heading / p / card / grid / stack / button / link / input / form / list / code / table / tag / note / footer / raw</code></td><td>premium website builder with smart defaults</td></tr>
+          <tr><td><code>reverse, slice, indexOf, sort, sortBy, unique, flatten, sum, values, merge, del, pick, shuffle, assert, print</code></td><td>list / map helpers</td></tr>
+          <tr><td><code>map(list, task)</code>, <code>filter(list, task)</code>, <code>reduce(list, task, start?)</code>, <code>each(list, task)</code></td><td>higher-order functions</td></tr>
+          <tr><td><code>text.words / lines / chars / title / slug / truncate / padStart / padEnd / count</code></td><td>text module</td></tr>
+          <tr><td><code>url.parse(u)</code>, <code>url.query(u)</code></td><td>URL parsing</td></tr>
+          <tr><td><code>date.now / iso / today / parts / addDays / diffDays</code></td><td>dates</td></tr>
+          <tr><td><code>csv.parse / build / records</code></td><td>CSV (quotes + newlines safe)</td></tr>
+          <tr><td><code>crypto.uuid / randomHex / hmacSha256 / base64UrlDecode</code>, <code>jwt.decode(t)</code></td><td>hashing, HMAC, JWT decode (no verify)</td></tr>
+          <tr><td><code>http.get / post / put / patch / delete</code></td><td>all methods, all scope-guarded</td></tr>
         </table>
       </div>
 
       <div class="card wide">
-        <h3>💬 String interpolation + 10 line me premium website</h3>
-        <pre class="snippet">set page web.page("Nova — meri site", web.hero(
-  "Naya launch",
-  "Build fast. Stay secure.",
-  "Ye page Vajra se bana hai.",
-  web.button("Get Started", "/start") + web.button("Docs", "/docs", "ghost")
-) + web.grid(
-  web.card("Fast", web.p("Ek hi language — scripts aur websites.")),
-  web.card("Safe", web.p("Har text escape hota hai, XSS nahi.")),
-  web.card("Simple", web.p("12 keywords, sentence jaisa syntax."))
-) + web.footer("Made with Vajra ⚡"))
+        <h3>💬 Natural English, multi-line code, smart web builders</h3>
+        <pre class="snippet">set brand "Nova ⚡"
+set year 2026
+
+if year is above 2025 and brand is not ""
+  say "Hello ${brand} — welcome to ${year}"
+else if year is 2025
+  say "almost there"
+else
+  say "where are you?"
+done
+
+set page web.page("Nova — my site",
+  web.nav(brand, web.link("Docs", "/docs")) +
+  web.hero("Launch day", "Build fast. Stay secure.", web.button("Start", "/start")) +
+  web.grid(
+    web.card("Fast", web.p("One language for scripts and websites.")),
+    web.card("Safe", web.p("Every value is escaped — XSS has no way in.")),
+  ) + web.code("""
+    // Plain literal code block — ${} is NOT evaluated here
+    if name is "Purav"
+      say "Hello ${name}!"
+    end
+  """) + web.form("/subscribe", web.stack(
+    web.input("Enter your URL"),          // type="text" + label + name, all automatic
+    web.input("Your email", "email"),     // type="email"
+    web.input("url", "Enter link"),       // type="url", label "Enter link"
+    web.button("Join"),
+  )) + web.footer("Made with Vajra ⚡ · ${year}"),
+)
 
 show page</pre>
-        <p><b>Strings me expression:</b> <code class="inline">"Hello ${name}, 2+2=${2+2}"</code> — <code class="inline">${'...'}</code> se badi expression bhi. Escape karna ho to <code class="inline">\${"literal"}</code>.</p>
-        <p><code class="inline">web.page</code> ke andar built-in premium CSS aata hai (dark gradient, glass cards, responsive grid, buttons, inputs). <code class="inline">show page</code> browser me sandboxed Preview tab me render karta hai; CLI me <code class="inline">vajra-preview.html</code> bana deta hai. Apna CSS bhi jodo: <code class="inline">web.page("Title", body, "h1{color:gold}")</code>.</p>
+        <p><b>English aliases:</b> <code class="inline">if / else if / else / done</code>, <code class="inline">is</code> (=), <code class="inline">is not</code> (≠), <code class="inline">is above</code> / <code class="inline">above</code> (&gt;), <code class="inline">is below</code> / <code class="inline">below</code> (&lt;), <code class="inline">return</code> (= <code class="inline">give</code>). The original <code class="inline">when / otherwise / end / give</code> syntax keeps working.</p>
+        <p><b>Multi-line everything:</b> expressions can span lines inside <code class="inline">( )</code>, <code class="inline">[ ]</code>, <code class="inline">{ }</code> (trailing commas welcome), after binary operators, and inside <code class="inline">${ ... }</code>. Triple-quoted <code class="inline">"""..."""</code> strings are raw and multi-line — indentation is removed automatically.</p>
+        <p><b>Smart <code class="inline">web.*</code> defaults:</b> <code class="inline">web.input("Enter your URL")</code> works on its own — type <code class="inline">text</code>, a default label and an automatic field name. Pass a type (<code class="inline">web.input("url")</code>, <code class="inline">web.input("Your email", "email")</code>) when you need one. <code class="inline">web.page("Title")</code>, <code class="inline">web.hero("Title")</code>, <code class="inline">web.nav("Brand")</code> and <code class="inline">web.form("/action")</code> all work with fewer arguments, and the old full signatures still work.</p>
+        <p><b><code class="inline">web.code(...)</code> is pure literal text:</b> <code class="inline">${...}</code> inside <code class="inline">web.code</code> is never evaluated, so code samples need zero escaping. Use <code class="inline">"..." + expr</code> when you actually want interpolation inside a code block.</p>
+        <p><b>Errors in plain English with fix-it hints:</b> every error is readable and suggests a fix — e.g. <code class="inline">Line 25: Invalid web.input type 'emial'. Did you mean 'email'? Try: web.input("url", "Enter link")</code>.</p>
       </div>
     </div>
   </section>
@@ -313,25 +337,25 @@ show page</pre>
   <section id="security" class="wrap section">
     <div class="sec-head">
       <div class="kicker">Security by default</div>
-      <h2>Language ke andar hi safety.</h2>
-      <p>Vajra aisi cheez nahi jo baad me secure ki jaye — guardrails language ke core me hain.</p>
+      <h2>Safety built into the language.</h2>
+      <p>Vajra isn't something you secure afterwards — the guardrails live in the core.</p>
     </div>
     <div class="sec-cards">
-      <div class="sec-card"><div class="ico">🛡️</div><h3>Scope Guard</h3><p><code class="inline">scope "lab.local"</code> declare karo tabhi network chalega. Scope ke bahar ka host — jaise kisi aur ki site — request hi nahi jayegi. Wildcard allowed: <code class="inline">scope "*.example.com"</code>.</p></div>
-      <div class="sec-card"><div class="ico">🧼</div><h3>Safe HTML by default</h3><p><code class="inline">web.p</code>, <code class="inline">web.card</code>, <code class="inline">web.button</code> — har text HTML-escape hota hai. <code class="inline">javascript:</code> aur <code class="inline">data:</code> links block hote hain. Raw HTML ke liye alag se <code class="inline">web.raw</code> chahiye.</p></div>
-      <div class="sec-card"><div class="ico">🪟</div><h3>Sandboxed Preview</h3><p>Playground me website ek sandboxed iframe me chalti hai — wo parent page ka data nahi padh sakti, na aapka session chura sakti hai.</p></div>
-      <div class="sec-card"><div class="ico">⏱️</div><h3>Limits built-in</h3><p>Step limit (20 lakh) aur recursion depth limit (200) — infinite loop ya crash se browser hang nahi hota, saaf error milta hai.</p></div>
-      <div class="sec-card"><div class="ico">🔒</div><h3>No hidden eval</h3><p>Scripts pure interpreter me chalti hain — koi <code class="inline">eval</code> nahi, koi arbitrary JS nahi. Errors me line number milta hai.</p></div>
-      <div class="sec-card"><div class="ico">🧭</div><h3>Authorized testing only</h3><p>Vajra CTF, lab aur authorized pentest ke liye hai. Scope guard yaad dilata hai ki sirf allowed target par hi request jaye.</p></div>
+      <div class="sec-card"><div class="ico">🛡️</div><h3>Scope Guard</h3><p>Declare <code class="inline">scope "lab.local"</code> before any network call. Hosts outside your scope — like someone else's site — are never contacted. Wildcards allowed: <code class="inline">scope "*.example.com"</code>.</p></div>
+      <div class="sec-card"><div class="ico">🧼</div><h3>Safe HTML by default</h3><p><code class="inline">web.p</code>, <code class="inline">web.card</code>, <code class="inline">web.button</code> and friends escape every value. <code class="inline">javascript:</code> and <code class="inline">data:</code> links are blocked. Raw HTML requires an explicit <code class="inline">web.raw</code>.</p></div>
+      <div class="sec-card"><div class="ico">🪟</div><h3>Sandboxed preview</h3><p>Websites render inside a sandboxed iframe — they cannot read the parent page's data or touch your session.</p></div>
+      <div class="sec-card"><div class="ico">⏱️</div><h3>Built-in limits</h3><p>A step limit (2,000,000) and recursion depth limit (200) stop infinite loops with a clean error instead of hanging your browser.</p></div>
+      <div class="sec-card"><div class="ico">🔒</div><h3>No hidden eval</h3><p>Scripts run in a pure interpreter — no <code class="inline">eval</code>, no arbitrary JavaScript. Every error carries a line number and a hint.</p></div>
+      <div class="sec-card"><div class="ico">🧭</div><h3>Authorized testing only</h3><p>Vajra is for CTFs, labs and authorized pentests. The scope guard reminds you to stay inside the targets you are allowed to test.</p></div>
     </div>
-    <div class="note">⚠️ <b>Zaroori baat:</b> Vajra sirf apne system, lab, CTF ya jiski permission ho usi target par use karo. Kisi aur website ya account par bina permission testing illegal hai. Language me phishing kit ya exploit banane ke built-in tools nahi hain — aur wo dene ka plan bhi nahi hai.</div>
+    <div class="note">⚠️ <b>Important:</b> use Vajra only on your own systems, labs, CTFs or targets you have permission to test. Testing someone else's website or account without permission is illegal. Vajra has no built-in tools for phishing kits or exploits — and never will.</div>
   </section>
 </main>
 
 <footer class="foot">
   <div class="wrap foot-in">
-    <div>⚡ <b>Vajra</b> v2.0 — sentence-simple, huge & hacker-grade scripting language.</div>
-    <div><a href="download/vajra-lang-2.0.0.vsix" download>VS Code extension (.vsix)</a> · <a href="runner.html">Browser Runner</a> · <a href="vajra.js" download>Download vajra.js</a> · <a href="https://github.com/ramdularpandit516-sudo/vajra" target="_blank" rel="noopener">GitHub repo</a> · Made for authorized security testing &amp; learning</div>
+    <div>⚡ <b>Vajra</b> v3.0 — English-first, sentence-simple, hacker-grade scripting language.</div>
+    <div><a href="download/vajra-lang-3.0.0.vsix" download>VS Code extension (.vsix)</a> · <a href="runner.html">Browser Runner</a> · <a href="vajra.js" download>Download vajra.js</a> · <a href="https://github.com/ramdularpandit516-sudo/vajra" target="_blank" rel="noopener">GitHub repo</a> · Built for authorized security testing &amp; learning</div>
   </div>
 </footer>
 
@@ -340,57 +364,68 @@ show page</pre>
 (function () {
   'use strict';
   const EXAMPLES = {
-    site: { label: '🌐 Premium website (web module)', code: `// Vajra 2.0 se premium website — bina ek HTML tag likhe
+    site: { label: '🌐 Premium website (web builders)', code: `// site.vj — a complete premium website, without writing a single HTML tag
 set brand "Nova ⚡"
 set year 2026
 
-set page web.page("Nova — Vajra se bana", web.nav(
+set page web.page("Nova — built with Vajra", web.nav(
   brand,
   web.link("Features", "#features") + web.link("Docs", "/docs")
 ) + web.hero(
-  "Vajra 2.0 launch",
+  "Vajra 3.0 launch",
   "Build fast. Stay secure.",
-  "Ye page \${brand} se generate hua hai — ek bhi HTML tag haath se nahi likha.",
+  "This page was generated by \${brand} — not a single HTML tag written by hand.",
   web.button("Get Started", "/start") + web.button("Docs", "/docs", "ghost")
 ) + web.grid(
-  web.card("Scope Guard", web.p("Network calls sirf authorized targets par — pehle scope declare karo.")),
-  web.card("Safe HTML", web.p("web.p aur web.card har text ko escape karte hain — XSS se bachao.")),
+  web.card("Scope Guard", web.p("Network calls only reach authorized targets — declare scope first.")),
+  web.card("Safe HTML", web.p("web.p and web.card escape every value, so XSS has no way in.")),
   web.card("Huge Stdlib", web.p("45+ built-ins: hash, crypto, csv, regex, url, date, text, map/filter/reduce."))
-) + web.heading("Features", 2) + web.table(
+) + web.heading("Try Vajra in your browser", 2) + web.code("""
+  // This code block is pure literal text — \${} stays untouched
+  set name "Purav"
+  if name is "Purav"
+    say "Hello \${name}!"
+  end
+""") + web.heading("Features", 2) + web.table(
   ["Feature", "Value"],
   [["File extension", ".vj"], ["Keywords", "12"], ["Built-ins", "45+"], ["Install", "Zero (browser)"]]
-) + web.note("Tip: apna CSS bhi jodo — web.page('Title', body, 'h1{color:gold}')") + web.stack(
-  web.p("Form ka example — apne lab ke page me use karo:"),
-  web.form("/api/feedback", web.input("Naam", "name", "text", "Aapka naam") + web.button("Bhejo"))
+) + web.note("Tip: add your own CSS — web.page('Title', body, 'h1{color:gold}')") + web.stack(
+  web.p("Form example — use it in your own lab page:"),
+  web.form("/api/feedback", web.stack(
+    web.input("Your name"),
+    web.input("email"),
+    web.input("Password", "password"),
+    web.button("Send")
+  ))
 ) + web.footer("Made with Vajra ⚡ · \${year}"))
 
 show page` },
-    hello: { label: '👋 Hello Vajra', code: `// hello.vj — pehla Vajra program
+    hello: { label: '👋 Hello Vajra', code: `// hello.vj — your first Vajra program
 set name "Purav"
-say "Hello " + name + "! Vajra me swagat hai ⚡"
-say "5 + 7 = " + (5 + 7)` },
-    tour: { label: '🧭 Vajra 2.0 full tour', code: `// tour.vj — Vajra 2.0 ka full tour (string interpolation, otherwise when, map/filter/reduce)
+say "Hello \${name}! Welcome to Vajra ⚡"
+say "5 + 7 = \${5 + 7}"` },
+    tour: { label: '🧭 Vajra 3.0 full tour', code: `// tour.vj — English syntax, multi-line calls, smart web builders
 set name "Purav"
 say "Hello \${name}! 2 + 2 = \${2 + 2}"
 
 for score from 1 to 5
-  when score == 5
+  if score is 5
     say "\${score} → gold"
-  otherwise when score >= 3
+  else if score is above 2
     say "\${score} → silver"
-  otherwise
+  else
     say "\${score} → bronze"
   end
-end
+done
 
 task square with n
-  give n * n
+  return n * n
 end
 task isEven with n
-  give n % 2 == 0
+  return n % 2 is 0
 end
 task add with a b
-  give a + b
+  return a + b
 end
 
 set nums range(1, 7)
@@ -401,37 +436,47 @@ say "sorted:  " + str(sort([3, 1, 4, 1, 5], "desc"))
 
 say "hmac:    " + crypto.hmacSha256("key", "hello")
 say "uuid:    " + crypto.uuid()
-say "slug:    " + text.slug("Vajra 2.0 is HUGE!")
+say "slug:    " + text.slug("Vajra 3.0 is HUGE!")
 set u url.parse("https://api.example.com/v1/items?page=2&sort=asc")
 say "url:     " + u.hostname + u.path + " page=" + u.query.page
 say "csv:     " + csv.build([["name", "score"], ["Purav", 100]])
-say "date:    " + date.iso(0)` },
-    fizzbuzz: { label: '🔢 FizzBuzz', code: `// fizzbuzz.vj — sentence jaisa logic
+say "date:    " + date.iso(0)
+
+set card web.card(
+  "Multi-line friendly",
+  web.code("""
+  if x is above 10
+    say "big"
+  end
+  """),
+)
+show web.page("Tour", web.hero("Vajra 3.0", "English-first, multi-line, huge") + card)` },
+    fizzbuzz: { label: '🔢 FizzBuzz', code: `// fizzbuzz.vj — sentence-simple logic
 for i in range(1, 16)
   set word ""
-  when i % 3 == 0
-    set word word + "Fizz"
+  if i % 3 is 0
+    word = word + "Fizz"
   end
-  when i % 5 == 0
-    set word word + "Buzz"
+  if i % 5 is 0
+    word = word + "Buzz"
   end
-  when word == ""
-    set word i
+  if word is ""
+    word = i
   end
   say word
 end` },
-    fib: { label: '🌀 Fibonacci (task + recursion)', code: `// fib.vj — task + recursion
+    fib: { label: '🌀 Fibonacci (task + recursion)', code: `// fib.vj — tasks + recursion with natural English syntax
 task fib with n
-  when n < 2
-    give n
+  if n is below 2
+    return n
   end
-  give fib(n - 1) + fib(n - 2)
+  return fib(n - 1) + fib(n - 2)
 end
 
 for i in range(10)
-  say "fib(" + i + ") = " + fib(i)
+  say "fib(\${i}) = " + fib(i)
 end` },
-    hash: { label: '🔐 Hash & Encode', code: `// hash-encode.vj — hashing aur encoding built-in
+    hash: { label: '🔐 Hash & Encode', code: `// hash-encode.vj — hashing and encoding built in
 say "md5(hello)    = " + hash.md5("hello")
 say "sha256(hello) = " + hash.sha256("hello")
 
@@ -440,8 +485,8 @@ say "base64: " + hidden
 say "decoded: " + encode.unbase64(hidden)
 say "hex: " + encode.hex("VJ")
 say "url: " + encode.url("a b&c=d")` },
-    recon: { label: '📡 Secure HTTP (scope + try/catch)', code: `// recon.vj — authorized target par HTTP request
-// Sirf apne ya allowed target ke liye use karo.
+    recon: { label: '📡 Secure HTTP (scope + try/catch)', code: `// recon.vj — HTTP request to an authorized target only
+// Use this only on your own systems or targets you are allowed to test.
 scope "api.github.com"
 
 try
@@ -449,19 +494,19 @@ try
   say "Status: " + r.status
   say "Body:   " + r.body
 catch e
-  say "Request fail: " + e
+  say "Request failed: " + e
 end` },
-    guard: { label: '🛡️ Scope Guard demo', code: `// scope-guard.vj — dekho scope guard kaise block karta hai
+    guard: { label: '🛡️ Scope Guard demo', code: `// scope-guard.vj — see how the scope guard blocks non-allowed hosts
 scope "lab.local"
 
 try
   http.get("https://api.github.com/zen")
 catch e
-  say "Guard ne rok diya → " + e
+  say "Guard blocked it → " + e
 end
 
-say "Allowed: lab.local | Blocked: baaki sab — unauthorized testing ke against safety."` },
-    errors: { label: '🧪 try/catch + errors', code: `// errors.vj — errors line number ke saath
+say "Allowed: lab.local | Blocked: everything else — safety against unauthorized testing."` },
+    errors: { label: '🧪 try/catch + plain-English errors', code: `// errors.vj — every error has a line number and a fix-it hint
 try
   say 1 / 0
 catch e
@@ -474,7 +519,13 @@ catch e
   say "Caught: " + e
 end
 
-say "Program yahan tak chala ✅"` }
+try
+  show web.input("Email", "email", "emial")
+catch e
+  say "Caught: " + e
+end
+
+say "Program reached the end ✅"` }
   };
 
   const codeEl = document.getElementById('code');
@@ -488,7 +539,7 @@ say "Program yahan tak chala ✅"` }
   const previewWrap = document.getElementById('previewWrap');
   const previewFrame = document.getElementById('preview');
   const tabBtns = Array.from(document.querySelectorAll('.tab'));
-  const PLACEHOLDER = '<!DOCTYPE html><html><body style="font-family:system-ui,Segoe UI,sans-serif;padding:34px;color:#64748b;background:#fff;line-height:1.6"><h3 style="color:#0f172a;margin:0 0 8px">🌐 Preview</h3><p>Abhi koi preview nahi. Script me <b>show web.page(...)</b> likho — website yahan sandbox me render hogi.</p></body></html>';
+  const PLACEHOLDER = '<!DOCTYPE html><html><body style="font-family:system-ui,Segoe UI,sans-serif;padding:34px;color:#64748b;background:#fff;line-height:1.6"><h3 style="color:#0f172a;margin:0 0 8px">🌐 Preview</h3><p>No preview yet. Add <b>show web.page(...)</b> to your script — the website will render here in a sandbox.</p></body></html>';
   let busy = false, lastPreview = null;
 
   Object.keys(EXAMPLES).forEach(function (k) {
@@ -535,7 +586,7 @@ say "Program yahan tak chala ✅"` }
     if (res.error) {
       text += (text ? '\n\n' : '') + '✖ Vajra Error' + (res.error.line ? ' (line ' + res.error.line + ')' : '') + ': ' + res.error.message;
     }
-    outputEl.textContent = text || '// (koi output nahi — say se print karo)';
+    outputEl.textContent = text || '// (no output — use say to print something)';
     outputEl.classList.toggle('err', !!res.error);
     if (res.preview) {
       lastPreview = res.preview;
@@ -558,7 +609,7 @@ say "Program yahan tak chala ✅"` }
     codeEl.value = ''; syncLines(); lastPreview = null;
     prevTab.classList.remove('has'); previewFrame.srcdoc = PLACEHOLDER;
     showTab('out'); outputEl.classList.remove('err');
-    outputEl.textContent = '// Output yahan dikhega — Run dabao ya Ctrl+Enter 😎';
+    outputEl.textContent = '// Output appears here — hit Run or press Ctrl+Enter';
     setStatus('Ready', '');
     codeEl.focus();
   });

@@ -1,13 +1,13 @@
 {
   "name": "vajra-lang",
-  "version": "2.0.0",
-  "description": "Vajra — sentence-simple, hacker-grade scripting language (.vj) for authorized security testing, CTF, learning and premium websites.",
+  "version": "3.0.0",
+  "description": "Vajra — English-first, sentence-simple, hacker-grade scripting language (.vj) for authorized security testing, CTF, learning and premium websites.",
   "main": "vajra.js",
   "bin": {
     "vajra": "./bin/vajra.js"
   },
   "scripts": {
-    "test": "node tests/run-tests.js",
+    "test": "node tests/run-tests.js && node tests/test-extension.js",
     "start": "node vajra.js help",
     "build:runner": "node scripts/build-runner.js",
     "build:vsix": "node scripts/package-extension.js",
@@ -19,6 +19,6 @@
     "examples/",
     "README.md"
   ],
-  "keywords": ["language", "interpreter", "security", "ctf", "scripting", "vajra"],
+  "keywords": ["language", "interpreter", "security", "ctf", "scripting", "vajra", "web"],
   "license": "MIT"
 }

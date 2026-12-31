@@ -1,0 +1,26 @@
+// security-lab.vj — an authorized testing report page template.
+// Use Vajra only on systems you own or have written permission to test.
+scope "lab.local"
+
+set sample """
+set digest hash.sha256("lab-sample")
+say "sha256: " + digest
+assert(digest is not "", "hash should not be empty")
+"""
+
+set report web.page("Lab Report — Authorized Security Review", web.nav(
+  "Lab Report",
+  web.link("Scope", "#scope") + " " + web.link("Method", "#method") + " " + web.link("Findings", "#findings")
+) + web.hero("Authorized lab", "Security review report", "A clean template for documenting checks you are allowed to run against your own lab targets.", web.button("View findings", "#findings")) + web.heading("Scope", 2) + web.p("Target: lab.local — declared with scope \"lab.local\". Any host outside this scope is blocked by the scope guard.") + web.heading("Method", 2) + web.list([
+  "Confirm authorization and in-scope hosts.",
+  "Collect data with minimal, read-only requests.",
+  "Record evidence and fixes in the table below."
+]) + web.heading("Sample local check", 2) + web.code(sample) + web.heading("Findings", 2) + web.table(
+  ["ID", "Severity", "Status", "Summary"],
+  [
+    ["LAB-01", "Low", "Fixed", "Example finding — replace with your own notes"],
+    ["LAB-02", "Info", "Open", "Example observation — no action needed yet"]
+  ]
+) + web.note("Never run a Vajra script against systems you do not own or have explicit permission to test.") + web.footer("Authorized testing only · Built with Vajra ⚡"))
+
+show report

@@ -2,7 +2,7 @@
   "Hello Vajra": {
     "prefix": "hello",
     "body": [
-      "// pehla Vajra program",
+      "// Your first Vajra program",
       "say \"Hello Vajra ⚡\""
     ],
     "description": "Hello world in Vajra"
@@ -10,23 +10,56 @@
   "Say with interpolation": {
     "prefix": "sayi",
     "body": ["say \"Hello ${1:name}! total = ${2:1 + 1}\""],
-    "description": "say with string interpolation"
+    "description": "say with ${...} string interpolation"
+  },
+  "Raw multi-line string": {
+    "prefix": "raw",
+    "body": [
+      "set ${1:text} \"\"\"",
+      "  ${2:pure literal text — \\${} is not evaluated}",
+      "\"\"\""
+    ],
+    "description": "Triple-quoted raw string (multi-line, no escapes, no interpolation)"
   },
   "Set variable": {
     "prefix": "set",
     "body": ["set ${1:name} ${2:\"value\"}"],
     "description": "Create or update a variable"
   },
-  "When / otherwise": {
+  "If / else if / else (English)": {
+    "prefix": "if",
+    "body": [
+      "if ${1:condition}",
+      "  ${2:say \"yes\"}",
+      "else",
+      "  ${3:say \"no\"}",
+      "done"
+    ],
+    "description": "English if / else block closed with done"
+  },
+  "If / else if / else chain": {
+    "prefix": "ifchain",
+    "body": [
+      "if ${1:score} is above 5",
+      "  ${2:say \"high\"}",
+      "else if ${1:score} is 5",
+      "  ${3:say \"mid\"}",
+      "else",
+      "  ${4:say \"low\"}",
+      "done"
+    ],
+    "description": "English if / else if / else chain"
+  },
+  "When / otherwise (classic)": {
     "prefix": "when",
     "body": [
       "when ${1:condition}",
-      "  ${2:say \"haan\"}",
+      "  ${2:say \"yes\"}",
       "otherwise",
-      "  ${3:say \"nahi\"}",
+      "  ${3:say \"no\"}",
       "end"
     ],
-    "description": "If / else block"
+    "description": "Original when / otherwise / end block"
   },
   "When chain (otherwise when)": {
     "prefix": "whenchain",
@@ -39,14 +72,23 @@
       "  ${5:say \"other\"}",
       "end"
     ],
-    "description": "if / elif / else chain"
+    "description": "when / otherwise when / otherwise chain"
+  },
+  "While loop": {
+    "prefix": "while",
+    "body": [
+      "while ${1:condition}",
+      "  ${2:say \"loop\"}",
+      "done"
+    ],
+    "description": "Loop while the condition is true"
   },
   "Repeat N times": {
     "prefix": "repeat",
     "body": [
       "repeat ${1:3} times",
       "  ${2:say \"hi\"}",
-      "end"
+      "done"
     ],
     "description": "Repeat block N times"
   },
@@ -55,7 +97,7 @@
     "body": [
       "for ${1:item} in ${2:list}",
       "  ${3:say item}",
-      "end"
+      "done"
     ],
     "description": "Loop over a list, string or map keys"
   },
@@ -64,27 +106,27 @@
     "body": [
       "for ${1:i} from ${2:1} to ${3:10}",
       "  ${4:say i}",
-      "end"
+      "done"
     ],
     "description": "Number range loop"
   },
-  "While loop": {
-    "prefix": "while",
-    "body": [
-      "while ${1:condition}",
-      "  ${2:say \"loop\"}",
-      "end"
-    ],
-    "description": "While loop"
-  },
-  "Task (function)": {
+  "Task (function) with return": {
     "prefix": "task",
+    "body": [
+      "task ${1:add} with ${2:a b}",
+      "  return ${3:a + b}",
+      "done"
+    ],
+    "description": "Define a task (function) using return ... done"
+  },
+  "Task with give (classic)": {
+    "prefix": "taskgive",
     "body": [
       "task ${1:add} with ${2:a b}",
       "  give ${3:a + b}",
       "end"
     ],
-    "description": "Define a task (function)"
+    "description": "Define a task (function) using give ... end"
   },
   "Try / catch": {
     "prefix": "try",
@@ -93,14 +135,14 @@
       "  ${1:say 1 / 0}",
       "catch e",
       "  say \"Error: \" + e",
-      "end"
+      "done"
     ],
     "description": "Catch runtime errors with line number"
   },
   "Scope + HTTP (authorized target only)": {
     "prefix": "scopehttp",
     "body": [
-      "// Sirf apne ya allowed target ke liye use karo.",
+      "// Use only on your own systems or targets you are allowed to test.",
       "scope \"${1:api.example.com}\"",
       "",
       "try",
@@ -108,8 +150,8 @@
       "  say \"Status: \" + r.status",
       "  say \"Body:   \" + r.body",
       "catch e",
-      "  say \"Request fail: \" + e",
-      "end"
+      "  say \"Request failed: \" + e",
+      "done"
     ],
     "description": "Scope-guarded HTTP request (authorized testing only)"
   },
@@ -119,43 +161,205 @@
       "scope \"lab.local\"",
       "",
       "try",
-      "  http.get(\"https://api.github.com/zen\")",
+      "  http.get(\"https://example.com/\")",
       "catch e",
-      "  say \"Guard ne rok diya → \" + e",
-      "end"
+      "  say \"Guard blocked it → \" + e",
+      "done"
     ],
-    "description": "Show the scope guard blocking a non-allowed host"
+    "description": "Show the scope guard blocking a host outside your scope"
   },
-  "Premium website (web.page)": {
+  "Website page (web.page)": {
     "prefix": "webpage",
     "body": [
-      "set page web.page(\"${1:Meri Site}\", web.nav(",
-      "  \"${2:Brand ⚡}\",",
-      "  web.link(\"Features\", \"#features\") + web.link(\"Docs\", \"/docs\")",
-      ") + web.hero(",
-      "  \"${3:Naya launch}\",",
-      "  \"${4:Build fast. Stay secure.}\",",
-      "  \"${5:Ye page Vajra se bana hai.}\",",
-      "  web.button(\"Get Started\", \"/start\") + web.button(\"Docs\", \"/docs\", \"ghost\")",
-      ") + web.grid(",
-      "  web.card(\"Fast\", web.p(\"Ek hi language — scripts aur websites.\")),",
-      "  web.card(\"Safe\", web.p(\"Har text escape hota hai.\")),",
-      "  web.card(\"Simple\", web.p(\"12 keywords, sentence jaisa syntax.\"))",
-      ") + web.footer(\"Made with Vajra ⚡\"))",
+      "set page web.page(\"${1:My Site}\",",
+      "  web.nav(\"${2:Brand ⚡}\", web.link(\"Features\", \"#features\") + \" \" + web.link(\"Docs\", \"/docs\")) +",
+      "  web.hero(\"${3:New launch}\", \"${4:Build fast. Stay secure.}\") +",
+      "  web.grid(",
+      "    web.card(\"Fast\", web.p(\"One language for scripts and websites.\")),",
+      "    web.card(\"Safe\", web.p(\"Every value is escaped automatically.\")),",
+      "    web.card(\"Simple\", web.p(\"Only 12 keywords, sentence-like syntax.\")),",
+      "  ) +",
+      "  web.footer(\"Made with Vajra ⚡\")",
+      ")",
       "",
       "show page"
     ],
-    "description": "Premium website with built-in CSS, no HTML tags"
+    "description": "Full premium website with built-in CSS and smart defaults"
+  },
+  "Hero section": {
+    "prefix": "webhero",
+    "body": [
+      "web.hero(",
+      "  \"${1:New launch}\",",
+      "  \"${2:Build fast. Stay secure.}\",",
+      "  \"${3:A short paragraph about your product.}\",",
+      "  web.button(\"${4:Get started}\", \"${5:/start}\") + web.button(\"Docs\", \"/docs\", \"ghost\"),",
+      ")"
+    ],
+    "description": "Hero with badge, title, text and buttons"
+  },
+  "Card grid": {
+    "prefix": "webgrid",
+    "body": [
+      "web.grid(",
+      "  web.card(\"${1:Fast}\", web.p(\"${2:One language for everything.}\")),",
+      "  web.card(\"${3:Safe}\", web.p(\"${4:Escaped by default.}\")),",
+      "  web.card(\"${5:Simple}\", web.p(\"${6:Reads like English.}\")),",
+      ")"
+    ],
+    "description": "Responsive grid of cards"
+  },
+  "Smart form (web.form + web.input)": {
+    "prefix": "webform",
+    "body": [
+      "web.form(\"${1:/submit}\", web.stack(",
+      "  web.input(\"${2:Your name}\"),",
+      "  web.input(\"${3:Your email}\", \"email\"),",
+      "  web.input(\"${4:message}\"),",
+      "  web.button(\"${5:Send}\")",
+      "), \"post\")"
+    ],
+    "description": "Form with smart web.input defaults (type, label and name automatic)"
+  },
+  "Literal code block (web.code)": {
+    "prefix": "webcode",
+    "body": [
+      "web.code(\"\"\"",
+      "  ${1:if x is above 10}",
+      "    ${2:say \"big\"}",
+      "  ${1:end}",
+      "\"\"\")"
+    ],
+    "description": "Code sample block — ${...} is never evaluated inside web.code"
+  },
+  "Data table (web.table)": {
+    "prefix": "webtable",
+    "body": [
+      "web.table(",
+      "  [\"${1:Name}\", \"${2:Value}\"],",
+      "  [",
+      "    [\"${3:Row one}\", \"${4:100}\"],",
+      "    [\"${5:Row two}\", \"${6:200}\"],",
+      "  ]",
+      ")"
+    ],
+    "description": "Table with headers and rows"
+  },
+  "Bullet list (web.list)": {
+    "prefix": "weblist",
+    "body": [
+      "web.list([",
+      "  \"${1:First point}\",",
+      "  \"${2:Second point}\",",
+      "  \"${3:Third point}\"",
+      "])"
+    ],
+    "description": "Bullet list from a list of values"
+  },
+  "Nav bar (web.nav)": {
+    "prefix": "webnav",
+    "body": [
+      "web.nav(\"${1:Brand ⚡}\", web.link(\"Home\", \"/\") + \" \" + web.link(\"Docs\", \"/docs\"))"
+    ],
+    "description": "Navigation bar with brand and links"
+  },
+  "Footer (web.footer)": {
+    "prefix": "webfooter",
+    "body": ["web.footer(\"© ${1:2026} ${2:Brand} · Built with Vajra ⚡\")"],
+    "description": "Page footer"
   },
   "Higher-order map / filter / reduce": {
     "prefix": "taskmap",
     "body": [
       "task ${1:double} with ${2:n}",
-      "  give ${3:n * 2}",
-      "end",
+      "  return ${3:n * 2}",
+      "done",
       "",
       "say map([${4:1, 2, 3}], ${1:double})"
     ],
-    "description": "Higher-order functions with tasks"
+    "description": "Pass tasks to map / filter / reduce / each"
+  },
+  "JSON parse + build": {
+    "prefix": "json",
+    "body": [
+      "set data json.parse(\"${1:{\\\"name\\\": \\\"Vajra\\\"}}\")",
+      "say data.name",
+      "say json.build(data, true)"
+    ],
+    "description": "Parse and build JSON"
+  },
+  "Hash + base64": {
+    "prefix": "hash",
+    "body": [
+      "say hash.md5(\"${1:hello}\")",
+      "say hash.sha256(\"${1:hello}\")",
+      "set encoded encode.base64(\"${2:secret}\")",
+      "say encode.unbase64(encoded)"
+    ],
+    "description": "MD5 / SHA-256 and Base64 helpers"
+  },
+  "Lettered password generator": {
+    "prefix": "password",
+    "body": [
+      "set password crypto.randomHex(${1:16})",
+      "say \"password: \" + password"
+    ],
+    "description": "Generate a random hex password"
+  },
+  "Regex match + replace": {
+    "prefix": "regex",
+    "body": [
+      "say regex.test(\"${1:^[a-z]+$}\", \"${2:hello}\")",
+      "say regex.replace(\"${3:[0-9]+}\", \"${4:a1b22}\", \"#\")"
+    ],
+    "description": "Test and replace with regular expressions"
+  },
+  "CSV build + parse": {
+    "prefix": "csv",
+    "body": [
+      "set text csv.build([[\"${1:name}\", \"${2:score}\"], [\"${3:Purav}\", ${4:100}]])",
+      "say text",
+      "say csv.records(text)"
+    ],
+    "description": "Build and parse CSV safely"
+  },
+  "UUID + HMAC": {
+    "prefix": "crypto",
+    "body": [
+      "say crypto.uuid()",
+      "say crypto.hmacSha256(\"${1:key}\", \"${2:message}\")"
+    ],
+    "description": "Random UUID and HMAC-SHA256"
+  },
+  "Decode a JWT (no verification)": {
+    "prefix": "jwt",
+    "body": [
+      "set token \"${1:header.payload.signature}\"",
+      "set parts jwt.decode(token)",
+      "say json.build(parts.payload, true)"
+    ],
+    "description": "Decode JWT header and payload (decode only)"
+  },
+  "Dates": {
+    "prefix": "date",
+    "body": [
+      "say date.now()",
+      "say date.iso()",
+      "say date.addDays(date.now(), ${1:7})"
+    ],
+    "description": "Current time, ISO date and date math"
+  },
+  "Text helpers": {
+    "prefix": "text",
+    "body": [
+      "say text.slug(\"${1:Vajra 3.0 is HUGE!}\")",
+      "say text.truncate(\"${2:long text}\", ${3:20})"
+    ],
+    "description": "Slugify and truncate text"
+  },
+  "Assertion": {
+    "prefix": "assert",
+    "body": ["assert(${1:condition}, \"${2:clear message if it fails}\")"],
+    "description": "Check a condition with a plain-English message"
   }
 }

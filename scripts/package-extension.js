@@ -70,6 +70,7 @@ const extFiles = [
   'package.json',
   'extension.js',
   'vajra.js',
+  'templates.js',
   'language-configuration.json',
   'syntaxes/vajra.tmLanguage.json',
   'snippets/vajra.json',
@@ -78,6 +79,10 @@ const extFiles = [
   'CHANGELOG.md',
   'LICENSE.txt'
 ];
+const tplDir = path.join(extDir, 'templates');
+for (const f of fs.readdirSync(tplDir).sort()) {
+  if (f.endsWith('.vj')) extFiles.push('templates/' + f);
+}
 
 const entries = [
   { name: '[Content_Types].xml', data: Buffer.from(contentTypes, 'utf8') },

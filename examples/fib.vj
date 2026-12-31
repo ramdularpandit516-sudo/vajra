@@ -1,11 +1,11 @@
-// fib.vj — task + recursion
+// fib.vj — tasks + recursion with natural English syntax
 task fib with n
-  when n < 2
-    give n
+  if n is below 2
+    return n
   end
-  give fib(n - 1) + fib(n - 2)
+  return fib(n - 1) + fib(n - 2)
 end
 
 for i in range(10)
-  say "fib(" + i + ") = " + fib(i)
+  say "fib(${i}) = " + fib(i)
 end

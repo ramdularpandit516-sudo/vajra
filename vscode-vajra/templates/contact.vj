@@ -1,0 +1,21 @@
+// contact.vj — a friendly contact page with smart form defaults.
+set brand "Northwind Studio"
+set year 2026
+
+set page web.page("Contact — ${brand}", web.nav(
+  brand,
+  web.link("Home", "./index.html") + " " + web.link("Contact", "#contact")
+) + web.hero("Contact", "Let's talk", "Tell us what you are building and we will get back to you.", web.button("Jump to form", "#contact")) + web.card("Send a message", web.form("/api/contact", web.stack(
+  web.input("Your name"),
+  web.input("Your email", "email"),
+  web.input("subject"),
+  web.input("message"),
+  web.input("Phone", "tel"),
+  web.button("Send")
+), "post")) + web.grid(
+  web.card("Email", web.p("hello@northwind.example")),
+  web.card("Hours", web.p("Monday to Friday, 9:00 – 18:00")),
+  web.card("Location", web.p("Remote-first, working worldwide"))
+) + web.note("This template is a safe starting point — connect the form to your own backend endpoint.") + web.footer("© ${year} ${brand} · Built with Vajra ⚡"))
+
+show page

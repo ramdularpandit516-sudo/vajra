@@ -1,0 +1,32 @@
+'use strict';
+
+// Loads the real .vj template files shipped inside the extension. Each template is
+// runnable as-is — users can press ▶ Run immediately or edit the sentences.
+const fs = require('fs');
+const path = require('path');
+
+const DIR = path.join(__dirname, 'templates');
+
+const META = [
+  { id: 'starter', file: 'starter.vj', label: '⚡ Starter — hello world', description: 'Minimal .vj program: say, interpolation and a commented website example' },
+  { id: 'landing', file: 'landing.vj', label: '🚀 Landing page — SaaS product', description: 'Nav, hero, feature cards, pricing table, signup form and footer' },
+  { id: 'portfolio', file: 'portfolio.vj', label: '👤 Portfolio — personal site', description: 'Hero, about, skill tags, project cards and contact form' },
+  { id: 'docs', file: 'docs.vj', label: '📖 Documentation site', description: 'Docs layout with code blocks, command table, FAQ cards and notes' },
+  { id: 'dashboard', file: 'dashboard.vj', label: '📊 Dashboard — metrics & table', description: 'Metric cards built in a loop, request table, notes and nav' },
+  { id: 'contact', file: 'contact.vj', label: '✉️ Contact page — smart form', description: 'Contact form using smart web.input defaults plus info cards' },
+  { id: 'security-lab', file: 'security-lab.vj', label: '🛡️ Security lab report (authorized only)', description: 'Scope guard, method checklist, sample check and findings table' },
+  { id: 'blank', file: 'blank.vj', label: '📄 Blank file', description: 'An empty .vj file with just a header comment' }
+];
+
+const templates = META.map(m => ({
+  id: m.id,
+  label: m.label,
+  description: m.description,
+  code: fs.readFileSync(path.join(DIR, m.file), 'utf8')
+}));
+
+function get(id) {
+  return templates.find(t => t.id === id) || null;
+}
+
+module.exports = { templates, get };

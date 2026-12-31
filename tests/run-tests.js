@@ -134,7 +134,7 @@ test('try / catch catches runtime error', async () => {
     'end',
     'say "after"'
   ].join('\n'));
-  assert.ok(r.output[0].startsWith('caught:') && r.output[0].includes('0 se'), r.output[0]);
+  assert.ok(r.output[0].startsWith('caught:') && r.output[0].includes('divide by zero'), r.output[0]);
   assert.strictEqual(r.output[1], 'after');
 });
 
@@ -193,7 +193,7 @@ test('regex module + bad pattern error', async () => {
   ].join('\n'));
   assert.deepStrictEqual(r.output, ['true', 'bbb', '[1, 22, 333]', 'a#b#']);
   const bad = await run('say regex.test("[", "x")');
-  assert.ok(bad.error && /Regex/.test(bad.error.message));
+  assert.ok(bad.error && /Invalid regex/.test(bad.error.message));
 });
 
 test('list / map / string builtins', async () => {
@@ -248,7 +248,7 @@ test('scope guard blocks undeclared and foreign targets', async () => {
   assert.ok(r1.error && /scope/i.test(r1.error.message), JSON.stringify(r1.error));
   const r2 = await run('scope "lab.local"\ntry\n  http.get("https://example.com")\ncatch e\n  say e\nend');
   assert.ok(r2.error === null, JSON.stringify(r2.error));
-  assert.ok(r2.output[0].includes('Scope guard ne block kiya'), r2.output[0]);
+  assert.ok(r2.output[0].includes('Scope guard blocked'), r2.output[0]);
 });
 
 test('scope allows in-scope + subdomain with mock fetch', async () => {
@@ -287,9 +287,9 @@ test('file module read/write/exists in temp dir', async () => {
 test('errors: syntax line, undefined var, wrong args, step limit', async () => {
   const e1 = await run('set x 1\nsay "ok"\nsay y');
   assert.strictEqual(e1.error.line, 3);
-  assert.ok(/set nahi kiya/.test(e1.error.message));
+  assert.ok(/not set yet/.test(e1.error.message));
   const e2 = await run('say "unterminated');
-  assert.ok(e2.error && /String band nahi/.test(e2.error.message) && e2.error.line === 1);
+  assert.ok(e2.error && /Unclosed string/.test(e2.error.message) && e2.error.line === 1);
   const e3 = await run('task f with a\n  give a\nend\nsay f(1, 2)');
   assert.ok(e3.error && /argument/.test(e3.error.message) && e3.error.line === 4);
   const e4 = await run('while true\n  set x 1\nend', { maxSteps: 5000 });
@@ -416,8 +416,8 @@ test('v2: list / map helpers', async () => {
     '[1, 2, 3]', '[3, 2, 1]', '[a, b, c]', '[1, 2, 3]', '[1, 2, 3, 4, 5]', '10',
     '[1, 2]', '{"a":9,"b":2}', '{"b":2}', '2', '[1, 3]', '5', '7', 'via print'
   ]);
-  const bad = await run('assert(1 == 2, "math toot gaya")');
-  assert.ok(bad.error && /Assertion fail: math toot gaya/.test(bad.error.message));
+  const bad = await run('assert(1 == 2, "math is broken")');
+  assert.ok(bad.error && /Assertion failed: math is broken/.test(bad.error.message));
 });
 
 test('v2: text module', async () => {
@@ -503,7 +503,7 @@ test('v2: jwt.decode (no verification) + bad token error', async () => {
   const r = await ok(`set t jwt.decode(${JSON.stringify(token)})\nsay t.header.alg\nsay t.payload.name\nsay t.signature`);
   assert.deepStrictEqual(r.output, ['HS256', 'Purav', 'sig']);
   const bad = await run('say jwt.decode("not-a-jwt")');
-  assert.ok(bad.error && /JWT galat/.test(bad.error.message));
+  assert.ok(bad.error && /Invalid JWT/.test(bad.error.message));
 });
 
 test('v2: http put / patch / delete with mock fetch', async () => {
@@ -536,13 +536,211 @@ test('v2: standalone HTML export embeds engine + escaped source', async () => {
   const html = standaloneHtml('say "hello </script> world"\nshow web.page("T", web.p("Hi"))', { title: 'My <App>' });
   assert.ok(html.startsWith('<!DOCTYPE html>'));
   assert.ok(html.includes('id="vajra-engine"'));
-  assert.ok(html.includes("const VERSION = '2.0.0'"));
+  assert.ok(html.includes("const VERSION = '3.0.0'"));
   assert.ok(html.includes('My &lt;App&gt;'));
   assert.ok(html.includes('hello \\u003c/script> world'), 'user </script> must be escaped in embedded source');
   assert.ok(html.includes('Vajra.run(SOURCE'), 'runner script present');
   assert.strictEqual((html.match(/<\/script>/g) || []).length, 2, 'only engine + runner closing tags are real');
   const bad = await run('say 7');
   assert.strictEqual(bad.output[0], '7');
+});
+
+// ---------------------------------------------------------------- v3.0 tests
+test('v3: English aliases — if / else if / else / done, is / is not / above / below, return', async () => {
+  const r = await ok([
+    'set score 8',
+    'if score is above 5 then',
+    '  say "high"',
+    'else if score is 3',
+    '  say "three"',
+    'else',
+    '  say "low"',
+    'done',
+    'if score is not 0 and score below 10',
+    '  say "in range"',
+    'done',
+    'if score is 8',
+    '  say "eight"',
+    'otherwise if score is 9',
+    '  say "nine"',
+    'otherwise',
+    '  say "other"',
+    'end',
+    'task triple with n',
+    '  return n * 3',
+    'done',
+    'say triple(4)',
+    'set i 0',
+    'while i below 2',
+    '  i = i + 1',
+    'done',
+    'say i',
+    'for k from 1 to 2',
+    '  say k',
+    'done'
+  ].join('\n'));
+  assert.deepStrictEqual(r.output, ['high', 'in range', 'eight', '12', '2', '1', '2']);
+  const old = await ok('when 1 == 1\n  say "old syntax works"\nend');
+  assert.strictEqual(out(old), 'old syntax works');
+});
+
+test('v3: multi-line expressions inside brackets, after operators, and inside ${}', async () => {
+  const src = [
+    'set items [',
+    '  1,',
+    '  2,',
+    '  3,',
+    ']',
+    'say items',
+    'set cfg {',
+    '  name: "Vajra",',
+    '  tags: [',
+    '    "fast",',
+    '    "safe",',
+    '  ],',
+    '}',
+    'say cfg.name',
+    'say len(cfg.tags)',
+    'set total 1 +',
+    '  2 +',
+    '  3',
+    'say total',
+    'set ok 5 > 3 and',
+    '  2 < 4',
+    'say ok',
+    'set page web.page(',
+    '  "Multi-line",',
+    '  web.hero(',
+    '    "Hello",',
+    '  ) + web.p(',
+    '    "Line one",',
+    '  ),',
+    ')',
+    'say len(page) > 100',
+    'set name "Purav"',
+    'say "Hi ${',
+    '  name',
+    '}, total ${1 +',
+    '  2}"'
+  ];
+  // define a task to validate multi-line call arguments (including a trailing comma)
+  const withTask = ['task addAll with a b', '  return a + b', 'end'].concat(
+    src,
+    ['say addAll(', '  4,', '  9,', ')']
+  );
+  const r = await ok(withTask.join('\n'));
+  assert.deepStrictEqual(r.output, [
+    '[1, 2, 3]', 'Vajra', '2', '6', 'true', 'true', 'Hi Purav, total 3', '13'
+  ]);
+});
+
+test('v3: triple-quoted raw strings (multi-line, dedent, no interpolation)', async () => {
+  const r = await ok([
+    'set name "Purav"',
+    'set snippet """',
+    '  const greeting = `Hello ${name}`;',
+    '  if (x > 1) {',
+    '    return "ok";',
+    '  }',
+    '"""',
+    'say snippet',
+    'say "len=" + len(snippet)'
+  ].join('\n'));
+  assert.strictEqual(r.output[0], [
+    'const greeting = `Hello ${name}`;',
+    'if (x > 1) {',
+    '  return "ok";',
+    '}'
+  ].join('\n'));
+  assert.ok(r.output[0].includes('${name}'), 'raw string must not interpolate');
+  const bad = await run('say """oops');
+  assert.ok(bad.error && /Unclosed multi-line string/.test(bad.error.message));
+});
+
+test('v3: web.code treats text as pure literal (normal + triple-quoted strings)', async () => {
+  const r = await ok([
+    'set name "Purav"',
+    'show web.page("Code demo", web.code("const x = ${name};") + web.code("""',
+    '  function hi() {',
+    '    return `Hi ${name}`;',
+    '  }',
+    '"""))'
+  ].join('\n'));
+  const h = r.preview;
+  assert.ok(h.includes('const x = ${name};'), 'normal string arg must stay literal');
+  assert.ok(h.includes('function hi() {'), 'triple-quoted code present');
+  assert.ok(h.includes('return `Hi ${name}`;'), 'triple-quoted arg must stay literal');
+  assert.ok(!h.includes('Purav'), 'web.code must never interpolate');
+  assert.ok(h.includes('&lt;') === false && h.includes('vj-code'));
+});
+
+test('v3: smart web.* defaults (web.input one-arg, type-first, type-only, optional page/hero/nav/form args)', async () => {
+  const r = await ok([
+    'show web.page("Smart",',
+    '  web.hero("Big title") +',
+    '  web.nav("Brand") +',
+    '  web.form("/subscribe", web.stack(',
+    '    web.input("Enter your URL"),',
+    '    web.input("url"),',
+    '    web.input("url", "Enter link"),',
+    '    web.input("Your email", "email"),',
+    '    web.input("Full name", "full_name"),',
+    '    web.input("Name", "name", "text", "Your name")',
+    '  ))',
+    ')'
+  ].join('\n'));
+  const h = r.preview;
+  assert.ok(h.includes('<h1 class="vj-h1">Big title</h1>'));
+  assert.ok(!h.includes('<span class="vj-badge">'), 'one-arg hero has no badge');
+  assert.ok(h.includes('vj-nav') && h.includes('Brand'));
+  // web.input("Enter your URL") -> default type text + derived name
+  assert.ok(h.includes('<label class="vj-label">Enter your URL</label><input class="vj-input" name="enter-your-url" type="text"'));
+  // web.input("url") -> type url, label URL
+  assert.ok(h.includes('<label class="vj-label">URL</label><input class="vj-input" name="url" type="url"'));
+  // web.input("url", "Enter link") -> type url + label
+  assert.ok(h.includes('<label class="vj-label">Enter link</label><input class="vj-input" name="url" type="url"'));
+  // web.input("Your email", "email") -> label + email type
+  assert.ok(h.includes('<label class="vj-label">Your email</label><input class="vj-input" name="your-email" type="email"'));
+  // legacy label, name (no type)
+  assert.ok(h.includes('<label class="vj-label">Full name</label><input class="vj-input" name="full_name" type="text"'));
+  // legacy 4-arg
+  assert.ok(h.includes('<label class="vj-label">Name</label><input class="vj-input" name="name" type="text" placeholder="Your name">'));
+  // minimal page without body
+  const minimal = await ok('show web.page("Only title")');
+  assert.ok(minimal.preview.includes('<title>Only title</title>'));
+  // form with only action
+  const formOnly = await ok('show web.page("F", web.form("/go"))');
+  assert.ok(formOnly.preview.includes('<form class="vj-form" action="/go" method="post"></form>'));
+});
+
+test('v3: web.input invalid type gives English error with example + line number', async () => {
+  const bad = await run(['show web.page("x",', '  web.input("Email", "email", "emial"))'].join('\n'));
+  assert.ok(bad.error, 'expected an error');
+  assert.strictEqual(bad.error.line, 2);
+  assert.ok(/Invalid web\.input type 'emial'/.test(bad.error.message), bad.error.message);
+  assert.ok(/Did you mean 'email'/.test(bad.error.message), bad.error.message);
+  assert.ok(bad.error.message.includes('web.input("url", "Enter link")'), bad.error.message);
+  const bad2 = await run('web.input("url", "Enter link")');
+  assert.strictEqual(bad2.error, null, 'example from docs must be valid');
+});
+
+test('v3: English error messages with Did you mean suggestions', async () => {
+  const e1 = await run('set count 1\nsay cuont');
+  assert.strictEqual(e1.error.line, 2);
+  assert.ok(/not set yet/.test(e1.error.message) && /Did you mean 'count'\?/.test(e1.error.message), e1.error.message);
+  const e2 = await run('set m {name: "x"}\nsay m.nmae');
+  assert.ok(/Property 'nmae' not found/.test(e2.error.message) && /Did you mean 'name'\?/.test(e2.error.message), e2.error.message);
+  const e3 = await run('task add with a b\n  return a + b\nend\nsay add(1)');
+  assert.ok(/expects 2 argument\(s\), but got 1/.test(e3.error.message), e3.error.message);
+  assert.ok(/Did you mean: add\(a, b\)\?/.test(e3.error.message), e3.error.message);
+  const e4 = await run('say 1 / 0');
+  assert.ok(/Cannot divide by zero/.test(e4.error.message) && /Did you mean/.test(e4.error.message), e4.error.message);
+  const e5 = await run('say len(5)');
+  assert.ok(/needs a string, list, or map/.test(e5.error.message) && /Did you mean/.test(e5.error.message), e5.error.message);
+  const e6 = await run('if true\n  say 1');
+  assert.ok(/'if' block is not closed/.test(e6.error.message) && /'end' \(or 'done'\)/.test(e6.error.message), e6.error.message);
+  const e7 = await run('say 2 +\n');
+  assert.ok(/Expected an expression here/.test(e7.error.message), e7.error.message);
 });
 
 (async () => {

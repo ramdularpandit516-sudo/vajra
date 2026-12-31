@@ -1,5 +1,5 @@
-// recon.vj — authorized target par HTTP request (scope guard ke saath)
-// Sirf apne ya allowed target ke liye use karo.
+// recon.vj — HTTP request to an authorized target only
+// Use this only on your own systems or targets you are allowed to test.
 scope "api.github.com"
 
 try
@@ -7,5 +7,5 @@ try
   say "Status: " + r.status
   say "Body:   " + r.body
 catch e
-  say "Request fail: " + e
+  say "Request failed: " + e
 end

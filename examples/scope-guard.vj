@@ -1,10 +1,10 @@
-// scope-guard.vj — dekho scope guard kaise block karta hai
+// scope-guard.vj — see how the scope guard blocks non-allowed hosts
 scope "lab.local"
 
 try
   http.get("https://api.github.com/zen")
 catch e
-  say "Guard ne rok diya → " + e
+  say "Guard blocked it → " + e
 end
 
-say "lab.local allowed hai, baaki sab block — unauthorized testing ke against safety."
+say "Allowed: lab.local | Blocked: everything else — safety against unauthorized testing."

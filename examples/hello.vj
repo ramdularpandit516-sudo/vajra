@@ -1,4 +1,4 @@
-// hello.vj — pehla Vajra program
+// hello.vj — your first Vajra program
 set name "Purav"
-say "Hello " + name + "! Vajra me swagat hai ⚡"
-say "5 + 7 = " + (5 + 7)
+say "Hello ${name}! Welcome to Vajra ⚡"
+say "5 + 7 = ${5 + 7}"

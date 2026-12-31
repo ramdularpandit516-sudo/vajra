@@ -1,0 +1,10 @@
+// starter.vj — your first Vajra 3.0 program
+// Run: click ▶ Run above, press Ctrl+Alt+R, or right-click → Run Vajra File
+set name "Vajra"
+say "Hello ${name}! 2 + 2 = ${2 + 2}"
+
+// Building a website? Run "Vajra: New .vj File from Template" and pick
+// Landing page, Portfolio, Documentation, Dashboard, Contact or Lab Report.
+// Or uncomment these lines:
+// set page web.page("My Site", web.hero("Hello", "Built with Vajra") + web.footer("Made with Vajra ⚡"))
+// show page

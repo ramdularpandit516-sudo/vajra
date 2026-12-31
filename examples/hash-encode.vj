@@ -1,4 +1,4 @@
-// hash-encode.vj — hashing aur encoding built-in
+// hash-encode.vj — hashing and encoding built in
 say "md5(hello)    = " + hash.md5("hello")
 say "sha256(hello) = " + hash.sha256("hello")
 

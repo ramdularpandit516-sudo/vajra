@@ -1,8 +1,8 @@
 {
   "name": "vajra-lang",
   "displayName": "Vajra Language (.vj)",
-  "description": "Vajra (.vj) language support — syntax highlighting, snippets, Run button with live preview, and standalone HTML export. Engine bundled: no Node.js, no npm, nothing else to install.",
-  "version": "2.0.0",
+  "description": "Vajra 3.0 (.vj) — English-first, sentence-simple language for scripts and full websites. Syntax highlighting, 37 snippets, 8 website/app templates, live error squiggles, Run button with preview, and standalone HTML export. Engine bundled: no Node.js, no npm, nothing else to install.",
+  "version": "3.0.0",
   "publisher": "purav-vajra",
   "license": "MIT",
   "engines": {
@@ -20,6 +20,9 @@
     "scripting",
     "security",
     "web",
+    "website",
+    "website builder",
+    "templates",
     "hacker"
   ],
   "icon": "icon.png",
@@ -36,7 +39,10 @@
     "onCommand:vajra.run",
     "onCommand:vajra.buildHtml",
     "onCommand:vajra.newFile",
-    "onCommand:vajra.openPlayground"
+    "onCommand:vajra.openPlayground",
+    "onCommand:vajra.openRunner",
+    "onCommand:vajra.openDocs",
+    "onCommand:vajra.openInstall"
   ],
   "main": "./extension.js",
   "contributes": {
@@ -76,7 +82,12 @@
         "vajra.runOnSave": {
           "type": "boolean",
           "default": false,
-          "description": "Save karte hi .vj file automatically chalao (output + preview update honge)."
+          "description": "Automatically run the .vj file on save (updates output and preview)."
+        },
+        "vajra.diagnostics": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show live English error squiggles while you type (powered by the real Vajra parser)."
         }
       }
     },
@@ -95,7 +106,7 @@
       },
       {
         "command": "vajra.newFile",
-        "title": "New .vj File",
+        "title": "New .vj File from Template",
         "category": "Vajra",
         "icon": "$(new-file)"
       },
@@ -104,6 +115,24 @@
         "title": "Open Online Playground",
         "category": "Vajra",
         "icon": "$(link-external)"
+      },
+      {
+        "command": "vajra.openRunner",
+        "title": "Open Browser Runner (drag & drop .vj)",
+        "category": "Vajra",
+        "icon": "$(file-binary)"
+      },
+      {
+        "command": "vajra.openDocs",
+        "title": "Open Documentation",
+        "category": "Vajra",
+        "icon": "$(book)"
+      },
+      {
+        "command": "vajra.openInstall",
+        "title": "Open Install Guide",
+        "category": "Vajra",
+        "icon": "$(cloud-download)"
       }
     ],
     "keybindings": [
@@ -117,6 +146,12 @@
         "command": "vajra.buildHtml",
         "key": "ctrl+alt+b",
         "mac": "cmd+alt+b",
+        "when": "editorLangId == vajra"
+      },
+      {
+        "command": "vajra.newFile",
+        "key": "ctrl+alt+n",
+        "mac": "cmd+alt+n",
         "when": "editorLangId == vajra"
       }
     ],
@@ -160,6 +195,10 @@
       "commandPalette": [
         {
           "command": "vajra.run",
+          "when": "editorLangId == vajra || resourceExtname == .vj"
+        },
+        {
+          "command": "vajra.buildHtml",
           "when": "editorLangId == vajra || resourceExtname == .vj"
         }
       ]

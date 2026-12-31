@@ -1,0 +1,29 @@
+// docs.vj — a documentation site template. Add sections as your project grows.
+set title "Project Docs"
+set year 2026
+
+set sample """
+// A raw triple-quoted block keeps ${} and backslashes untouched.
+set name "Purav"
+if name is "Purav"
+  say "Hello ${name}!"
+end
+"""
+
+set page web.page(title, web.nav(
+  title,
+  web.link("Home", "./index.html") + " " + web.link("Runner", "runner.html") + " " + web.link("GitHub", "https://github.com/ramdularpandit516-sudo/vajra")
+) + web.hero("Documentation", "Everything you need to build with Vajra", "A clear starting point for your project docs.", web.button("Get started", "#start")) + web.heading("Getting started", 2) + web.p("Write your project in a .vj file, run it in VS Code with Ctrl+Alt+R, then export a standalone HTML file with Ctrl+Alt+B.") + web.heading("Example", 2) + web.code(sample) + web.heading("Commands", 2) + web.table(
+  ["Command", "What it does"],
+  [
+    ["web.page(title, body, css?)", "Wraps content in a full HTML document with built-in CSS"],
+    ["web.hero(title)", "A clean hero with smart defaults"],
+    ["web.input(label)", "A form field — type and name are automatic"],
+    ["web.form(action, fields)", "A verified form (GET or POST)"]
+  ]
+) + web.note("Did you know? web.code treats \${...} as plain text, so code examples never need escaping.") + web.heading("FAQ", 2) + web.stack(
+  web.card("Can I use my own CSS?", web.p("Yes — pass a third argument to web.page: web.page(\"Title\", body, \"h1{color:gold}\")")),
+  web.card("Is network access safe?", web.p("Only hosts declared with scope \"host\" can be contacted."))
+) + web.footer("© ${year} ${title} · Built with Vajra ⚡"))
+
+show page
