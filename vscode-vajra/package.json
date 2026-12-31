@@ -1,8 +1,8 @@
 {
   "name": "vajra-lang",
   "displayName": "Vajra Language (.vj)",
-  "description": "Vajra 3.0 (.vj) — English-first, sentence-simple language for scripts and full websites. Syntax highlighting, 37 snippets, 8 website/app templates, live error squiggles, Run button with preview, and standalone HTML export. Engine bundled: no Node.js, no npm, nothing else to install.",
-  "version": "3.0.0",
+  "description": "Vajra 4.0 (.vj) — English-first, sentence-simple powerhouse for scripts and full websites. Classes, modules, lambdas, methods, huge stdlib, rich web builders, syntax highlighting, 55+ snippets, 10 templates, live error squiggles, Run with preview, and standalone HTML export. Engine bundled: no Node.js, no npm, nothing else to install.",
+  "version": "4.0.0",
   "publisher": "purav-vajra",
   "license": "MIT",
   "engines": {

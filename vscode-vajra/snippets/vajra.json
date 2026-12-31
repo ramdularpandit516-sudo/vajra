@@ -177,7 +177,7 @@
       "  web.grid(",
       "    web.card(\"Fast\", web.p(\"One language for scripts and websites.\")),",
       "    web.card(\"Safe\", web.p(\"Every value is escaped automatically.\")),",
-      "    web.card(\"Simple\", web.p(\"Only 12 keywords, sentence-like syntax.\")),",
+      "    web.card(\"Simple\", web.p(\"Reads like plain English.\")),",
       "  ) +",
       "  web.footer(\"Made with Vajra ⚡\")",
       ")",
@@ -352,7 +352,7 @@
   "Text helpers": {
     "prefix": "text",
     "body": [
-      "say text.slug(\"${1:Vajra 3.0 is HUGE!}\")",
+      "say text.slug(\"${1:Vajra 4.0 is HUGE!}\")",
       "say text.truncate(\"${2:long text}\", ${3:20})"
     ],
     "description": "Slugify and truncate text"
@@ -361,5 +361,153 @@
     "prefix": "assert",
     "body": ["assert(${1:condition}, \"${2:clear message if it fails}\")"],
     "description": "Check a condition with a plain-English message"
+  },
+  "Class with init and methods": {
+    "prefix": "class",
+    "body": [
+      "class ${1:Dog}",
+      "  set ${2:name} = \"unnamed\"",
+      "",
+      "  task init with ${3:name}",
+      "    me.${2:name} = ${3:name}",
+      "  end",
+      "",
+      "  task ${4:speak}",
+      "    give \"${5:me.name} says woof\"",
+      "  end",
+      "end",
+      "",
+      "set ${6:d} new ${1:Dog}(\"${7:Rex}\")",
+      "say ${6:d}.${4:speak}()"
+    ],
+    "description": "Class with fields, init constructor, methods and an instance"
+  },
+  "Create class instance": {
+    "prefix": "new",
+    "body": ["new ${1:ClassName}(${2:args})"],
+    "description": "Create a new object from a class"
+  },
+  "Lambda (anonymous task)": {
+    "prefix": "lambda",
+    "body": ["set ${1:double} with ${2:x} => ${3:x * 2}"],
+    "description": "One-line lambda task for map / filter / reduce / sort"
+  },
+  "Ternary expression": {
+    "prefix": "ternary",
+    "body": ["${1:\"yes\"} if ${2:condition} else ${3:\"no\"}"],
+    "description": "Short inline if/else expression"
+  },
+  "Throw an error": {
+    "prefix": "throw",
+    "body": ["throw \"${1:something went wrong}\""],
+    "description": "Raise a catchable runtime error"
+  },
+  "Use another .vj module": {
+    "prefix": "usemod",
+    "body": [
+      "use \"${1:lib.vj}\" as ${2:lib}",
+      "say ${2:lib}.${3:helper}()"
+    ],
+    "description": "Import another .vj file as a module"
+  },
+  "List slice": {
+    "prefix": "slice",
+    "body": ["${1:items}[${2:1}:${3:3}]"],
+    "description": "Take a slice of a list or string"
+  },
+  "Dot methods chain": {
+    "prefix": "method",
+    "body": ["${1:items}.${2:filter}(with ${3:x} => ${4:x > 0}).${5:join}(\", \")"],
+    "description": "Chain list / string / map methods"
+  },
+  "Web stats row": {
+    "prefix": "webstats",
+    "body": [
+      "web.stats([",
+      "  { label: \"${1:Users}\", value: \"${2:1,200}\" },",
+      "  { label: \"${3:Uptime}\", value: \"${4:99.9%}\" }",
+      "])"
+    ],
+    "description": "Row of big number stat cards"
+  },
+  "Web feature cards": {
+    "prefix": "webfeature",
+    "body": [
+      "web.grid(",
+      "  web.feature(\"${1:⚡}\", \"${2:Fast}\", \"${3:Very fast by default.}\"),",
+      "  web.feature(\"${4:🔒}\", \"${5:Safe}\", \"${6:Escaped by default.}\"),",
+      "  web.feature(\"${7:🧩}\", \"${8:Simple}\", \"${9:Reads like English.}\")",
+      ")"
+    ],
+    "description": "Grid of icon feature cards"
+  },
+  "Web steps": {
+    "prefix": "websteps",
+    "body": [
+      "web.steps([",
+      "  [\"${1:Step one}\", \"${2:Do this first.}\"],",
+      "  [\"${3:Step two}\", \"${4:Then do this.}\"]",
+      "])"
+    ],
+    "description": "Numbered how-it-works steps"
+  },
+  "Web FAQ": {
+    "prefix": "webfaq",
+    "body": [
+      "web.faq([",
+      "  { q: \"${1:Is it free?}\", a: \"${2:Yes, forever.}\" },",
+      "  { q: \"${3:Can I cancel?}\", a: \"${4:Anytime.}\" }",
+      "])"
+    ],
+    "description": "Collapsible FAQ section"
+  },
+  "Web pricing table": {
+    "prefix": "webpricing",
+    "body": [
+      "web.pricing([",
+      "  { name: \"${1:Starter}\", price: \"${2:$0}\", period: \"/mo\", features: [\"${3:A}\", \"${4:B}\"], label: \"${5:Start free}\", href: \"${6:#}\" },",
+      "  { name: \"${7:Pro}\", price: \"${8:$12}\", period: \"/mo\", badge: \"${9:Popular}\", featured: true, features: [\"${10:Everything}\"], label: \"${11:Choose Pro}\", href: \"${12:#}\" }",
+      "])"
+    ],
+    "description": "Pricing cards with a featured plan"
+  },
+  "Web CTA banner": {
+    "prefix": "webcta",
+    "body": ["web.cta(\"${1:Ready to start?}\", \"${2:Join thousands of happy teams.}\", \"${3:Get started}\", \"${4:/signup}\")"],
+    "description": "Call-to-action banner with a button"
+  },
+  "Web testimonial": {
+    "prefix": "webtestimonial",
+    "body": ["web.testimonial(\"${1:This changed how we ship.}\", \"${2:Asha Mehta}\", \"${3:Head of Product}\")"],
+    "description": "Quote card with author and role"
+  },
+  "Web alert banner": {
+    "prefix": "webalert",
+    "body": ["web.alert(\"${1:Saved successfully}\", \"${2:success}\")"],
+    "description": "Info / success / warn / error alert box"
+  },
+  "Web progress bar": {
+    "prefix": "webprogress",
+    "body": ["web.progress(${1:60}, ${2:100})"],
+    "description": "Progress bar with value and max"
+  },
+  "Web select dropdown": {
+    "prefix": "webselect",
+    "body": ["web.select(\"${1:Country}\", [\"${2:India}\", \"${3:USA}\", \"${4:UK}\"])"],
+    "description": "Label + select dropdown"
+  },
+  "Web timeline": {
+    "prefix": "webtimeline",
+    "body": [
+      "web.timeline([",
+      "  { date: \"${1:2026}\", title: \"${2:Launch}\", text: \"${3:We went live!}\" }",
+      "])"
+    ],
+    "description": "Vertical timeline of milestones"
+  },
+  "Web gallery": {
+    "prefix": "webgallery",
+    "body": ["web.gallery([\"${1:https://example.com/a.jpg}\", { src: \"${2:https://example.com/b.jpg}\", caption: \"${3:Caption}\" }])"],
+    "description": "Responsive image gallery with captions"
   }
 }

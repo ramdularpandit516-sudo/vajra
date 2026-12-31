@@ -1,4 +1,4 @@
-// starter.vj — your first Vajra 3.0 program
+// starter.vj — your first Vajra 4.0 program
 // Run: click ▶ Run above, press Ctrl+Alt+R, or right-click → Run Vajra File
 set name "Vajra"
 say "Hello ${name}! 2 + 2 = ${2 + 2}"

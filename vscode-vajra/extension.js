@@ -209,7 +209,8 @@ async function runFile(arg) {
   let res;
   try {
     res = await vajra.run(source, {
-      onPreview: (html) => { captured = html; }
+      onPreview: (html) => { captured = html; },
+      baseDir: (doc.uri && doc.uri.scheme === 'file' && doc.uri.fsPath) ? path.dirname(doc.uri.fsPath) : undefined
     });
   } catch (e) {
     res = { output: [], preview: null, error: { message: String((e && e.message) || e), line: null } };

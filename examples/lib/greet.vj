@@ -1,0 +1,12 @@
+// lib/greet.vj — a small importable Vajra module (use "lib/greet.vj" as greet)
+set VERSION = "1.0"
+
+task hello with name = "world"
+  give "Hello, " + name + "!"
+end
+
+task shout with text
+  give text.upper() + "!"
+end
+
+set facts { language: "Vajra", level: 4 }

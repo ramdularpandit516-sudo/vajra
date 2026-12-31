@@ -1,0 +1,50 @@
+// startup.vj — rich startup landing page built with Vajra 4.0 web builders.
+// No HTML, no CSS files — just sentences. Edit the text and press ▶ Run.
+
+set brand "Orbit"
+set year 2026
+
+set page web.page("${brand} — launch faster", web.nav(
+  brand,
+  [["Features", "#features"], ["Pricing", "#pricing"], ["FAQ", "#faq"]],
+  ["Start free", "#signup"]
+) + web.hero(
+  "New · v4.0",
+  "Everything your team needs to ship in one calm workspace",
+  "Plan, build and launch together. Powered by ${brand} — fast, secure and delightfully simple.",
+  web.button("Start free", "#signup") + web.button("See pricing", "#pricing", "ghost")
+) + web.stats([
+  { label: "Teams", value: "12,000+" },
+  { label: "Uptime", value: "99.99%" },
+  { label: "Countries", value: "90+" },
+  { label: "Avg. setup", value: "3 min" }
+]) + web.heading("Why teams choose ${brand}", 2) + web.grid(
+  web.feature("⚡", "Fast by default", "Everything loads instantly on any device."),
+  web.feature("🔒", "Secure by design", "Every value is escaped — XSS has no way in."),
+  web.feature("🧩", "Simple to extend", "Classes, modules and lambdas in plain English.")
+) + web.heading("How it works", 2) + web.steps([
+  ["Create your workspace", "Sign up in seconds, no credit card required."],
+  ["Invite your team", "Add teammates with one link."],
+  ["Ship your first project", "Use templates and launch the same day."]
+]) + web.checklist([
+  "Unlimited projects on every plan",
+  "No setup fees, cancel anytime",
+  "Support from real humans"
+]) + web.heading("Pricing", 2) + web.pricing([
+  { name: "Starter", price: "$0", period: "/mo", features: ["3 projects", "Community support", "1 GB storage"], label: "Start free", href: "#signup" },
+  { name: "Pro", price: "$12", period: "/mo", badge: "Most popular", featured: true, features: ["Unlimited projects", "Priority support", "50 GB storage", "Analytics"], label: "Choose Pro", href: "#signup" },
+  { name: "Scale", price: "$49", period: "/mo", features: ["Everything in Pro", "SAML SSO", "Audit log", "500 GB storage"], label: "Contact sales", href: "#signup" }
+]) + web.testimonial(
+  "We moved our whole launch process into ${brand} and shipped two weeks ahead of schedule.",
+  "Asha Mehta",
+  "Head of Product, Northwind"
+) + web.heading("FAQ", 2) + web.faq([
+  { q: "Is the Starter plan really free?", a: "Yes — up to 3 projects, forever." },
+  { q: "Can I cancel anytime?", a: "Yes, with one click from your settings." },
+  { q: "Do you offer discounts?", a: "Yes, for students and non-profits." }
+]) + web.cta("Ready to launch?", "Join thousands of teams already shipping with ${brand}.", "Start free", "#signup") + web.form("/signup", web.stack(
+  web.input("Your email", "email"),
+  web.button("Create free account")
+), "post") + web.footer("© ${year} ${brand} · Built with Vajra ⚡"))
+
+show page

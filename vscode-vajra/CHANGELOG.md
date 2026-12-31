@@ -1,5 +1,15 @@
 # Changelog
 
+## 4.0.0
+
+- Bundled **Vajra 4.0 "Powerhouse"** engine: classes (`class` / `new` / `me` / `init`), `use … as` modules (resolved relative to the file), default parameters, lambdas (`with x => x * 2`), ternary, `in` / `not in`, slices, compound assignment, `**`, `throw` / `finally`, dot methods on strings/lists/maps, and much bigger `math`, `random`, `os`, `file`, `text`, `regex`, `date`, `http` and `json` modules.
+- **19 new `web.*` builders**: `section`, `row`, `img`, `avatar`, `badge`, `pill`, `divider`, `spacer`, `feature`, `stats`, `steps`, `checklist`, `faq`, `cta`, `testimonial`, `pricing`, `timeline`, `textarea`, `select`, `checkbox`, `progress`, `alert`, `gallery`, `el`, `elraw`; `web.page` now takes a meta map (`{description, lang}`), `web.nav` accepts link arrays and a CTA, `web.list` supports links.
+- **10 runnable templates** — added 🌟 Startup landing and 🧩 Classes & lambdas tour.
+- **57 snippets** — added class, new, lambda, ternary, throw, usemod, slice, method and all new web builders.
+- Grammar now highlights `class`, `new`, `use`, `as`, `throw`, `finally`, `me`, `random`, `os`, new built-ins and `**`, `=>`, `+=` operators.
+- Auto-indent and folding now recognise `class`, `finally` and `end`.
+- `vajra.run` passes the file's folder as `baseDir`, so `use "lib.vj" as lib` works from the editor.
+
 ## 3.0.0
 
 - Bundled **Vajra 3.0** engine: English-first syntax (`if / else if / else / done`, `is`, `is not`, `above`, `below`, `return`), multi-line expressions and triple-quoted raw strings, smart `web.*` defaults, literal `web.code`, plain-English errors with "Did you mean…?" hints.

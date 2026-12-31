@@ -15,6 +15,8 @@ const META = [
   { id: 'dashboard', file: 'dashboard.vj', label: '📊 Dashboard — metrics & table', description: 'Metric cards built in a loop, request table, notes and nav' },
   { id: 'contact', file: 'contact.vj', label: '✉️ Contact page — smart form', description: 'Contact form using smart web.input defaults plus info cards' },
   { id: 'security-lab', file: 'security-lab.vj', label: '🛡️ Security lab report (authorized only)', description: 'Scope guard, method checklist, sample check and findings table' },
+  { id: 'startup', file: 'startup.vj', label: '🌟 Startup landing — rich sections', description: 'Hero, stats, features, steps, pricing, testimonial, FAQ, CTA and form' },
+  { id: 'class-demo', file: 'class-demo.vj', label: '🧩 Classes, lambdas & modules tour', description: 'Class with init/methods, default params, lambdas, list methods, try/throw' },
   { id: 'blank', file: 'blank.vj', label: '📄 Blank file', description: 'An empty .vj file with just a header comment' }
 ];
 

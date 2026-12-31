@@ -166,7 +166,7 @@ function makeDoc(fileName, text) {
   });
 
   await test('version is consistent (engine, package.json, extension)', () => {
-    assert.strictEqual(vajra.VERSION, '3.0.0');
+    assert.strictEqual(vajra.VERSION, '4.0.0');
     assert.strictEqual(pkg.version, vajra.VERSION);
     const rootPkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
     assert.strictEqual(rootPkg.version, vajra.VERSION);
@@ -181,13 +181,13 @@ function makeDoc(fileName, text) {
   });
 
   await test('every template runs without errors; site templates render a preview', async () => {
-    assert.strictEqual(tmpl.templates.length, 8);
+    assert.strictEqual(tmpl.templates.length, 10);
     const ids = tmpl.templates.map(t => t.id).sort();
-    assert.deepStrictEqual(ids, ['blank', 'contact', 'dashboard', 'docs', 'landing', 'portfolio', 'security-lab', 'starter']);
+    assert.deepStrictEqual(ids, ['blank', 'class-demo', 'contact', 'dashboard', 'docs', 'landing', 'portfolio', 'security-lab', 'starter', 'startup']);
     for (const t of tmpl.templates) {
       const r = await vajra.run(t.code);
       assert.strictEqual(r.error, null, t.id + ' failed: ' + JSON.stringify(r.error));
-      if (!['starter', 'blank'].includes(t.id)) {
+      if (!['starter', 'blank', 'class-demo'].includes(t.id)) {
         assert.ok(r.preview && r.preview.includes('<!DOCTYPE html>'), t.id + ' should render a site preview');
         assert.ok(r.preview.includes('vj-hero'), t.id + ' should include the hero section');
       }
@@ -211,7 +211,7 @@ function makeDoc(fileName, text) {
     state.previewCreated = 0;
     await state.commands['vajra.run']();
     const outText = state.outputLines.join('\n');
-    assert.ok(/▶ Vajra 3\.0\.0 — landing\.vj/.test(outText), 'header printed: ' + outText);
+    assert.ok(/▶ Vajra 4\.0\.0 — landing\.vj/.test(outText), 'header printed: ' + outText);
     assert.ok(/✅ Done · \d+ ms/.test(outText), 'done line present');
     assert.strictEqual(state.previewCreated, 1);
     assert.ok(state.previewHtml.includes('Ship your next product') && state.previewHtml.includes('Nebula'), 'preview html set');
@@ -237,7 +237,7 @@ function makeDoc(fileName, text) {
     await state.commands['vajra.run'](Uri.file(starterPath));
     const text = state.outputLines.join('\n');
     assert.ok(/Hello Vajra! 2 \+ 2 = 4/.test(text), 'starter ran from uri arg');
-    assert.ok(/▶ Vajra 3\.0\.0 — starter\.vj/.test(text));
+    assert.ok(/▶ Vajra 4\.0\.0 — starter\.vj/.test(text));
   });
 
   await test('diagnostics: parser errors produce a squiggle with the right line; valid code clears it', () => {
@@ -275,7 +275,7 @@ function makeDoc(fileName, text) {
     assert.ok(fs.existsSync(built), 'standalone html written: ' + built);
     const html = fs.readFileSync(built, 'utf8');
     assert.ok(html.includes('built ok') && html.includes('Vajra.run(SOURCE'), 'standalone html embeds source + engine');
-    assert.ok(html.includes("const VERSION = '3.0.0'"), 'standalone html embeds v3 engine');
+    assert.ok(html.includes("const VERSION = '4.0.0'"), 'standalone html embeds v4 engine');
   });
 
   await test('newFile with no argument shows a template picker and opens the chosen template', async () => {
@@ -316,10 +316,10 @@ function makeDoc(fileName, text) {
     assert.ok(state.openedExternal[3].endsWith('/#install'));
   });
 
-  await test('snippets: ≥ 35 valid snippets with unique prefixes and English descriptions', () => {
+  await test('snippets: ≥ 50 valid snippets with unique prefixes and English descriptions', () => {
     const snippets = JSON.parse(fs.readFileSync(path.join(extDir, 'snippets', 'vajra.json'), 'utf8'));
     const names = Object.keys(snippets);
-    assert.ok(names.length >= 35, 'expected at least 35 snippets, got ' + names.length);
+    assert.ok(names.length >= 50, 'expected at least 50 snippets, got ' + names.length);
     const prefixes = names.map(n => snippets[n].prefix);
     assert.strictEqual(new Set(prefixes).size, prefixes.length, 'prefixes must be unique');
     for (const n of names) {
@@ -327,7 +327,7 @@ function makeDoc(fileName, text) {
       assert.ok(s.prefix && Array.isArray(s.body) && s.body.length > 0, 'bad snippet ' + n);
       assert.ok(s.description && !/[\u0900-\u097F]/.test(s.description), 'description should be English: ' + n);
     }
-    for (const p of ['if', 'raw', 'webform', 'webcode', 'webpage', 'task', 'taskmap', 'scopehttp']) {
+    for (const p of ['if', 'raw', 'webform', 'webcode', 'webpage', 'task', 'taskmap', 'scopehttp', 'class', 'lambda', 'usemod', 'webstats', 'webfaq']) {
       assert.ok(prefixes.includes(p), 'missing snippet prefix ' + p);
     }
   });
@@ -335,9 +335,11 @@ function makeDoc(fileName, text) {
   await test('grammar highlights v3 keywords, word operators and triple-quoted strings', () => {
     const g = JSON.parse(fs.readFileSync(path.join(extDir, 'syntaxes', 'vajra.tmLanguage.json'), 'utf8'));
     const kw = g.repository.keywords.patterns.map(p => p.match).join(' ');
-    for (const w of ['if', 'else', 'done', 'return', 'is', 'above', 'below']) {
+    for (const w of ['if', 'else', 'done', 'return', 'is', 'above', 'below', 'class', 'new', 'use', 'finally', 'throw']) {
       assert.ok(kw.includes(w), 'grammar keywords missing ' + w);
     }
+    const opMatch = g.repository.operators.patterns[0].match;
+    assert.ok(opMatch.includes('\\*\\*') && opMatch.includes('=>') && opMatch.includes('\\+='), 'v4 operators in grammar');
     const str = g.repository.strings.patterns.map(p => p.begin || '').join(' ');
     assert.ok(str.includes('"""') && str.includes("'''"), 'triple-quoted strings in grammar');
     assert.ok(g.repository.operators.patterns[0].match.includes('&&'), 'logical operators highlighted');
@@ -346,8 +348,10 @@ function makeDoc(fileName, text) {
   await test('language-configuration folds and indents on if / else / done', () => {
     const lc = JSON.parse(fs.readFileSync(path.join(extDir, 'language-configuration.json'), 'utf8'));
     assert.ok(lc.folding.markers.start.includes('if'));
+    assert.ok(lc.folding.markers.start.includes('class'));
     assert.ok(lc.folding.markers.end.includes('done'));
     assert.ok(lc.indentationRules.increaseIndentPattern.includes('if'));
+    assert.ok(lc.indentationRules.increaseIndentPattern.includes('class'));
     assert.ok(lc.indentationRules.decreaseIndentPattern.includes('done'));
   });
 

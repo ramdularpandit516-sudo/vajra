@@ -23,12 +23,12 @@
   ],
   "folding": {
     "markers": {
-      "start": "^\\s*(if|else if|when|otherwise|else|while|repeat|for|task|try|catch)\\b",
+      "start": "^\\s*(if|else if|when|otherwise|else|while|repeat|for|task|class|try|catch|finally)\\b",
       "end": "^\\s*(end|done)\\b"
     }
   },
   "indentationRules": {
-    "increaseIndentPattern": "^\\s*(if|else if|else|when|otherwise|while|repeat|for|task|try|catch)\\b.*$",
+    "increaseIndentPattern": "^\\s*(if|else if|else|when|otherwise|while|repeat|for|task|class|try|catch|finally)\\b.*$",
     "decreaseIndentPattern": "^\\s*(end|done)\\b"
   },
   "wordPattern": "[A-Za-z_][A-Za-z0-9_]*"

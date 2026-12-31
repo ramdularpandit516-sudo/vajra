@@ -1,0 +1,60 @@
+// class-demo.vj — Vajra 4.0 tour: classes, lambdas, methods, default params, slices
+// Press ▶ Run (Ctrl+Alt+R) — everything prints in the output panel.
+
+class BankAccount
+  set owner = "unknown"
+  set balance = 0
+  set history = []
+
+  task init with owner, start = 0
+    me.owner = owner
+    me.balance = start
+  end
+
+  task deposit with amount
+    if amount <= 0
+      throw "deposit must be a positive number"
+    end
+    me.balance += amount
+    me.history.push("+" + str(amount))
+    give me
+  end
+
+  task withdraw with amount
+    if amount > me.balance
+      throw "not enough money for " + me.owner
+    end
+    me.balance -= amount
+    me.history.push("-" + str(amount))
+    give me
+  end
+
+  task summary
+    give "${me.owner}: ${me.balance} (${me.history.join(', ')})"
+  end
+
+end
+
+set account new BankAccount("Purav", 500)
+account.deposit(250).withdraw(100)
+say account.summary()
+say "type is " + type(account)
+say "is an account? " + str(instanceOf(account, "BankAccount"))
+
+try
+  account.withdraw(9999)
+catch e
+  say "blocked → " + e
+end
+
+// Lambdas + list methods
+set prices [199, 499, 999, 1499]
+set withTax prices.map(with p => round(p * 1.18, 0))
+say "with tax: " + str(withTax)
+say "premium: " + str(prices.filter(with p => p > 500))
+say "total: " + str(prices.reduce(with a, b => a + b, 0))
+say "first two: " + str(prices[0:2])
+
+// Ternary + membership + power
+set label "premium" if 999 in prices else "basic"
+say "label: ${label}, 2 ** 10 = ${2 ** 10}"

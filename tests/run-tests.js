@@ -536,7 +536,7 @@ test('v2: standalone HTML export embeds engine + escaped source', async () => {
   const html = standaloneHtml('say "hello </script> world"\nshow web.page("T", web.p("Hi"))', { title: 'My <App>' });
   assert.ok(html.startsWith('<!DOCTYPE html>'));
   assert.ok(html.includes('id="vajra-engine"'));
-  assert.ok(html.includes("const VERSION = '3.0.0'"));
+  assert.ok(html.includes("const VERSION = '4.0.0'"));
   assert.ok(html.includes('My &lt;App&gt;'));
   assert.ok(html.includes('hello \\u003c/script> world'), 'user </script> must be escaped in embedded source');
   assert.ok(html.includes('Vajra.run(SOURCE'), 'runner script present');
@@ -741,6 +741,379 @@ test('v3: English error messages with Did you mean suggestions', async () => {
   assert.ok(/'if' block is not closed/.test(e6.error.message) && /'end' \(or 'done'\)/.test(e6.error.message), e6.error.message);
   const e7 = await run('say 2 +\n');
   assert.ok(/Expected an expression here/.test(e7.error.message), e7.error.message);
+});
+
+test('v4: classes, init, methods, fields, me, new, type, instanceOf', async () => {
+  const r = await ok([
+    'class Dog',
+    '  set name = "unnamed"',
+    '  set tricks = []',
+    '  task init with n',
+    '    me.name = n',
+    '  end',
+    '  task learn with t',
+    '    me.tricks.push(t)',
+    '    give me',
+    '  end',
+    '  task speak',
+    '    give me.name + " knows " + str(me.tricks.length)',
+    '  end',
+    'end',
+    'set d new Dog("Rex")',
+    'd.learn("sit").learn("roll")',
+    'say d.speak()',
+    'say d.name',
+    'say type(d)',
+    'say instanceOf(d, "Dog")',
+    'say instanceOf(d, "Cat")',
+    'say instanceOf("x", "Dog")'
+  ].join('\n'));
+  assert.deepStrictEqual(r.output, ['Rex knows 2', 'Rex', 'Dog', 'true', 'false', 'false']);
+  const bad = await run('class A\nend\nnew A(1)');
+  assert.ok(/has no 'init' task/.test(bad.error.message), bad.error.message);
+  const bad2 = await run('set x 1\nnew x()');
+  assert.ok(/is not a class/.test(bad2.error.message), bad2.error.message);
+});
+
+test('v4: default params, lambdas, ternary, power, in/not in, slices', async () => {
+  const r = await ok([
+    'task greet with name, greeting = "Hi"',
+    '  give greeting + ", " + name',
+    'end',
+    'say greet("Purav")',
+    'say greet("Purav", "Hello")',
+    'set double with n => n * 2',
+    'set add with a, b => a + b',
+    'say double(21)',
+    'say add(2, 3)',
+    'say "yes" if 5 > 3 else "no"',
+    'say "no" if false else "yes"',
+    'say 2 ** 10',
+    'say 2 ** 3 ** 2',
+    'say "a" in ["a", "b"]',
+    'say "z" not in ["a", "b"]',
+    'say "ell" in "hello"',
+    'say "k" in {k: 1}',
+    'set xs [10, 20, 30, 40, 50]',
+    'say xs[1:3]',
+    'say xs[:2]',
+    'say xs[3:]',
+    'say "hello"[1:4]'
+  ].join('\n'));
+  assert.deepStrictEqual(r.output, [
+    'Hi, Purav', 'Hello, Purav', '42', '5', 'yes', 'yes', '1024', '512',
+    'true', 'true', 'true', 'true', '[20, 30]', '[10, 20]', '[40, 50]', 'ell'
+  ]);
+  const bad = await run('task f with a, b = 1\n  give a + b\nend\nsay f()');
+  assert.ok(/expects at least 1 argument/.test(bad.error.message), bad.error.message);
+});
+
+test('v4: compound assignment on vars, members, and indexes', async () => {
+  const r = await ok([
+    'set n 10',
+    'n += 5',
+    'n -= 3',
+    'n *= 2',
+    'n /= 4',
+    'n %= 4',
+    'say n',
+    'set m {count: 1}',
+    'm.count += 4',
+    'm["count"] *= 3',
+    'say m.count',
+    'set xs [1, 2, 3]',
+    'xs[0] += 10',
+    'xs[2] *= 5',
+    'say xs',
+    'class Box',
+    '  set n = 0',
+    '  task bump with by',
+    '    me.n += by',
+    '  end',
+    'end',
+    'set b new Box()',
+    'b.bump(3)',
+    'b.n += 2',
+    'say b.n'
+  ].join('\n'));
+  assert.deepStrictEqual(r.output, ['2', '15', '[11, 2, 15]', '5']);
+});
+
+test('v4: throw + try/catch/finally', async () => {
+  const r = await ok([
+    'try',
+    '  throw "custom failure"',
+    'catch e',
+    '  say "caught: " + e',
+    'finally',
+    '  say "cleanup"',
+    'end',
+    'try',
+    '  say "ok"',
+    'catch e',
+    '  say "nope"',
+    'finally',
+    '  say "cleanup2"',
+    'end'
+  ].join('\n'));
+  assert.deepStrictEqual(r.output, ['caught: Line 2: custom failure', 'cleanup', 'ok', 'cleanup2']);
+  const uncaught = await run('throw "boom"');
+  assert.ok(/boom/.test(uncaught.error.message) && uncaught.error.line === 1);
+});
+
+test('v4: use modules with files map, as alias, plain import, caching', async () => {
+  const files = {
+    'lib/mathx.vj': 'say "loading"\ntask square with n\n  give n * n\nend\nset PI2 = 6.28\n',
+    'sub/a.vj': 'use "lib/mathx.vj" as m\nsay m.square(5)\nsay m.PI2\n',
+    'main.vj': 'use "sub/a.vj" as a\nuse "sub/a.vj" as b\nuse "lib/mathx.vj"\nsay square(4)'
+  };
+  const r = await run(files['main.vj'], { files });
+  assert.strictEqual(r.error, null);
+  // sub/a.vj runs once (cached for module b); mathx loads once per resolved path (sub/ vs root)
+  assert.deepStrictEqual(r.output, ['loading', '25', '6.28', 'loading', '16']);
+  const missing = await run('use "nope.vj"');
+  assert.ok(/Could not (load|find) module/.test(missing.error.message), missing.error.message);
+  const noLoader = await run('use "x.vj"', { files: undefined, loader: null, node: false });
+  // in node loader exists but file missing -> load error
+  assert.ok(noLoader.error, 'missing module in node should error');
+});
+
+test('v4: string, list, and map dot methods', async () => {
+  const r = await ok([
+    'say "hello world".upper()',
+    'say "HELLO".lower()',
+    'say "  hi  ".trim()',
+    'say "vajra lang".split(" ")',
+    'say "a-b-c".replace("-", "+")',
+    'say "vajra".startsWith("va")',
+    'say "vajra".includes("jr")',
+    'say "vajra".indexOf("r")',
+    'say "ab".repeat(3)',
+    'say "7".padStart(3, "0")',
+    'say "vajra".reverse()',
+    'set xs [1, 2, 3]',
+    'xs.push(4)',
+    'say xs',
+    'say xs.pop()',
+    'say xs.join("-")',
+    'say xs.map(with x => x * 10)',
+    'say xs.filter(with x => x > 1)',
+    'say xs.reduce(with acc, x => acc + x, 0)',
+    'say xs.find(with x => x == 2)',
+    'say xs.some(with x => x == 3)',
+    'say xs.every(with x => x > 0)',
+    'say [3, 1, 2].sort()',
+    'say [1, 2, 2, 3].unique()',
+    'say [[1, [2]], 3].flatten()',
+    'say [1, 2, 3].sum()',
+    'say xs.first()',
+    'say xs.last()',
+    'set m {a: 1, b: 2}',
+    'say m.keys()',
+    'say m.values()',
+    'say m.items()',
+    'say m.has("a")',
+    'say m.get("z", 99)',
+    'm.set("c", 3)',
+    'say m.del("a")',
+    'say m',
+    'say m.merge({d: 4})',
+    'say m.pick(["b", "d"])',
+    'say m.clone()'
+  ].join('\n'));
+  assert.deepStrictEqual(r.output, [
+    'HELLO WORLD', 'hello', 'hi', '[vajra, lang]', 'a+b+c', 'true', 'true', '3',
+    'ababab', '007', 'arjav', '[1, 2, 3, 4]', '4', '1-2-3', '[10, 20, 30]',
+    '[2, 3]', '6', '2', 'true', 'true', '[1, 2, 3]', '[1, 2, 3]', '[1, 2, 3]', '6',
+    '1', '3', '[a, b]', '[1, 2]', '[[a, 1], [b, 2]]', 'true', '99', 'true',
+    '{"b":2,"c":3}', '{"b":2,"c":3,"d":4}', '{"b":2,"d":4}', '{"b":2,"c":3,"d":4}'
+  ]);
+});
+
+test('v4: expanded globals and expanded modules', async () => {
+  const r = await ok([
+    'say enumerate(["a", "b"])',
+    'say items({x: 1, y: 2})',
+    'say zip([1, 2], ["a", "b"])',
+    'say abs(-5)',
+    'say round(3.14159, 2)',
+    'say min(4, 2, 9)',
+    'say max([1, 7, 3])',
+    'say floor(2.9)',
+    'say ceil(2.1)',
+    'say clamp(15, 0, 10)',
+    'say isString("x")',
+    'say isNumber(3)',
+    'say isList([])',
+    'say isMap({})',
+    'say math.sqrt(81)',
+    'say math.cbrt(27)',
+    'say math.hypot(3, 4)',
+    'say math.log10(1000)',
+    'say math.average([2, 4, 6])',
+    'say math.sum([1, 2, 3])',
+    'say math.prod([2, 3, 4])',
+    'say math.factorial(5)',
+    'say math.gcd(12, 18)',
+    'say math.lcm(4, 6)',
+    'say math.isPrime(29)',
+    'say math.isPrime(30)',
+    'say math.trunc(3.9)',
+    'say math.sign(-3)',
+    'say random.int(5, 5)',
+    'say random.choice([7])',
+    'say len(random.shuffle([1, 2, 3]))',
+    'say len(random.sample([1, 2, 3, 4], 2))',
+    'say len(random.hex(4))',
+    'say random.bool() in [true, false]',
+    'say json.pretty({a: 1}).includes("\\n")',
+    'say json.clone({a: [1, 2]}).a[1]',
+    'say regex.groups("(\\\\w+)-(\\\\d+)", "ab-42")',
+    'say regex.split(",", "a,b,c")',
+    'say text.capitalize("hELLO")',
+    'say text.count("banana", "an")',
+    'say text.starts("vajra", "va")',
+    'say text.repeat("ab", 2)',
+    'say text.reverse("abc")',
+    'say text.wrap("one two three four", 7)',
+    'say encode.base64url("hello")',
+    'say encode.unbase64url(encode.base64url("hello"))',
+    'say date.format("2024-01-02T03:04:05Z", "YYYY/MM/DD HH:mm")'
+  ].join('\n'));
+  assert.deepStrictEqual(r.output, [
+    '[[0, a], [1, b]]', '[[x, 1], [y, 2]]', '[[1, a], [2, b]]', '5', '3.14',
+    '2', '7', '2', '3', '10', 'true', 'true', 'true', 'true', '9', '3', '5',
+    '3', '4', '6', '24', '120', '6', '12', 'true', 'false', '3', '-1', '5', '7',
+    '3', '2', '8', 'true', 'true', '2', '[ab-42, ab, 42]',
+    '[a, b, c]', 'Hello', '2', 'true', 'abab', 'cba', '[one two, three, four]',
+    'aGVsbG8', 'hello', '2024/01/02 03:04'
+  ]);
+  // random.hex(2) output is dynamic; validate separately
+  const h = await ok('set a random.hex(4)\nsay len(a)\nsay regex.test("^[0-9a-f]+$", a)');
+  assert.deepStrictEqual(h.output, ['8', 'true']);
+});
+
+test('v4: os module and file extras in temp dir', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vajra4-')).replace(/\\/g, '/');
+  const f = dir + '/data.txt';
+  const j = dir + '/data.json';
+  const r = await ok([
+    `say file.write("${f}", "line1\\nline2")`,
+    `say file.readLines("${f}")`,
+    `say file.size("${f}") > 0`,
+    `say file.copy("${f}", "${f}.bak")`,
+    `say file.exists("${f}.bak")`,
+    `say file.writeLines("${dir}/lines.txt", ["a", "b"])`,
+    `say file.read("${dir}/lines.txt")`,
+    `file.writeJson("${j}", {ok: true})`,
+    `say file.readJson("${j}").ok`,
+    `say os.exists("${f}")`,
+    `say os.isFile("${f}")`,
+    `say os.isDir("${dir}")`,
+    `say os.extname("${f}")`,
+    `say os.basename("${dir}/x.txt")`,
+    `say len(os.list("${dir}")) >= 3`,
+    `say os.platform() == "win32" if os.platform() == "win32" else true`,
+    `say os.cwd().length > 0`,
+    `say os.join("a", "b") == "a" + os.sep() + "b"`,
+    `say os.env("VAJRA_TEST_VAR_NOPE", "fallback")`
+  ].join('\n'));
+  assert.deepStrictEqual(r.output, [
+    'true', '[line1, line2]', 'true', 'true', 'true', 'true', 'a\nb', 'true',
+    'true', 'true', 'true', '.txt', 'x.txt', 'true', 'true', 'true',
+    'true', 'fallback'
+  ]);
+  const env = await ok('say os.env("VAJRA_TEST_VAR", "fallback")');
+  // process.env set inside test is not possible from script, so just check fallback
+  assert.deepStrictEqual(env.output, ['fallback']);
+});
+
+test('v4: web builders — section, row, feature, stats, steps, faq, pricing, cta, etc.', async () => {
+  const r = await ok([
+    'show web.page("Landing", web.nav("Vajra", [["Home", "/"], ["Docs", "/docs"]], ["Start", "/start"]) + web.section(',
+    '  web.hero("Big", "Small", ["Go", "/go"]),',
+    '  web.feature("⚡", "Fast", "Very fast"),',
+    '  web.row(web.badge("v4"), web.pill("new")),',
+    '  web.stats([{label: "Users", value: "1,200"}, ["Stars", "500"]]),',
+    '  web.steps(["Install", ["Run", "Execute it"]]),',
+    '  web.checklist(["Fast", "Safe"]),',
+    '  web.faq([{q: "Free?", a: "Yes"}, ["Open?", "Always"]]),',
+    '  web.cta("Ready?", "Start now", "Go", "/go"),',
+    '  web.testimonial("Great", "Purav", "Developer"),',
+    '  web.pricing([{name: "Pro", price: "$9", period: "/mo", badge: "Best", featured: true, features: ["A", "B"], label: "Buy", href: "/buy"}]),',
+    '  web.timeline([{date: "2026", title: "Launch", text: "Live"}]),',
+    '  web.img("https://example.com/a.png", "pic", {width: 100, round: true}),',
+    '  web.avatar("https://example.com/u.png", "me"),',
+    '  web.divider(), web.spacer(),',
+    '  web.textarea("Bio", "bio", "Tell us"),',
+    '  web.select("Country", ["India", {value: "us", label: "USA"}], "country"),',
+    '  web.checkbox("Agree", "agree"),',
+    '  web.progress(60),',
+    '  web.alert("Saved", "success"),',
+    '  web.gallery(["https://example.com/a.png", {src: "https://example.com/b.png", caption: "B"}]),',
+    '  web.el("div", "Hello", {class: "box", onclick: "alert(1)"}),',
+    '  web.elraw("span", "<b>raw</b>"),',
+    '  web.list([["Home", "/"], {label: "About", href: "/about"}, "Plain"])',
+    '), "body{background:#000}", {description: "Demo desc", lang: "en"})'
+  ].join('\n'));
+  assert.strictEqual(r.error, null);
+  const h = r.preview;
+  const has = s => assert.ok(h.includes(s), 'missing: ' + s);
+  has('vj-nav'); has('href="/docs"'); has('class="vj-btn" href="/start"');
+  has('vj-section'); has('vj-hero'); has('vj-feature'); has('vj-badge'); has('vj-tag');
+  has('vj-stats'); has('vj-stat-value">1,200<'); has('vj-stat-label">Stars<');
+  has('vj-steps'); has('vj-step-num">1<'); has('vj-step-num">2<'); has('Execute it');
+  has('vj-checklist'); has('vj-faq-item'); has('<summary>Free?</summary><p>Yes</p>');
+  has('vj-cta'); has('Start now'); has('vj-quote'); has('Purav'); has('Developer');
+  has('vj-plan-featured'); has('$9'); has('/mo'); has('vj-price'); has('href="/buy"');
+  has('vj-timeline-date">2026<');
+  has('vj-avatar'); has('width="100"'); has('alt="pic"');
+  has('vj-hr'); has('vj-spacer'); has('<textarea'); has('placeholder="Tell us"');
+  has('<select'); has('<option value="us">USA</option>');
+  has('vj-check'); has('type="checkbox" name="agree"');
+  has('vj-progress'); has('value="60" max="100"');
+  has('vj-alert vj-alert-success');
+  has('vj-gallery'); has('<figcaption>B</figcaption>');
+  has('<div class="box">Hello</div>'); has('<b>raw</b>');
+  assert.ok(!h.includes('onclick'), 'event handler attributes must be stripped');
+  has('name="description" content="Demo desc"');
+  has('body{background:#000}');
+  has('<a class="vj-a" href="/">Home</a>'); has('<a class="vj-a" href="/about">About</a>'); has('<li>Plain</li>');
+  // unsafe attrs/tags
+  const badEl = await run('web.el("script", "alert(1)")');
+  assert.ok(/not allowed/.test(badEl.error.message), badEl.error.message);
+  const badAlert = await run('web.alert("x", "weird")');
+  assert.ok(/Invalid web\.alert kind/.test(badAlert.error.message), badAlert.error.message);
+  const badStats = await run('web.stats("nope")');
+  assert.ok(/needs a list/.test(badStats.error.message), badStats.error.message);
+  // row accepts array too
+  const arr = await ok('show web.row(["a", "b"])');
+  assert.ok(arr.preview.includes('<div class="vj-row">'));
+});
+
+test('v4: multiline expression and CLI eval/check', async () => {
+  const r = await ok('set x [\n  1,\n  2,\n  3\n]\nsay x.map(\n  with n => n * 2\n).join(",")');
+  assert.deepStrictEqual(r.output, ['2,4,6']);
+  const cp = require('child_process');
+  const out = cp.execFileSync(process.execPath, [path.join(__dirname, '..', 'vajra.js'), 'eval', 'say 2 ** 8'], { encoding: 'utf8' });
+  assert.strictEqual(out.trim(), '256');
+  const chk = cp.execFileSync(process.execPath, [path.join(__dirname, '..', 'vajra.js'), 'check', path.join(__dirname, '..', 'examples', 'hello.vj')], { encoding: 'utf8' });
+  assert.ok(/no syntax errors/.test(chk));
+});
+
+test('v4: error messages for new syntax', async () => {
+  const e1 = await run('set a 1\nsay (a = 2)');
+  assert.ok(e1.error, 'assignment as expression should not be allowed');
+  const e2 = await run('class A\n  task ok\n    say 1\n  end\nend\nset a new A()\nsay a.missing()');
+  assert.ok(/has no field or task 'missing'/.test(e2.error.message), e2.error.message);
+  const e3 = await run('throw "bad"');
+  assert.ok(/bad/.test(e3.error.message) && e3.error.line === 1);
+  const e4 = await run('use "missing-file-xyz.vj"');
+  assert.ok(/Could not load module/.test(e4.error.message), e4.error.message);
+  const e5 = await run('say "a" in 5');
+  assert.ok(/needs a list, string, or map/.test(e5.error.message), e5.error.message);
+  const e6 = await run('say 5[0:1]');
+  assert.ok(/only works on lists and strings/.test(e6.error.message), e6.error.message);
 });
 
 (async () => {

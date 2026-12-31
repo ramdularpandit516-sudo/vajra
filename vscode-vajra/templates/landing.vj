@@ -1,4 +1,4 @@
-// landing.vj — a SaaS-style landing page built with Vajra 3.0 web builders.
+// landing.vj — a SaaS-style landing page built with Vajra 4.0 web builders.
 // No HTML tags, no CSS files — just sentences. Edit the text and press ▶ Run.
 set brand "Nebula"
 set year 2026

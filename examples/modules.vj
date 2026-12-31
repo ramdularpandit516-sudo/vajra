@@ -1,0 +1,13 @@
+// modules.vj — import another .vj file as a reusable module
+// Run from the repo root: node vajra.js run examples/modules.vj
+use "lib/greet.vj" as greet
+
+say greet.hello()
+say greet.hello("Purav")
+say greet.shout("vajra is powerful")
+say greet.VERSION
+say greet.facts.language
+
+// plain import (brings every export into the current scope)
+use "lib/greet.vj"
+say hello("again")
