@@ -1,0 +1,168 @@
+{
+  "name": "vajra-lang",
+  "displayName": "Vajra Language (.vj)",
+  "description": "Vajra (.vj) language support — syntax highlighting, snippets, Run button with live preview, and standalone HTML export. Engine bundled: no Node.js, no npm, nothing else to install.",
+  "version": "2.0.0",
+  "publisher": "purav-vajra",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.70.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Snippets",
+    "Other"
+  ],
+  "keywords": [
+    "vajra",
+    "vj",
+    "language",
+    "scripting",
+    "security",
+    "web",
+    "hacker"
+  ],
+  "icon": "icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ramdularpandit516-sudo/vajra"
+  },
+  "homepage": "https://ramdularpandit516-sudo.github.io/vajra/",
+  "bugs": {
+    "url": "https://github.com/ramdularpandit516-sudo/vajra/issues"
+  },
+  "activationEvents": [
+    "onLanguage:vajra",
+    "onCommand:vajra.run",
+    "onCommand:vajra.buildHtml",
+    "onCommand:vajra.newFile",
+    "onCommand:vajra.openPlayground"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "vajra",
+        "aliases": [
+          "Vajra",
+          "vajra"
+        ],
+        "extensions": [
+          ".vj"
+        ],
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "icon.png",
+          "dark": "icon.png"
+        }
+      }
+    ],
+    "grammars": [
+      {
+        "language": "vajra",
+        "scopeName": "source.vajra",
+        "path": "./syntaxes/vajra.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "vajra",
+        "path": "./snippets/vajra.json"
+      }
+    ],
+    "configuration": {
+      "title": "Vajra",
+      "properties": {
+        "vajra.runOnSave": {
+          "type": "boolean",
+          "default": false,
+          "description": "Save karte hi .vj file automatically chalao (output + preview update honge)."
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "vajra.run",
+        "title": "Run Vajra File",
+        "category": "Vajra",
+        "icon": "$(play)"
+      },
+      {
+        "command": "vajra.buildHtml",
+        "title": "Build Standalone HTML (opens in browser)",
+        "category": "Vajra",
+        "icon": "$(globe)"
+      },
+      {
+        "command": "vajra.newFile",
+        "title": "New .vj File",
+        "category": "Vajra",
+        "icon": "$(new-file)"
+      },
+      {
+        "command": "vajra.openPlayground",
+        "title": "Open Online Playground",
+        "category": "Vajra",
+        "icon": "$(link-external)"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "vajra.run",
+        "key": "ctrl+alt+r",
+        "mac": "cmd+alt+r",
+        "when": "editorLangId == vajra"
+      },
+      {
+        "command": "vajra.buildHtml",
+        "key": "ctrl+alt+b",
+        "mac": "cmd+alt+b",
+        "when": "editorLangId == vajra"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "vajra.run",
+          "when": "editorLangId == vajra",
+          "group": "navigation@1"
+        },
+        {
+          "command": "vajra.buildHtml",
+          "when": "editorLangId == vajra",
+          "group": "navigation@2"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "vajra.run",
+          "when": "resourceExtname == .vj",
+          "group": "vajra@1"
+        },
+        {
+          "command": "vajra.buildHtml",
+          "when": "resourceExtname == .vj",
+          "group": "vajra@2"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "vajra.run",
+          "when": "editorLangId == vajra",
+          "group": "vajra@1"
+        },
+        {
+          "command": "vajra.buildHtml",
+          "when": "editorLangId == vajra",
+          "group": "vajra@2"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "vajra.run",
+          "when": "editorLangId == vajra || resourceExtname == .vj"
+        }
+      ]
+    }
+  }
+}

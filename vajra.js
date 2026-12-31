@@ -1494,17 +1494,141 @@ body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,s
     return g;
   }
 
+  // ---------------------------------------------------------------- standalone HTML export
+  const STANDALONE_TEMPLATE = (title, engine, sourceJson) => `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escHtml(title)} — made with Vajra ⚡</title>
+<style>
+  :root{--bg:#070b14;--panel:#0d1424;--line:rgba(148,163,184,.2);--text:#e8eefc;--muted:#94a3b8;--err:#fb7185}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{background:radial-gradient(900px 500px at 10% -10%,rgba(124,92,255,.28),transparent),radial-gradient(800px 500px at 100% 0,rgba(34,211,238,.18),transparent),var(--bg);color:var(--text);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+  .bar{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);background:rgba(9,13,24,.78);backdrop-filter:blur(12px);flex-wrap:wrap;z-index:2}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:-.02em}
+  .bolt{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#7c5cff,#22d3ee);color:#060913;font-size:15px}
+  .file{color:var(--muted);font-size:13px;font-family:ui-monospace,Consolas,monospace}
+  .spacer{flex:1}
+  button{font:inherit;font-size:13px;font-weight:700;padding:7px 13px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--text);cursor:pointer}
+  button:hover{background:rgba(255,255,255,.1)}
+  .pill{font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+  .pill.ok{color:#86efac;border-color:rgba(134,239,172,.35)}
+  .pill.err{color:var(--err);border-color:rgba(251,113,133,.4)}
+  .hidden{display:none !important}
+  .stage{flex:1;position:relative;min-height:0}
+  iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+  .console{position:absolute;left:12px;right:12px;bottom:12px;max-height:44%;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;background:rgba(9,13,24,.95);backdrop-filter:blur(14px);overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5);z-index:1}
+  .console-head{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}
+  pre{margin:0;padding:14px 16px;font:13px/1.6 ui-monospace,Consolas,Monaco,monospace;white-space:pre-wrap;word-break:break-word;overflow:auto;color:#dbe7ff;flex:1;min-height:0}
+  pre.err{color:#fecdd3}
+  .bare{position:absolute;inset:0}
+  .bare .console{position:static;max-height:none;height:100%;width:100%;border-radius:0;border:0;background:transparent;box-shadow:none}
+  .bare .console-head{border-bottom:1px solid var(--line)}
+</style>
+</head>
+<body>
+<div class="bar">
+  <span class="brand"><span class="bolt">⚡</span>Vajra</span>
+  <span class="file">${escHtml(title)}.vj</span>
+  <span class="pill" id="status">Running…</span>
+  <span class="spacer"></span>
+  <button id="toggle" class="hidden" title="Console dikhao / chhupao">Console</button>
+  <button id="rerun" title="Dobara chalao">↻ Run again</button>
+</div>
+<div class="stage" id="stage">
+  <iframe id="preview" class="hidden" sandbox="allow-scripts allow-forms" title="Vajra preview"></iframe>
+  <div class="console hidden" id="console">
+    <div class="console-head"><span>Console</span><span class="spacer"></span><span id="time"></span></div>
+    <pre id="out"></pre>
+  </div>
+</div>
+<script id="vajra-engine">${engine}</script>
+<script>
+(function () {
+  var SOURCE = ${sourceJson};
+  var preview = document.getElementById('preview');
+  var stage = document.getElementById('stage');
+  var consoleBox = document.getElementById('console');
+  var outEl = document.getElementById('out');
+  var statusEl = document.getElementById('status');
+  var timeEl = document.getElementById('time');
+  var toggleBtn = document.getElementById('toggle');
+  function now() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
+  function setStatus(text, cls) { statusEl.textContent = text; statusEl.className = 'pill' + (cls ? ' ' + cls : ''); }
+  toggleBtn.onclick = function () { consoleBox.classList.toggle('hidden'); };
+  async function run() {
+    setStatus('Running…');
+    var t0 = now(), captured = null, res;
+    try {
+      res = await Vajra.run(SOURCE, { onPreview: function (h) { captured = h; } });
+    } catch (e) {
+      res = { output: [], preview: null, error: { message: String((e && e.message) || e), line: null } };
+    }
+    var ms = Math.round(now() - t0);
+    var text = res.output.join('\\n');
+    if (res.error) text += (text ? '\\n\\n' : '') + '✖ Vajra Error' + (res.error.line ? ' (line ' + res.error.line + ')' : '') + ': ' + res.error.message;
+    outEl.textContent = text || '// (koi output nahi)';
+    outEl.classList.toggle('err', !!res.error);
+    timeEl.textContent = ms + ' ms';
+    var html = res.preview || captured;
+    if (html) {
+      preview.srcdoc = html;
+      preview.classList.remove('hidden');
+      stage.classList.remove('bare');
+      consoleBox.classList.toggle('hidden', !(text || res.error));
+      toggleBtn.classList.remove('hidden');
+    } else {
+      preview.classList.add('hidden');
+      toggleBtn.classList.add('hidden');
+      consoleBox.classList.remove('hidden');
+      stage.classList.add('bare');
+    }
+    setStatus((res.error ? '✖ Error' : 'Done') + ' · ' + ms + ' ms', res.error ? 'err' : 'ok');
+  }
+  document.getElementById('rerun').onclick = run;
+  run();
+})();
+</script>
+</body>
+</html>
+`;
+
+  function standaloneHtml(source, opts) {
+    opts = opts || {};
+    let engine = '';
+    if (isNode) {
+      let fs;
+      try { fs = require('fs'); } catch (e) { throw new VajraError('Standalone HTML build ke liye Node.js chahiye', null); }
+      try { engine = fs.readFileSync(__filename, 'utf8'); } catch (e) { engine = ''; }
+    } else {
+      const g = typeof globalThis !== 'undefined' ? globalThis : null;
+      engine = (g && g.__VAJRA_ENGINE_SOURCE) || '';
+    }
+    if (!engine || engine.indexOf('const VERSION') === -1) throw new VajraError('vajra.js engine source nahi mila', null);
+    engine = engine.replace(/<\/script/gi, '<\\/script');
+    const sourceJson = JSON.stringify(String(source))
+      .replace(/</g, '\\u003c')
+      .replace(/\u2028/g, '\\u2028')
+      .replace(/\u2029/g, '\\u2029');
+    const title = opts.title ? String(opts.title) : 'Vajra app';
+    return STANDALONE_TEMPLATE(title, engine, sourceJson);
+  }
+
   // ---------------------------------------------------------------- CLI
   const HELP = `Vajra ${VERSION} — sentence-simple, hacker-grade scripting language (.vj)
 
 Usage:
-  node vajra.js run <file.vj> [args...]   Run a Vajra script
-  node vajra.js repl                      Interactive shell (single lines)
-  node vajra.js version                   Show version
-  node vajra.js help                      Show this help
+  node vajra.js run <file.vj> [args...]     Run a Vajra script
+  node vajra.js build <file.vj> [out.html]  Make a standalone HTML (double-click → browser, zero install)
+  node vajra.js repl                        Interactive shell (single lines)
+  node vajra.js version                     Show version
+  node vajra.js help                        Show this help
 
 Example:
   node vajra.js run examples/hello.vj
+  node vajra.js build examples/site.vj      → site.html (browser me kholo)
 
 Note: 'show' statement se bani HTML page vajra-preview.html me save hoti hai.
 Authorized security testing, CTF aur learning ke liye hi use karo.`;
@@ -1533,6 +1657,25 @@ Authorized security testing, CTF aur learning ke liye hi use karo.`;
       }
       return;
     }
+    if (cmd === 'build' || cmd === 'b') {
+      const fs = require('fs');
+      const path = require('path');
+      const file = argv[1];
+      if (!file) { console.error('Usage: node vajra.js build <file.vj> [out.html]'); process.exitCode = 1; return; }
+      let src;
+      try { src = fs.readFileSync(file, 'utf8'); }
+      catch (e) { console.error(`File nahi padh paye: ${file}`); process.exitCode = 1; return; }
+      const base = path.basename(file).replace(/\.vj$/i, '');
+      const out = argv[2] || (base + '.html');
+      try {
+        fs.writeFileSync(out, standaloneHtml(src, { title: base }), 'utf8');
+      } catch (e) {
+        console.error(`HTML nahi bana paye: ${e.message}`); process.exitCode = 1; return;
+      }
+      console.log(`⚡ Standalone HTML ban gaya → ${out}`);
+      console.log('   Double-click karo — browser me chal jayega, kuch install nahi chahiye.');
+      return;
+    }
     if (cmd === 'repl') {
       const readline = require('readline');
       const session = createSession({});
@@ -1556,5 +1699,5 @@ Authorized security testing, CTF aur learning ke liye hi use karo.`;
     process.exitCode = 1;
   }
 
-  return { VERSION, tokenize, parse, run, createSession, cli };
+  return { VERSION, tokenize, parse, run, createSession, cli, standaloneHtml };
 });

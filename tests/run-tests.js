@@ -4,7 +4,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { run, tokenize, parse, VERSION } = require('../vajra.js');
+const { run, tokenize, parse, standaloneHtml, VERSION } = require('../vajra.js');
 
 let passed = 0, failed = 0;
 const tests = [];
@@ -530,6 +530,19 @@ test('v2: web nav + note escape by default', async () => {
   const h = r.preview;
   assert.ok(h.includes('vj-nav') && h.includes('My &lt;b&gt;Site'));
   assert.ok(h.includes('vj-note') && h.includes('Hi &lt;script&gt;alert(1)&lt;/script&gt;'));
+});
+
+test('v2: standalone HTML export embeds engine + escaped source', async () => {
+  const html = standaloneHtml('say "hello </script> world"\nshow web.page("T", web.p("Hi"))', { title: 'My <App>' });
+  assert.ok(html.startsWith('<!DOCTYPE html>'));
+  assert.ok(html.includes('id="vajra-engine"'));
+  assert.ok(html.includes("const VERSION = '2.0.0'"));
+  assert.ok(html.includes('My &lt;App&gt;'));
+  assert.ok(html.includes('hello \\u003c/script> world'), 'user </script> must be escaped in embedded source');
+  assert.ok(html.includes('Vajra.run(SOURCE'), 'runner script present');
+  assert.strictEqual((html.match(/<\/script>/g) || []).length, 2, 'only engine + runner closing tags are real');
+  const bad = await run('say 7');
+  assert.strictEqual(bad.output[0], '7');
 });
 
 (async () => {

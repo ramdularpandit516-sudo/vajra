@@ -27,16 +27,34 @@ Vajra ek asli interpreted programming language hai — apna lexer, parser, AST i
 
 ---
 
-## Quick start
+## Quick start — 4 tarike, sab zero-hassle
 
-### 1. Browser (zero install)
-[Playground kholo](https://ramdularpandit516-sudo.github.io/vajra/#playground) → code likho → **Run** (Ctrl+Enter). `show web.page(...)` likho to sandboxed **Preview** tab me website dikhegi.
+### 1. VS Code extension (recommended for daily use)
+Ek baar [`vajra-lang-2.0.0.vsix`](https://ramdularpandit516-sudo.github.io/vajra/download/vajra-lang-2.0.0.vsix) install karo — **engine extension ke andar bundled hai, Node.js/npm/Python kuch nahi chahiye**:
+```bash
+code --install-extension vajra-lang-2.0.0.vsix
+```
+Ya VS Code me: `Ctrl+Shift+X` → `...` → **Install from VSIX…** → file chuno.
+Phir koi bhi `.vj` file kholo aur **▶ Run Vajra** dabao (CodeLens / title bar / `Ctrl+Alt+R` / right-click). Output **Output → Vajra** me, `show` wali website **Vajra Preview** panel me. `Ctrl+Alt+B` se standalone HTML. Syntax highlighting, snippets, auto-indent sab included.
+Source: [`vscode-vajra/`](vscode-vajra/).
 
-### 2. CLI (Node.js 18+)
+### 2. Browser (zero install)
+- **Playground:** [Playground kholo](https://ramdularpandit516-sudo.github.io/vajra/#playground) → code likho → **Run** (Ctrl+Enter). `show web.page(...)` likho to sandboxed **Preview** tab me website dikhegi.
+- **Runner:** [`runner.html`](https://ramdularpandit516-sudo.github.io/vajra/runner.html) — ek self-contained page. Apni `.vj` file **drag & drop** karo ya **📂 Open .vj** dabao → turant browser me chal jati hai. Kuch install nahi. Isse aap **📦 standalone HTML** bhi download kar sakte ho.
+
+### 3. Standalone HTML — jaise `.html` file, double-click karo
+```bash
+node vajra.js build app.vj            # → app.html (engine + code andar hi hai)
+node vajra.js build examples/site.vj  # → site.html
+```
+Bani hui `.html` file kisi ko bhi bhejo — double-click karo, browser me chalti hai, unhe kuch install nahi karna. VS Code me **📦 Build standalone HTML** (`Ctrl+Alt+B`) ya Runner ke button se bhi ban jati hai.
+
+### 4. CLI (Node.js 18+)
 ```bash
 # vajra.js download karo (repo ya site se), phir:
 node vajra.js run examples/hello.vj
 node vajra.js run examples/site.vj     # vajra-preview.html banata hai
+node vajra.js build examples/site.vj   # site.html (standalone)
 node vajra.js repl
 node vajra.js version
 ```
@@ -192,11 +210,16 @@ show page
 ## Project structure
 
 ```
-vajra.js            # pura engine + CLI (browser + Node dono me chalta hai)
-index.html          # live playground + docs (GitHub Pages)
-examples/           # .vj sample scripts (tour.vj = 2.0 ka full tour)
-tests/run-tests.js  # 35 tests (node tests/run-tests.js)
-bin/vajra.js        # npm bin wrapper
+vajra.js                    # pura engine + CLI (browser + Node dono me chalta hai)
+index.html                  # live playground + docs + install section (GitHub Pages)
+runner.html                 # self-contained browser runner (.vj drag & drop) — generated
+examples/                   # .vj sample scripts (tour.vj = 2.0 ka full tour)
+tests/run-tests.js          # 35 tests (node tests/run-tests.js)
+bin/vajra.js                # npm bin wrapper
+vscode-vajra/               # VS Code extension source (grammar, snippets, extension.js)
+download/                   # built .vsix served by GitHub Pages
+scripts/build-runner.js     # runner.html generator (npm run build:runner)
+scripts/package-extension.js# VSIX packager, zero npm deps (npm run build:vsix)
 ```
 
 ## Roadmap

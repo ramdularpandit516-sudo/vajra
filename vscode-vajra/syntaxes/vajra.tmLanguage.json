@@ -1,0 +1,112 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Vajra",
+  "scopeName": "source.vajra",
+  "fileTypes": ["vj"],
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#strings" },
+    { "include": "#numbers" },
+    { "include": "#constants" },
+    { "include": "#keywords" },
+    { "include": "#modules" },
+    { "include": "#builtins" },
+    { "include": "#operators" },
+    { "include": "#punctuation" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        { "name": "comment.line.double-slash.vajra", "match": "//.*$" },
+        { "name": "comment.line.number-sign.vajra", "match": "#.*$" }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.vajra",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            { "include": "#interpolation" },
+            { "name": "constant.character.escape.vajra", "match": "\\\\." }
+          ]
+        },
+        {
+          "name": "string.quoted.single.vajra",
+          "begin": "'",
+          "end": "'",
+          "patterns": [
+            { "include": "#interpolation" },
+            { "name": "constant.character.escape.vajra", "match": "\\\\." }
+          ]
+        }
+      ]
+    },
+    "interpolation": {
+      "patterns": [
+        {
+          "name": "meta.interpolation.vajra",
+          "begin": "\\$\\{",
+          "end": "\\}",
+          "beginCaptures": { "0": { "name": "punctuation.section.interpolation.begin.vajra" } },
+          "endCaptures": { "0": { "name": "punctuation.section.interpolation.end.vajra" } },
+          "patterns": [{ "include": "$self" }]
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        { "name": "constant.numeric.vajra", "match": "\\b\\d+(\\.\\d+)?\\b" }
+      ]
+    },
+    "constants": {
+      "patterns": [
+        { "name": "constant.language.vajra", "match": "\\b(true|false|yes|no|null|nothing)\\b" }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "keyword.control.vajra",
+          "match": "\\b(when|otherwise|else|then|while|repeat|times|for|in|from|to|end|stop|give|try|catch|with)\\b"
+        },
+        {
+          "name": "keyword.other.vajra",
+          "match": "\\b(set|say|show|scope|task)\\b"
+        },
+        {
+          "name": "keyword.operator.word.vajra",
+          "match": "\\b(and|or|not)\\b"
+        }
+      ]
+    },
+    "modules": {
+      "patterns": [
+        {
+          "name": "support.class.vajra",
+          "match": "\\b(web|http|file|hash|encode|json|regex|math|text|url|date|csv|crypto|jwt)(?=\\.)"
+        }
+      ]
+    },
+    "builtins": {
+      "patterns": [
+        {
+          "name": "support.function.vajra",
+          "match": "\\b(len|str|num|type|range|join|split|push|pop|keys|has|contains|upper|lower|trim|replace|rand|time|sleep|print|reverse|slice|indexOf|sort|sortBy|unique|flatten|sum|values|merge|del|pick|shuffle|assert|map|filter|reduce|each)(?=\\s*\\()"
+        }
+      ]
+    },
+    "operators": {
+      "patterns": [
+        { "name": "keyword.operator.vajra", "match": "==|!=|<=|>=|[-+*/%<>=!]" }
+      ]
+    },
+    "punctuation": {
+      "patterns": [
+        { "name": "punctuation.separator.vajra", "match": "[,.:]" },
+        { "name": "punctuation.section.brackets.vajra", "match": "[()\\[\\]{}]" }
+      ]
+    }
+  }
+}

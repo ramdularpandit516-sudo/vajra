@@ -115,6 +115,7 @@ footer.foot{border-top:1px solid var(--line);margin-top:70px;padding:28px 0 40px
     <a class="brand" href="#"><span class="bolt">⚡</span> Vajra <span class="ver">v2.0 · .vj</span></a>
     <nav class="nav-links">
       <a href="#playground">Playground</a>
+      <a href="#install">Install</a>
       <a href="#docs">Docs</a>
       <a href="#security">Security</a>
       <a class="gh" href="https://github.com/ramdularpandit516-sudo/vajra" target="_blank" rel="noopener">GitHub ↗</a>
@@ -126,9 +127,10 @@ footer.foot{border-top:1px solid var(--line);margin-top:70px;padding:28px 0 40px
   <section class="wrap hero">
     <div class="pill">⚡ <b>Vajra 2.0 — HUGE</b> · 12 keywords · 45+ built-ins · zero install · sirf <b>.vj</b> file</div>
     <h1 class="title">Python bhool jao.<br><span class="grad">Vajra seekho.</span></h1>
-    <p class="lead">Sentence jaisi easy, hacker jaisi powerful. Security scripts, CTF labs aur premium websites — sab ek hi simple bhasha me. Browser me turant chalao, CLI se full power lo.</p>
+    <p class="lead">Sentence jaisi easy, hacker jaisi powerful. Security scripts, CTF labs aur premium websites — sab ek hi simple bhasha me. Browser me turant chalao, VS Code me ek click me, ya standalone HTML bana ke kisi ko bhi bhejo.</p>
     <div class="cta">
       <a class="btn primary" href="#playground">▶ Playground me chalao</a>
+      <a class="btn ghost" href="#install">🧩 VS Code extension / Install</a>
       <a class="btn ghost" href="#docs">📖 Docs padho</a>
     </div>
     <div class="stats">
@@ -173,7 +175,52 @@ footer.foot{border-top:1px solid var(--line);margin-top:70px;padding:28px 0 40px
       <span>🧠 <code>say</code> se output</span>
       <span>🌐 <code>show web.page(...)</code> se website preview</span>
       <span>🛡️ <code>scope "host"</code> ke bina network block</span>
-      <span>⌨️ CLI: <code>node vajra.js run app.vj</code></span>
+      <span>🧩 VS Code: <code>Ctrl+Alt+R</code></span>
+      <span>📦 <code>node vajra.js build app.vj</code> → app.html</span>
+    </div>
+  </section>
+  <section id="install" class="wrap section">
+    <div class="sec-head">
+      <div class="kicker">Install &amp; Run Anywhere</div>
+      <h2>Likho, chalao — kuch aur install mat karo.</h2>
+      <p>Vajra ki engine ek hi file me hai, isliye har jagah zero setup: VS Code extension me engine bundled hai, browser me runner page, aur output ek standalone <code class="inline">.html</code> bhi ban sakta hai — double-click karo, chal gaya.</p>
+    </div>
+    <div class="docs-grid">
+      <div class="card">
+        <h3>🧩 VS Code extension — recommended</h3>
+        <p>Ek baar VSIX install karo, phir koi bhi <code class="inline">.vj</code> file kholo aur <b>▶ Run</b> dabao. Node.js, npm, Python — <b>kuch nahi chahiye</b>, engine extension ke andar bundled hai.</p>
+        <ol class="steps">
+          <li><a href="download/vajra-lang-2.0.0.vsix" download style="color:#a5b4fc"><b>vajra-lang-2.0.0.vsix download karo</b></a></li>
+          <li>VS Code me <code class="inline">Ctrl+Shift+X</code> → <code class="inline">...</code> → <b>Install from VSIX…</b> → file chuno (ya terminal me <code class="inline">code --install-extension vajra-lang-2.0.0.vsix</code>)</li>
+          <li><code class="inline">.vj</code> file kholo → code ke upar <b>▶ Run Vajra</b> ya <code class="inline">Ctrl+Alt+R</code>. Output <b>Output → Vajra</b> me, website <b>Vajra Preview</b> panel me.</li>
+        </ol>
+        <p style="margin-top:10px">Syntax highlighting, 13 snippets, auto-indent, error line number, live preview, <code class="inline">Ctrl+Alt+B</code> se standalone HTML — sab included.</p>
+      </div>
+      <div class="card">
+        <h3>🌐 Browser Runner — bina install</h3>
+        <p>Ek self-contained page jo <code class="inline">.vj</code> files ko browser me chalata hai. Kuch install nahi, server nahi.</p>
+        <ol class="steps">
+          <li><a href="runner.html" style="color:#a5b4fc"><b>Runner kholo</b></a> — ya <a href="runner.html" download style="color:#a5b4fc">runner.html download</a> karke offline bhi rakh sakte ho.</li>
+          <li>Apni <code class="inline">.vj</code> file <b>drag &amp; drop</b> karo ya <b>📂 Open .vj</b> dabao — turant run hogi.</li>
+          <li>Output + sandboxed website preview ek saath, aur <b>📦 Download standalone HTML</b> button bhi.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h3>📦 Standalone HTML banao — jaise <code class="inline">.html</code> file</h3>
+        <p>Kisi bhi Vajra script ko ek <b>self-contained HTML</b> me badlo jisme engine + code dono andar hain. Double-click karo — browser me chalti hai; kisi ko bhejo, unhe kuch install nahi karna.</p>
+        <pre class="snippet">node vajra.js build app.vj        # → app.html
+node vajra.js build site.vj out.html</pre>
+        <p>Ya bina CLI: VS Code me <b>📦 Build standalone HTML</b> (<code class="inline">Ctrl+Alt+B</code>), ya Runner me <b>Download standalone HTML</b>.</p>
+      </div>
+      <div class="card">
+        <h3>⌨️ CLI — developers ke liye</h3>
+        <p>Sirf <a href="vajra.js" download style="color:#a5b4fc">vajra.js</a> + Node.js 18+:</p>
+        <pre class="snippet">node vajra.js run app.vj
+node vajra.js build app.vj
+node vajra.js repl
+node vajra.js version</pre>
+        <p>Ya npm style: <code class="inline">npm install -g .</code> → <code class="inline">vajra run app.vj</code>.</p>
+      </div>
     </div>
   </section>
   <section id="docs" class="wrap section">
@@ -187,12 +234,15 @@ footer.foot{border-top:1px solid var(--line);margin-top:70px;padding:28px 0 40px
         <h3>🚀 Kaise run karein?</h3>
         <ol class="steps">
           <li><b>Browser (zero install):</b> upar <a href="#playground" style="color:#a5b4fc">Playground</a> me code likho aur <b>Run</b> (Ctrl+Enter) dabao.</li>
+          <li><b>VS Code extension (zero setup):</b> <a href="#install" style="color:#a5b4fc">VSIX install karo</a> — engine andar bundled hai, Node/npm ki zaroorat nahi. <code class="inline">.vj</code> file kholo, <b>▶ Run</b> ya <code class="inline">Ctrl+Alt+R</code>.</li>
+          <li><b>Browser Runner:</b> <a href="runner.html" style="color:#a5b4fc">runner.html</a> kholo aur apni <code class="inline">.vj</code> file drag &amp; drop karo.</li>
+          <li><b>Standalone HTML:</b> <code class="inline">node vajra.js build app.vj</code> → <code class="inline">app.html</code> — double-click karo, browser me chalti hai, kisi ko bhejo to unhe kuch install nahi karna.</li>
           <li><b>CLI (full power):</b> <a href="vajra.js" download style="color:#a5b4fc">vajra.js download karo</a> (Node.js 18+ chahiye), phir terminal me chalao:
             <pre class="snippet">node vajra.js run app.vj
+node vajra.js build app.vj
 node vajra.js repl
 node vajra.js version</pre>
           </li>
-          <li><b>File extension <code class="inline">.vj</code></b> — kisi bhi editor me kholo. <code class="inline">show</code> se bani website CLI me <code class="inline">vajra-preview.html</code> me save hoti hai.</li>
         </ol>
       </div>
 
@@ -281,7 +331,7 @@ show page</pre>
 <footer class="foot">
   <div class="wrap foot-in">
     <div>⚡ <b>Vajra</b> v2.0 — sentence-simple, huge & hacker-grade scripting language.</div>
-    <div><a href="vajra.js" download>Download vajra.js</a> · <a href="https://github.com/ramdularpandit516-sudo/vajra" target="_blank" rel="noopener">GitHub repo</a> · Made for authorized security testing &amp; learning</div>
+    <div><a href="download/vajra-lang-2.0.0.vsix" download>VS Code extension (.vsix)</a> · <a href="runner.html">Browser Runner</a> · <a href="vajra.js" download>Download vajra.js</a> · <a href="https://github.com/ramdularpandit516-sudo/vajra" target="_blank" rel="noopener">GitHub repo</a> · Made for authorized security testing &amp; learning</div>
   </div>
 </footer>
 

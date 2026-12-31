@@ -1,0 +1,161 @@
+{
+  "Hello Vajra": {
+    "prefix": "hello",
+    "body": [
+      "// pehla Vajra program",
+      "say \"Hello Vajra ⚡\""
+    ],
+    "description": "Hello world in Vajra"
+  },
+  "Say with interpolation": {
+    "prefix": "sayi",
+    "body": ["say \"Hello ${1:name}! total = ${2:1 + 1}\""],
+    "description": "say with string interpolation"
+  },
+  "Set variable": {
+    "prefix": "set",
+    "body": ["set ${1:name} ${2:\"value\"}"],
+    "description": "Create or update a variable"
+  },
+  "When / otherwise": {
+    "prefix": "when",
+    "body": [
+      "when ${1:condition}",
+      "  ${2:say \"haan\"}",
+      "otherwise",
+      "  ${3:say \"nahi\"}",
+      "end"
+    ],
+    "description": "If / else block"
+  },
+  "When chain (otherwise when)": {
+    "prefix": "whenchain",
+    "body": [
+      "when ${1:x} == 1",
+      "  ${2:say \"one\"}",
+      "otherwise when ${3:x} == 2",
+      "  ${4:say \"two\"}",
+      "otherwise",
+      "  ${5:say \"other\"}",
+      "end"
+    ],
+    "description": "if / elif / else chain"
+  },
+  "Repeat N times": {
+    "prefix": "repeat",
+    "body": [
+      "repeat ${1:3} times",
+      "  ${2:say \"hi\"}",
+      "end"
+    ],
+    "description": "Repeat block N times"
+  },
+  "For in list": {
+    "prefix": "forin",
+    "body": [
+      "for ${1:item} in ${2:list}",
+      "  ${3:say item}",
+      "end"
+    ],
+    "description": "Loop over a list, string or map keys"
+  },
+  "For range (from..to)": {
+    "prefix": "forrange",
+    "body": [
+      "for ${1:i} from ${2:1} to ${3:10}",
+      "  ${4:say i}",
+      "end"
+    ],
+    "description": "Number range loop"
+  },
+  "While loop": {
+    "prefix": "while",
+    "body": [
+      "while ${1:condition}",
+      "  ${2:say \"loop\"}",
+      "end"
+    ],
+    "description": "While loop"
+  },
+  "Task (function)": {
+    "prefix": "task",
+    "body": [
+      "task ${1:add} with ${2:a b}",
+      "  give ${3:a + b}",
+      "end"
+    ],
+    "description": "Define a task (function)"
+  },
+  "Try / catch": {
+    "prefix": "try",
+    "body": [
+      "try",
+      "  ${1:say 1 / 0}",
+      "catch e",
+      "  say \"Error: \" + e",
+      "end"
+    ],
+    "description": "Catch runtime errors with line number"
+  },
+  "Scope + HTTP (authorized target only)": {
+    "prefix": "scopehttp",
+    "body": [
+      "// Sirf apne ya allowed target ke liye use karo.",
+      "scope \"${1:api.example.com}\"",
+      "",
+      "try",
+      "  set r http.get(\"${2:https://api.example.com/}\")",
+      "  say \"Status: \" + r.status",
+      "  say \"Body:   \" + r.body",
+      "catch e",
+      "  say \"Request fail: \" + e",
+      "end"
+    ],
+    "description": "Scope-guarded HTTP request (authorized testing only)"
+  },
+  "Scope guard demo": {
+    "prefix": "guard",
+    "body": [
+      "scope \"lab.local\"",
+      "",
+      "try",
+      "  http.get(\"https://api.github.com/zen\")",
+      "catch e",
+      "  say \"Guard ne rok diya → \" + e",
+      "end"
+    ],
+    "description": "Show the scope guard blocking a non-allowed host"
+  },
+  "Premium website (web.page)": {
+    "prefix": "webpage",
+    "body": [
+      "set page web.page(\"${1:Meri Site}\", web.nav(",
+      "  \"${2:Brand ⚡}\",",
+      "  web.link(\"Features\", \"#features\") + web.link(\"Docs\", \"/docs\")",
+      ") + web.hero(",
+      "  \"${3:Naya launch}\",",
+      "  \"${4:Build fast. Stay secure.}\",",
+      "  \"${5:Ye page Vajra se bana hai.}\",",
+      "  web.button(\"Get Started\", \"/start\") + web.button(\"Docs\", \"/docs\", \"ghost\")",
+      ") + web.grid(",
+      "  web.card(\"Fast\", web.p(\"Ek hi language — scripts aur websites.\")),",
+      "  web.card(\"Safe\", web.p(\"Har text escape hota hai.\")),",
+      "  web.card(\"Simple\", web.p(\"12 keywords, sentence jaisa syntax.\"))",
+      ") + web.footer(\"Made with Vajra ⚡\"))",
+      "",
+      "show page"
+    ],
+    "description": "Premium website with built-in CSS, no HTML tags"
+  },
+  "Higher-order map / filter / reduce": {
+    "prefix": "taskmap",
+    "body": [
+      "task ${1:double} with ${2:n}",
+      "  give ${3:n * 2}",
+      "end",
+      "",
+      "say map([${4:1, 2, 3}], ${1:double})"
+    ],
+    "description": "Higher-order functions with tasks"
+  }
+}

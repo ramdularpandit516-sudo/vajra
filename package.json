@@ -8,7 +8,10 @@
   },
   "scripts": {
     "test": "node tests/run-tests.js",
-    "start": "node vajra.js help"
+    "start": "node vajra.js help",
+    "build:runner": "node scripts/build-runner.js",
+    "build:vsix": "node scripts/package-extension.js",
+    "build": "node scripts/build-runner.js && node scripts/package-extension.js"
   },
   "files": [
     "vajra.js",
