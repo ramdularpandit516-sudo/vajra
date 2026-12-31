@@ -18,7 +18,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  const VERSION = '1.0.0';
+  const VERSION = '2.0.0';
   const isNode = typeof process !== 'undefined' && !!(process.versions && process.versions.node);
 
   // ---------------------------------------------------------------- errors
@@ -84,8 +84,7 @@
     0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
   ]);
   function rotr(x, n) { return (x >>> n) | (x << (32 - n)); }
-  function sha256(str) {
-    const bytes = utf8Bytes(str);
+  function sha256Bytes(bytes) {
     const l = bytes.length;
     const total = (((l + 8) >> 6) + 1) << 6;
     const data = new Uint8Array(total);
@@ -118,9 +117,41 @@
       H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0; H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
       H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0; H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
     }
-    let out = '';
-    for (let i = 0; i < 8; i++) out += H[i].toString(16).padStart(8, '0');
+    const out = new Uint8Array(32);
+    for (let i = 0; i < 8; i++) {
+      out[i * 4] = (H[i] >>> 24) & 255; out[i * 4 + 1] = (H[i] >>> 16) & 255;
+      out[i * 4 + 2] = (H[i] >>> 8) & 255; out[i * 4 + 3] = H[i] & 255;
+    }
     return out;
+  }
+  function sha256(str) { return bytesToHex(sha256Bytes(utf8Bytes(str))); }
+  function hmacSha256(key, msg) {
+    let k = utf8Bytes(key);
+    if (k.length > 64) k = sha256Bytes(k);
+    const kb = new Uint8Array(64); kb.set(k);
+    const msgBytes = utf8Bytes(msg);
+    const inner = new Uint8Array(64 + msgBytes.length);
+    for (let i = 0; i < 64; i++) inner[i] = kb[i] ^ 0x36;
+    inner.set(msgBytes, 64);
+    const ih = sha256Bytes(inner);
+    const outer = new Uint8Array(96);
+    for (let i = 0; i < 64; i++) outer[i] = kb[i] ^ 0x5c;
+    outer.set(ih, 64);
+    return bytesToHex(sha256Bytes(outer));
+  }
+  function randomBytes(n) {
+    n = Math.max(0, Math.floor(n));
+    const out = new Uint8Array(n);
+    const g = typeof globalThis !== 'undefined' ? globalThis : null;
+    if (g && g.crypto && g.crypto.getRandomValues) g.crypto.getRandomValues(out);
+    else for (let i = 0; i < n; i++) out[i] = Math.floor(Math.random() * 256);
+    return out;
+  }
+  function uuidv4() {
+    const b = randomBytes(16);
+    b[6] = (b[6] & 0x0f) | 0x40; b[8] = (b[8] & 0x3f) | 0x80;
+    const h = bytesToHex(b);
+    return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20);
   }
   const MD5_S = [7,12,17,22,7,12,17,22,7,12,17,22,7,12,17,22, 5,9,14,20,5,9,14,20,5,9,14,20,5,9,14,20, 4,11,16,23,4,11,16,23,4,11,16,23,4,11,16,23, 6,10,15,21,6,10,15,21,6,10,15,21,6,10,15,21];
   const MD5_K = new Uint32Array(64);
@@ -159,7 +190,7 @@
   }
 
   // ---------------------------------------------------------------- lexer
-  const KEYWORDS = new Set(['set', 'to', 'say', 'when', 'then', 'otherwise', 'else', 'end', 'while', 'repeat', 'times', 'for', 'in', 'task', 'with', 'give', 'try', 'catch', 'stop', 'scope', 'show', 'and', 'or', 'not', 'true', 'false', 'yes', 'no', 'null', 'nothing']);
+  const KEYWORDS = new Set(['set', 'to', 'say', 'when', 'then', 'otherwise', 'else', 'end', 'while', 'repeat', 'times', 'for', 'in', 'from', 'task', 'with', 'give', 'try', 'catch', 'stop', 'scope', 'show', 'and', 'or', 'not', 'true', 'false', 'yes', 'no', 'null', 'nothing']);
   const OPS = '+-*/%=<>!(){},:[]';
 
   function tokenize(src) {
@@ -191,6 +222,7 @@
             const e = src[i];
             if (e === 'n') val += '\n'; else if (e === 't') val += '\t'; else if (e === 'r') val += '\r';
             else if (e === '\\') val += '\\'; else if (e === '"') val += '"'; else if (e === "'") val += "'";
+            else if (e === '$') val += '\u0001';
             else val += e;
             i++; continue;
           }
@@ -310,18 +342,28 @@
     }
     parseWhen() {
       const line = this.next().line;
-      const test = this.parseExpr();
+      const branches = [];
+      const firstTest = this.parseExpr();
       this.ate('kw', 'then');
       this.expectNl();
-      const consequent = this.parseBlock(['otherwise', 'else', 'end']);
+      branches.push({ test: firstTest, body: this.parseBlock(['otherwise', 'else', 'end']) });
       let alternate = [];
-      if (this.ate('kw', 'otherwise') || this.ate('kw', 'else')) {
-        this.expectNl();
-        alternate = this.parseBlock(['end']);
+      while (this.at('kw', 'otherwise') || this.at('kw', 'else')) {
+        this.next();
+        if (this.ate('kw', 'when')) {
+          const t = this.parseExpr();
+          this.ate('kw', 'then');
+          this.expectNl();
+          branches.push({ test: t, body: this.parseBlock(['otherwise', 'else', 'end']) });
+        } else {
+          this.expectNl();
+          alternate = this.parseBlock(['end']);
+          break;
+        }
       }
       this.expect('kw', 'end', `'when' ko band karne ke liye 'end' likho`);
       this.expectNl();
-      return { type: 'When', test, consequent, alternate, line };
+      return { type: 'When', branches, alternate, line };
     }
     parseWhile() {
       const line = this.next().line;
@@ -344,8 +386,18 @@
     }
     parseFor() {
       const line = this.next().line;
-      const nameTok = this.expect('ident', undefined, `'for' ke baad naam likho — jaise: for item in list`);
-      this.expect('kw', 'in', `'for' me 'in' chahiye — jaise: for item in list`);
+      const nameTok = this.expect('ident', undefined, `'for' ke baad naam likho — jaise: for item in list ya for i from 1 to 10`);
+      if (this.ate('kw', 'from')) {
+        const from = this.parseExpr();
+        this.expect('kw', 'to', `'for i from a to b' me 'to' chahiye`);
+        const to = this.parseExpr();
+        this.expectNl();
+        const body = this.parseBlock(['end']);
+        this.expect('kw', 'end', `'for' ko band karne ke liye 'end' likho`);
+        this.expectNl();
+        return { type: 'ForRange', name: nameTok.value, from, to, body, line };
+      }
+      this.expect('kw', 'in', `'for' me 'in' ya 'from' chahiye — jaise: for item in list`);
       const iter = this.parseExpr();
       this.expectNl();
       const body = this.parseBlock(['end']);
@@ -479,9 +531,52 @@
       }
       return expr;
     }
+    buildStr(raw, line) {
+      const clean = s => s.split('\u0001').join('$');
+      if (!raw.includes('${')) return { type: 'Literal', value: clean(raw), line };
+      const parts = [{ type: 'Literal', value: '', line }];
+      let i = 0, buf = '';
+      while (i < raw.length) {
+        if (raw[i] === '$' && raw[i + 1] === '{') {
+          if (buf) { parts.push({ type: 'Literal', value: clean(buf), line }); buf = ''; }
+          let depth = 1, j = i + 2;
+          const start = j;
+          while (j < raw.length && depth > 0) {
+            const ch = raw[j];
+            if (ch === '"' || ch === "'") {
+              const q = ch; j++;
+              while (j < raw.length && raw[j] !== q) { if (raw[j] === '\\') j++; j++; }
+              j++; continue;
+            }
+            if (ch === '{') depth++;
+            else if (ch === '}') { depth--; if (depth === 0) break; }
+            j++;
+          }
+          if (depth !== 0) throw new VajraError(`String interpolation band nahi hui — '}' chahiye`, line);
+          const inner = raw.slice(start, j);
+          let expr;
+          try {
+            const p = new Parser(tokenize(inner));
+            expr = p.parseExpr();
+            p.skipNl();
+            if (!p.at('eof')) throw new VajraError(`Interpolation me extra cheez mili`, line);
+          } catch (e) {
+            if (e instanceof VajraError) throw new VajraError(`Interpolation \${${inner}} me error: ${e.message}`, line);
+            throw e;
+          }
+          parts.push(expr);
+          i = j + 1;
+        } else { buf += raw[i]; i++; }
+      }
+      if (buf) parts.push({ type: 'Literal', value: clean(buf), line });
+      let node = parts[0];
+      for (let k = 1; k < parts.length; k++) node = { type: 'Binary', op: '+', left: node, right: parts[k], line };
+      return node;
+    }
     parsePrimary() {
       const t = this.peek();
-      if (t.type === 'num' || t.type === 'str') { this.next(); return { type: 'Literal', value: t.value, line: t.line }; }
+      if (t.type === 'num') { this.next(); return { type: 'Literal', value: t.value, line: t.line }; }
+      if (t.type === 'str') { this.next(); return this.buildStr(t.value, t.line); }
       if (t.type === 'kw') {
         if (t.value === 'true' || t.value === 'yes') { this.next(); return { type: 'Literal', value: true, line: t.line }; }
         if (t.value === 'false' || t.value === 'no') { this.next(); return { type: 'Literal', value: false, line: t.line }; }
@@ -595,8 +690,11 @@
           return;
         }
         case 'When': {
-          if (truthy(await this.evalExpr(node.test, env))) await this.execBlock(node.consequent, env);
-          else await this.execBlock(node.alternate, env);
+          let done = false;
+          for (const br of node.branches) {
+            if (truthy(await this.evalExpr(br.test, env))) { await this.execBlock(br.body, env); done = true; break; }
+          }
+          if (!done) await this.execBlock(node.alternate, env);
           return;
         }
         case 'While': {
@@ -627,6 +725,22 @@
           for (const item of items) {
             this.tick(node.line);
             env.define(node.name, item);
+            try { await this.execBlock(node.body, env); }
+            catch (e) { if (e instanceof BreakSignal) break; throw e; }
+          }
+          return;
+        }
+        case 'ForRange': {
+          const a = await this.evalExpr(node.from, env);
+          const b = await this.evalExpr(node.to, env);
+          if (typeof a !== 'number' || typeof b !== 'number' || !Number.isFinite(a) || !Number.isFinite(b)) {
+            throw new VajraError(`'for i from a to b' me numbers chahiye`, node.line);
+          }
+          const start = Math.trunc(a), end = Math.trunc(b);
+          const step = start <= end ? 1 : -1;
+          for (let i = start; step > 0 ? i <= end : i >= end; i += step) {
+            this.tick(node.line);
+            env.define(node.name, i);
             try { await this.execBlock(node.body, env); }
             catch (e) { if (e instanceof BreakSignal) break; throw e; }
           }
@@ -762,6 +876,7 @@
     };
     ctx.global = makeGlobals(ctx);
     const interp = new Interpreter(ctx);
+    ctx.invoke = (fn, args, line) => interp.callValue(fn, args, line);
     async function runSource(source) {
       ctx.steps = 0; ctx.depth = 0;
       try {
@@ -897,6 +1012,14 @@
       if (v && typeof v === 'object' && !Array.isArray(v)) for (const k of Object.keys(v)) h[k] = asText(v[k]);
       return h;
     }
+    function prepBody(v, headers) {
+      if (v === undefined || v === null) return '';
+      if (typeof v === 'object') {
+        if (!Object.keys(headers).some(k => k.toLowerCase() === 'content-type')) headers['content-type'] = 'application/json';
+        return JSON.stringify(v);
+      }
+      return asText(v);
+    }
     return {
       get: makeNative('http.get', 1, 2, async (a, ctx, line) => {
         const url = reqStr(a[0], 'http.get', line);
@@ -905,14 +1028,21 @@
       post: makeNative('http.post', 1, 3, async (a, ctx, line) => {
         const url = reqStr(a[0], 'http.post', line);
         const headers = headersOf(a[2]);
-        let body = '';
-        if (a[1] !== undefined && a[1] !== null) {
-          if (typeof a[1] === 'object') {
-            body = JSON.stringify(a[1]);
-            if (!Object.keys(headers).some(k => k.toLowerCase() === 'content-type')) headers['content-type'] = 'application/json';
-          } else body = asText(a[1]);
-        }
-        return await request(ctx, url, { method: 'POST', headers, body }, line);
+        return await request(ctx, url, { method: 'POST', headers, body: prepBody(a[1], headers) }, line);
+      }),
+      put: makeNative('http.put', 1, 3, async (a, ctx, line) => {
+        const url = reqStr(a[0], 'http.put', line);
+        const headers = headersOf(a[2]);
+        return await request(ctx, url, { method: 'PUT', headers, body: prepBody(a[1], headers) }, line);
+      }),
+      patch: makeNative('http.patch', 1, 3, async (a, ctx, line) => {
+        const url = reqStr(a[0], 'http.patch', line);
+        const headers = headersOf(a[2]);
+        return await request(ctx, url, { method: 'PATCH', headers, body: prepBody(a[1], headers) }, line);
+      }),
+      delete: makeNative('http.delete', 1, 2, async (a, ctx, line) => {
+        const url = reqStr(a[0], 'http.delete', line);
+        return await request(ctx, url, { method: 'DELETE', headers: headersOf(a[1]) }, line);
       })
     };
   }
@@ -927,6 +1057,128 @@
         try { nodeFs().writeFileSync(p, asText(a[1]), 'utf8'); return true; } catch (e) { throw new VajraError(`File nahi likh paye: ${p} (${e.message})`, null); }
       }),
       exists: makeNative('file.exists', 1, 1, a => nodeFs().existsSync(reqStr(a[0], 'file.exists', null)))
+    };
+  }
+
+  function b64urlDecode(s) {
+    s = String(s).replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    try { return b64dec(s); } catch (e) { throw new VajraError(`Base64url galat hai`, null); }
+  }
+  function makeTextModule() {
+    const N = (name, min, max, fn) => makeNative('text.' + name, min, max, fn);
+    return {
+      words: N('words', 1, 1, a => { const s = asText(a[0]).trim(); return s ? s.split(/\s+/) : []; }),
+      lines: N('lines', 1, 1, a => asText(a[0]).split(/\r?\n/)),
+      chars: N('chars', 1, 1, a => Array.from(asText(a[0]))),
+      title: N('title', 1, 1, a => asText(a[0]).toLowerCase().replace(/\b\w/g, c => c.toUpperCase())),
+      slug: N('slug', 1, 1, a => asText(a[0]).toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')),
+      truncate: N('truncate', 2, 2, a => { const s = asText(a[0]), n = Math.max(0, Math.floor(reqNum(a[1], 'text.truncate', null))); return s.length <= n ? s : s.slice(0, n) + '…'; }),
+      padStart: N('padStart', 2, 3, a => asText(a[0]).padStart(Math.floor(reqNum(a[1], 'text.padStart', null)), a[2] === undefined ? ' ' : asText(a[2]))),
+      padEnd: N('padEnd', 2, 3, a => asText(a[0]).padEnd(Math.floor(reqNum(a[1], 'text.padEnd', null)), a[2] === undefined ? ' ' : asText(a[2]))),
+      count: N('count', 2, 2, a => { const s = asText(a[0]), part = asText(a[1]); return part === '' ? 0 : s.split(part).length - 1; })
+    };
+  }
+  function makeUrlModule() {
+    function parse(u, line) {
+      try { return new URL(String(u)); } catch (e) { throw new VajraError(`URL galat hai: '${u}' — poora URL do`, line); }
+    }
+    function queryOf(u) {
+      const grouped = {};
+      u.searchParams.forEach((v, k) => { (grouped[k] = grouped[k] || []).push(v); });
+      const out = {};
+      for (const k of Object.keys(grouped)) out[k] = grouped[k].length === 1 ? grouped[k][0] : grouped[k];
+      return out;
+    }
+    return {
+      parse: makeNative('url.parse', 1, 1, (a, ctx, line) => {
+        const u = parse(a[0], line);
+        return { scheme: u.protocol.replace(':', ''), host: u.host, hostname: u.hostname, port: u.port, path: u.pathname, query: queryOf(u), hash: u.hash.replace(/^#/, ''), origin: u.origin, full: u.href };
+      }),
+      query: makeNative('url.query', 1, 1, (a, ctx, line) => queryOf(parse(a[0], line)))
+    };
+  }
+  function makeDateModule() {
+    const mk = (v, line) => {
+      if (v === undefined || v === null) return new Date();
+      if (typeof v === 'number') return new Date(v);
+      if (typeof v === 'string') { const d = new Date(v); if (!isNaN(d.getTime())) return d; }
+      throw new VajraError(`Date galat hai — timestamp (ms) ya ISO string do`, line);
+    };
+    return {
+      now: makeNative('date.now', 0, 0, () => Date.now()),
+      iso: makeNative('date.iso', 0, 1, (a, ctx, line) => mk(a[0], line).toISOString()),
+      today: makeNative('date.today', 0, 0, () => new Date().toISOString().slice(0, 10)),
+      parts: makeNative('date.parts', 0, 1, (a, ctx, line) => {
+        const d = mk(a[0], line);
+        return { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate(), hour: d.getUTCHours(), minute: d.getUTCMinutes(), second: d.getUTCSeconds(), ms: d.getUTCMilliseconds() };
+      }),
+      addDays: makeNative('date.addDays', 2, 2, (a, ctx, line) => mk(a[0], line).getTime() + reqNum(a[1], 'date.addDays', line) * 86400000),
+      diffDays: makeNative('date.diffDays', 2, 2, (a, ctx, line) => Math.round((mk(a[0], line).getTime() - mk(a[1], line).getTime()) / 86400000))
+    };
+  }
+  function parseCsvText(text, sep) {
+    const rows = [];
+    let row = [], field = '', inQ = false;
+    text = String(text);
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (inQ) {
+        if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else inQ = false; }
+        else field += c;
+      } else if (c === '"') inQ = true;
+      else if (c === sep) { row.push(field); field = ''; }
+      else if (c === '\n' || c === '\r') {
+        if (c === '\r' && text[i + 1] === '\n') i++;
+        row.push(field); field = '';
+        if (!(row.length === 1 && row[0] === '')) rows.push(row);
+        row = [];
+      } else field += c;
+    }
+    if (row.length || field !== '') { row.push(field); if (!(row.length === 1 && row[0] === '')) rows.push(row); }
+    return rows;
+  }
+  function buildCsvText(rows, sep) {
+    const esc = v => {
+      const s = asText(v);
+      return (s.includes(sep) || s.includes('"') || s.includes('\n') || s.includes('\r')) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    };
+    return rows.map(r => { if (!Array.isArray(r)) throw new VajraError(`csv.build me har row list honi chahiye`, null); return r.map(esc).join(sep); }).join('\n');
+  }
+  function makeCsvModule() {
+    const sepOf = v => v === undefined ? ',' : asText(v);
+    return {
+      parse: makeNative('csv.parse', 1, 2, a => parseCsvText(asText(a[0]), sepOf(a[1]))),
+      build: makeNative('csv.build', 1, 2, a => {
+        if (!Array.isArray(a[0])) throw new VajraError(`csv.build ko rows ki list chahiye — jaise [["a", "b"], [1, 2]]`, null);
+        return buildCsvText(a[0], sepOf(a[1]));
+      }),
+      records: makeNative('csv.records', 1, 2, a => {
+        const rows = parseCsvText(asText(a[0]), sepOf(a[1]));
+        if (!rows.length) return [];
+        const head = rows[0];
+        return rows.slice(1).map(r => { const o = {}; head.forEach((h, i) => { o[h] = r[i] === undefined ? '' : r[i]; }); return o; });
+      })
+    };
+  }
+  function makeCryptoModule() {
+    return {
+      uuid: makeNative('crypto.uuid', 0, 0, () => uuidv4()),
+      randomHex: makeNative('crypto.randomHex', 0, 1, a => bytesToHex(randomBytes(a[0] === undefined ? 16 : reqNum(a[0], 'crypto.randomHex', null)))),
+      hmacSha256: makeNative('crypto.hmacSha256', 2, 2, a => hmacSha256(asText(a[0]), asText(a[1]))),
+      base64UrlDecode: makeNative('crypto.base64UrlDecode', 1, 1, a => b64urlDecode(asText(a[0])))
+    };
+  }
+  function makeJwtModule() {
+    return {
+      decode: makeNative('jwt.decode', 1, 1, a => {
+        const parts = asText(a[0]).trim().split('.');
+        if (parts.length < 2) throw new VajraError(`JWT galat hai — header.payload.signature format hota hai`, null);
+        let header, payload;
+        try { header = JSON.parse(b64urlDecode(parts[0])); payload = JSON.parse(b64urlDecode(parts[1])); }
+        catch (e) { throw new VajraError(`JWT decode nahi hua: ${e.message}`, null); }
+        return { header, payload, signature: parts[2] || '' };
+      })
     };
   }
 
@@ -966,6 +1218,10 @@ body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,s
 .vj-a:hover{text-decoration:underline}
 .vj-footer{text-align:center;color:var(--muted);font-size:13px;margin-top:44px;padding-top:20px;border-top:1px solid var(--line)}
 .vj-center{text-align:center}
+.vj-nav{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:13px 18px;border:1px solid var(--line);border-radius:14px;background:var(--card);margin-bottom:26px;font-weight:800}
+.vj-nav a{color:var(--muted);text-decoration:none;margin-left:16px;font-weight:500;font-size:14px}
+.vj-nav a:hover{color:var(--text)}
+.vj-note{padding:14px 16px;border:1px solid rgba(124,92,255,.35);background:rgba(124,92,255,.1);border-radius:14px;color:#c7d2fe;font-size:14px;margin:14px 0}
 `;
 
   function makeWebModule() {
@@ -1037,6 +1293,8 @@ body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,s
         return out + '</tbody></table>';
       }),
       tag: N('tag', 1, 1, a => '<span class="vj-tag">' + escHtml(asText(a[0])) + '</span>'),
+      nav: N('nav', 2, 2, a => '<nav class="vj-nav"><span>' + escHtml(asText(a[0])) + '</span><span>' + asText(a[1]) + '</span></nav>'),
+      note: N('note', 1, 1, a => '<div class="vj-note">' + escHtml(asText(a[0])) + '</div>'),
       footer: N('footer', 1, 1, a => '<footer class="vj-footer">' + escHtml(asText(a[0])) + '</footer>'),
       raw: N('raw', 1, 1, a => asText(a[0]))
     };
@@ -1119,6 +1377,112 @@ body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,s
     }));
     g.define('time', N('time', 0, 0, () => Date.now()));
     g.define('sleep', N('sleep', 1, 1, async a => { await new Promise(r => setTimeout(r, Math.max(0, reqNum(a[0], 'sleep', null)))); return null; }));
+    g.define('print', N('print', 0, 20, (a, ctx) => { ctx.output.push(a.map(formatValue).join(' ')); return null; }));
+    g.define('reverse', N('reverse', 1, 1, a => {
+      if (Array.isArray(a[0])) return a[0].slice().reverse();
+      if (typeof a[0] === 'string') return Array.from(a[0]).reverse().join('');
+      throw new VajraError(`'reverse' ke liye list ya string chahiye`, null);
+    }));
+    g.define('slice', N('slice', 2, 3, a => {
+      const x = a[0], s = Math.trunc(reqNum(a[1], 'slice', null));
+      const e = a[2] === undefined ? undefined : Math.trunc(reqNum(a[2], 'slice', null));
+      if (Array.isArray(x)) return x.slice(s, e);
+      if (typeof x === 'string') return x.slice(s, e);
+      throw new VajraError(`'slice' ke liye list ya string chahiye`, null);
+    }));
+    g.define('indexOf', N('indexOf', 2, 2, a => {
+      if (typeof a[0] === 'string') return a[0].indexOf(asText(a[1]));
+      if (Array.isArray(a[0])) { for (let i = 0; i < a[0].length; i++) if (deepEqual(a[0][i], a[1])) return i; return -1; }
+      throw new VajraError(`'indexOf' ke liye list ya string chahiye`, null);
+    }));
+    const cmpVals = (x, y) => (typeof x === 'number' && typeof y === 'number') ? x - y : (typeof x === 'string' && typeof y === 'string' ? (x < y ? -1 : x > y ? 1 : 0) : 0);
+    g.define('sort', N('sort', 1, 2, a => {
+      if (!Array.isArray(a[0])) throw new VajraError(`'sort' ke liye list chahiye`, null);
+      const order = a[1] === undefined ? 'asc' : asText(a[1]).toLowerCase();
+      if (order !== 'asc' && order !== 'desc') throw new VajraError(`sort ka order "asc" ya "desc" ho sakta hai`, null);
+      const arr = a[0].slice().sort(cmpVals);
+      return order === 'desc' ? arr.reverse() : arr;
+    }));
+    g.define('sortBy', N('sortBy', 2, 2, async (a, ctx, line) => {
+      if (!Array.isArray(a[0])) throw new VajraError(`'sortBy' ke liye list chahiye`, line);
+      const keyed = [];
+      for (const item of a[0]) keyed.push({ item, key: await ctx.invoke(a[1], [item], line) });
+      keyed.sort((x, y) => cmpVals(x.key, y.key));
+      return keyed.map(k => k.item);
+    }));
+    g.define('unique', N('unique', 1, 1, a => {
+      if (!Array.isArray(a[0])) throw new VajraError(`'unique' ke liye list chahiye`, null);
+      const out = []; for (const x of a[0]) if (!out.some(y => deepEqual(x, y))) out.push(x); return out;
+    }));
+    g.define('flatten', N('flatten', 1, 1, a => {
+      if (!Array.isArray(a[0])) throw new VajraError(`'flatten' ke liye list chahiye`, null);
+      const out = []; const go = arr => { for (const x of arr) { if (Array.isArray(x)) go(x); else out.push(x); } }; go(a[0]); return out;
+    }));
+    g.define('sum', N('sum', 1, 1, a => {
+      if (!Array.isArray(a[0])) throw new VajraError(`'sum' ke liye list chahiye`, null);
+      let t = 0; for (const x of a[0]) { if (typeof x !== 'number') throw new VajraError(`'sum' wali list me sirf numbers hone chahiye`, null); t += x; } return t;
+    }));
+    g.define('values', N('values', 1, 1, a => {
+      if (!a[0] || typeof a[0] !== 'object' || Array.isArray(a[0])) throw new VajraError(`'values' ke liye map chahiye`, null);
+      return Object.keys(a[0]).map(k => a[0][k]);
+    }));
+    g.define('merge', N('merge', 2, 20, a => {
+      const out = {};
+      for (const m of a) { if (!m || typeof m !== 'object' || Array.isArray(m)) throw new VajraError(`'merge' ke liye maps chahiye`, null); for (const k of Object.keys(m)) out[k] = m[k]; }
+      return out;
+    }));
+    g.define('del', N('del', 2, 2, a => {
+      if (Array.isArray(a[0])) {
+        if (typeof a[1] !== 'number') throw new VajraError(`List se hatane ke liye index number chahiye`, null);
+        const i = a[1] < 0 ? a[0].length + a[1] : a[1];
+        const removed = a[0].splice(i, 1);
+        return removed.length ? removed[0] : null;
+      }
+      if (a[0] && typeof a[0] === 'object') { const k = String(a[1]); if (!Object.prototype.hasOwnProperty.call(a[0], k)) return false; delete a[0][k]; return true; }
+      throw new VajraError(`'del' ke liye list ya map chahiye`, null);
+    }));
+    g.define('pick', N('pick', 1, 1, a => {
+      if (!Array.isArray(a[0]) || !a[0].length) throw new VajraError(`'pick' ke liye khali nahi list chahiye`, null);
+      return a[0][Math.floor(Math.random() * a[0].length)];
+    }));
+    g.define('shuffle', N('shuffle', 1, 1, a => {
+      if (!Array.isArray(a[0])) throw new VajraError(`'shuffle' ke liye list chahiye`, null);
+      const arr = a[0].slice();
+      for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = arr[i]; arr[i] = arr[j]; arr[j] = t; }
+      return arr;
+    }));
+    g.define('assert', N('assert', 1, 2, a => {
+      if (!truthy(a[0])) throw new VajraError(`Assertion fail${a[1] === undefined ? '' : ': ' + asText(a[1])}`, null);
+      return true;
+    }));
+    g.define('map', N('map', 2, 2, async (a, ctx, line) => {
+      if (!Array.isArray(a[0])) throw new VajraError(`'map' ka pehla argument list hona chahiye`, line);
+      const out = []; for (const item of a[0]) out.push(await ctx.invoke(a[1], [item], line)); return out;
+    }));
+    g.define('filter', N('filter', 2, 2, async (a, ctx, line) => {
+      if (!Array.isArray(a[0])) throw new VajraError(`'filter' ka pehla argument list hona chahiye`, line);
+      const out = []; for (const item of a[0]) { if (truthy(await ctx.invoke(a[1], [item], line))) out.push(item); } return out;
+    }));
+    g.define('reduce', N('reduce', 2, 3, async (a, ctx, line) => {
+      if (!Array.isArray(a[0])) throw new VajraError(`'reduce' ka pehla argument list hona chahiye`, line);
+      const arr = a[0];
+      let acc, start;
+      if (a.length === 3) { acc = a[2]; start = 0; }
+      else { if (!arr.length) throw new VajraError(`Khali list pe 'reduce' ke liye shuruaati value do: reduce(list, task, 0)`, line); acc = arr[0]; start = 1; }
+      for (let i = start; i < arr.length; i++) acc = await ctx.invoke(a[1], [acc, arr[i]], line);
+      return acc;
+    }));
+    g.define('each', N('each', 2, 2, async (a, ctx, line) => {
+      if (!Array.isArray(a[0])) throw new VajraError(`'each' ka pehla argument list hona chahiye`, line);
+      for (const item of a[0]) await ctx.invoke(a[1], [item], line);
+      return null;
+    }));
+    g.define('text', makeTextModule());
+    g.define('url', makeUrlModule());
+    g.define('date', makeDateModule());
+    g.define('csv', makeCsvModule());
+    g.define('crypto', makeCryptoModule());
+    g.define('jwt', makeJwtModule());
     g.define('hash', makeHashModule());
     g.define('encode', makeEncodeModule());
     g.define('json', makeJsonModule());

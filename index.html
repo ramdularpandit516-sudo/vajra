@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vajra ⚡ — sentence-simple, hacker-grade language (.vj)</title>
-<meta name="description" content="Vajra ek sentence-simple security scripting & web language hai — zero install browser playground, CLI, scope guard aur premium website builders ke saath.">
+<title>Vajra 2.0 ⚡ — sentence-simple, huge & hacker-grade language (.vj)</title>
+<meta name="description" content="Vajra 2.0 ek sentence-simple, huge security scripting & web language hai — 45+ built-ins, zero install browser playground, CLI, scope guard aur premium website builders ke saath.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
 <style>
 :root{--bg:#05070f;--bg2:#0a0f1f;--panel:#0c1224;--text:#e9eefc;--muted:#94a3bd;--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.16);--brand:#7c5cff;--brand2:#22d3ee;--ok:#34d399;--warn:#fbbf24;--err:#f87171;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Cascadia Code",monospace;--sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -112,7 +112,7 @@ footer.foot{border-top:1px solid var(--line);margin-top:70px;padding:28px 0 40px
 <body>
 <header class="nav">
   <div class="wrap nav-in">
-    <a class="brand" href="#"><span class="bolt">⚡</span> Vajra <span class="ver">v1.0 · .vj</span></a>
+    <a class="brand" href="#"><span class="bolt">⚡</span> Vajra <span class="ver">v2.0 · .vj</span></a>
     <nav class="nav-links">
       <a href="#playground">Playground</a>
       <a href="#docs">Docs</a>
@@ -124,7 +124,7 @@ footer.foot{border-top:1px solid var(--line);margin-top:70px;padding:28px 0 40px
 
 <main>
   <section class="wrap hero">
-    <div class="pill">⚡ <b>Nayi language</b> · 12 keywords · zero install · sirf <b>.vj</b> file</div>
+    <div class="pill">⚡ <b>Vajra 2.0 — HUGE</b> · 12 keywords · 45+ built-ins · zero install · sirf <b>.vj</b> file</div>
     <h1 class="title">Python bhool jao.<br><span class="grad">Vajra seekho.</span></h1>
     <p class="lead">Sentence jaisi easy, hacker jaisi powerful. Security scripts, CTF labs aur premium websites — sab ek hi simple bhasha me. Browser me turant chalao, CLI se full power lo.</p>
     <div class="cta">
@@ -134,7 +134,7 @@ footer.foot{border-top:1px solid var(--line);margin-top:70px;padding:28px 0 40px
     <div class="stats">
       <div class="stat"><b>12</b><span>keywords — bas itna hi</span></div>
       <div class="stat"><b>.vj</b><span>script file extension</span></div>
-      <div class="stat"><b>20+</b><span>built-in words & modules</span></div>
+      <div class="stat"><b>45+</b><span>built-in words & modules</span></div>
       <div class="stat"><b>0</b><span>install browser me</span></div>
     </div>
   </section>
@@ -201,10 +201,11 @@ node vajra.js version</pre>
         <table class="ref">
           <tr><td><code>set x 5</code></td><td>variable banao / badlo (ya <code>set x to 5</code>, <code>set x = 5</code>, <code>x = 5</code>)</td></tr>
           <tr><td><code>say expr</code></td><td>print karo (comma se multiple: <code>say "a", 1</code>)</td></tr>
-          <tr><td><code>when cond</code> … <code>otherwise</code> … <code>end</code></td><td>condition (optional <code>then</code>, alias <code>else</code>)</td></tr>
+          <tr><td><code>when cond</code> … <code>otherwise when c2</code> … <code>otherwise</code> … <code>end</code></td><td>condition chain (optional <code>then</code>, alias <code>else</code>)</td></tr>
           <tr><td><code>while cond</code> … <code>end</code></td><td>condition true tak loop</td></tr>
           <tr><td><code>repeat 3 times</code> … <code>end</code></td><td>N baar loop (<code>times</code> optional)</td></tr>
           <tr><td><code>for x in list</code> … <code>end</code></td><td>list, string ya map keys par loop</td></tr>
+          <tr><td><code>for i from 1 to 10</code> … <code>end</code></td><td>number range loop (ulti bhi: <code>from 10 to 1</code>)</td></tr>
           <tr><td><code>task add with a b</code> … <code>end</code></td><td>function banao; wapas bhejne ke liye <code>give expr</code></td></tr>
           <tr><td><code>try</code> … <code>catch e</code> … <code>end</code></td><td>runtime error pakdo (error message <code>e</code> me)</td></tr>
           <tr><td><code>stop</code></td><td>loop se bahar niklo (break)</td></tr>
@@ -227,12 +228,20 @@ node vajra.js version</pre>
           <tr><td><code>math.abs / floor / ceil / round / sqrt / pow / min / max / random</code></td><td>math</td></tr>
           <tr><td><code>http.get(url, headers?)</code>, <code>http.post(url, body?, headers?)</code></td><td>scope-guarded requests → <code>{status, ok, body, headers, url}</code></td></tr>
           <tr><td><code>file.read / write / exists</code></td><td>sirf CLI me</td></tr>
-          <tr><td><code>web.page / hero / heading / p / card / grid / stack / button / link / input / form / list / code / table / tag / footer / raw</code></td><td>premium website builder</td></tr>
+          <tr><td><code>web.page / nav / hero / heading / p / card / grid / stack / button / link / input / form / list / code / table / tag / note / footer / raw</code></td><td>premium website builder</td></tr>
+          <tr><td><code>reverse, slice, indexOf, sort, sortBy, unique, flatten, sum, values, merge, del, pick, shuffle, assert, print</code></td><td><b>2.0:</b> list / map helpers</td></tr>
+          <tr><td><code>map(list, task)</code>, <code>filter(list, task)</code>, <code>reduce(list, task, start?)</code>, <code>each(list, task)</code></td><td><b>2.0:</b> higher-order functions</td></tr>
+          <tr><td><code>text.words / lines / chars / title / slug / truncate / padStart / padEnd / count</code></td><td><b>2.0:</b> text module</td></tr>
+          <tr><td><code>url.parse(u)</code>, <code>url.query(u)</code></td><td><b>2.0:</b> URL parsing</td></tr>
+          <tr><td><code>date.now / iso / today / parts / addDays / diffDays</code></td><td><b>2.0:</b> dates</td></tr>
+          <tr><td><code>csv.parse / build / records</code></td><td><b>2.0:</b> CSV (quotes + newlines safe)</td></tr>
+          <tr><td><code>crypto.uuid / randomHex / hmacSha256 / base64UrlDecode</code>, <code>jwt.decode(t)</code></td><td><b>2.0:</b> hashing, HMAC, JWT decode (no verify)</td></tr>
+          <tr><td><code>http.get / post / put / patch / delete</code></td><td><b>2.0:</b> saare methods, sab scope-guarded</td></tr>
         </table>
       </div>
 
       <div class="card wide">
-        <h3>🌐 Premium website — 10 line me, bina ek HTML tag likhe</h3>
+        <h3>💬 String interpolation + 10 line me premium website</h3>
         <pre class="snippet">set page web.page("Nova — meri site", web.hero(
   "Naya launch",
   "Build fast. Stay secure.",
@@ -245,6 +254,7 @@ node vajra.js version</pre>
 ) + web.footer("Made with Vajra ⚡"))
 
 show page</pre>
+        <p><b>Strings me expression:</b> <code class="inline">"Hello ${name}, 2+2=${2+2}"</code> — <code class="inline">${'...'}</code> se badi expression bhi. Escape karna ho to <code class="inline">\${"literal"}</code>.</p>
         <p><code class="inline">web.page</code> ke andar built-in premium CSS aata hai (dark gradient, glass cards, responsive grid, buttons, inputs). <code class="inline">show page</code> browser me sandboxed Preview tab me render karta hai; CLI me <code class="inline">vajra-preview.html</code> bana deta hai. Apna CSS bhi jodo: <code class="inline">web.page("Title", body, "h1{color:gold}")</code>.</p>
       </div>
     </div>
@@ -270,7 +280,7 @@ show page</pre>
 
 <footer class="foot">
   <div class="wrap foot-in">
-    <div>⚡ <b>Vajra</b> v1.0 — sentence-simple, hacker-grade scripting language.</div>
+    <div>⚡ <b>Vajra</b> v2.0 — sentence-simple, huge & hacker-grade scripting language.</div>
     <div><a href="vajra.js" download>Download vajra.js</a> · <a href="https://github.com/ramdularpandit516-sudo/vajra" target="_blank" rel="noopener">GitHub repo</a> · Made for authorized security testing &amp; learning</div>
   </div>
 </footer>
@@ -280,29 +290,72 @@ show page</pre>
 (function () {
   'use strict';
   const EXAMPLES = {
-    site: { label: '🌐 Premium website (web module)', code: `// Vajra se premium website — bina ek HTML tag likhe
-set page web.page("Nova — Vajra se bana", web.hero(
-  "Naya launch ⚡",
+    site: { label: '🌐 Premium website (web module)', code: `// Vajra 2.0 se premium website — bina ek HTML tag likhe
+set brand "Nova ⚡"
+set year 2026
+
+set page web.page("Nova — Vajra se bana", web.nav(
+  brand,
+  web.link("Features", "#features") + web.link("Docs", "/docs")
+) + web.hero(
+  "Vajra 2.0 launch",
   "Build fast. Stay secure.",
-  "Ye page Vajra language se generate hua hai — ek bhi HTML tag haath se nahi likha.",
+  "Ye page \${brand} se generate hua hai — ek bhi HTML tag haath se nahi likha.",
   web.button("Get Started", "/start") + web.button("Docs", "/docs", "ghost")
 ) + web.grid(
   web.card("Scope Guard", web.p("Network calls sirf authorized targets par — pehle scope declare karo.")),
   web.card("Safe HTML", web.p("web.p aur web.card har text ko escape karte hain — XSS se bachao.")),
-  web.card("One Language", web.p("Security scripts aur websites — dono ek hi sentence-simple bhasha me."))
+  web.card("Huge Stdlib", web.p("45+ built-ins: hash, crypto, csv, regex, url, date, text, map/filter/reduce."))
 ) + web.heading("Features", 2) + web.table(
   ["Feature", "Value"],
-  [["File extension", ".vj"], ["Keywords", "12"], ["Install", "Zero (browser)"]]
-) + web.stack(
+  [["File extension", ".vj"], ["Keywords", "12"], ["Built-ins", "45+"], ["Install", "Zero (browser)"]]
+) + web.note("Tip: apna CSS bhi jodo — web.page('Title', body, 'h1{color:gold}')") + web.stack(
   web.p("Form ka example — apne lab ke page me use karo:"),
   web.form("/api/feedback", web.input("Naam", "name", "text", "Aapka naam") + web.button("Bhejo"))
-) + web.footer("Made with Vajra ⚡"))
+) + web.footer("Made with Vajra ⚡ · \${year}"))
 
 show page` },
     hello: { label: '👋 Hello Vajra', code: `// hello.vj — pehla Vajra program
 set name "Purav"
 say "Hello " + name + "! Vajra me swagat hai ⚡"
 say "5 + 7 = " + (5 + 7)` },
+    tour: { label: '🧭 Vajra 2.0 full tour', code: `// tour.vj — Vajra 2.0 ka full tour (string interpolation, otherwise when, map/filter/reduce)
+set name "Purav"
+say "Hello \${name}! 2 + 2 = \${2 + 2}"
+
+for score from 1 to 5
+  when score == 5
+    say "\${score} → gold"
+  otherwise when score >= 3
+    say "\${score} → silver"
+  otherwise
+    say "\${score} → bronze"
+  end
+end
+
+task square with n
+  give n * n
+end
+task isEven with n
+  give n % 2 == 0
+end
+task add with a b
+  give a + b
+end
+
+set nums range(1, 7)
+say "squares: " + str(map(nums, square))
+say "evens:   " + str(filter(nums, isEven))
+say "sum:     " + str(reduce(nums, add, 0))
+say "sorted:  " + str(sort([3, 1, 4, 1, 5], "desc"))
+
+say "hmac:    " + crypto.hmacSha256("key", "hello")
+say "uuid:    " + crypto.uuid()
+say "slug:    " + text.slug("Vajra 2.0 is HUGE!")
+set u url.parse("https://api.example.com/v1/items?page=2&sort=asc")
+say "url:     " + u.hostname + u.path + " page=" + u.query.page
+say "csv:     " + csv.build([["name", "score"], ["Purav", 100]])
+say "date:    " + date.iso(0)` },
     fizzbuzz: { label: '🔢 FizzBuzz', code: `// fizzbuzz.vj — sentence jaisa logic
 for i in range(1, 16)
   set word ""

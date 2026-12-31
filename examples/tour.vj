@@ -1,0 +1,44 @@
+// tour.vj — Vajra 2.0 ka full tour (sentence-simple, huge power)
+
+// 1) string interpolation
+set name "Purav"
+say "Hello ${name}! 2 + 2 = ${2 + 2}"
+
+// 2) otherwise when (elif chain)
+for score from 1 to 5
+  when score == 5
+    say "${score} → gold"
+  otherwise when score >= 3
+    say "${score} → silver"
+  otherwise
+    say "${score} → bronze"
+  end
+end
+
+// 3) task + higher-order map / filter / reduce / sortBy
+task square with n
+  give n * n
+end
+task isEven with n
+  give n % 2 == 0
+end
+task add with a b
+  give a + b
+end
+
+set nums range(1, 7)
+say "squares: " + str(map(nums, square))
+say "evens:   " + str(filter(nums, isEven))
+say "sum:     " + str(reduce(nums, add, 0))
+say "sorted:  " + str(sort([3, 1, 4, 1, 5], "desc"))
+
+// 4) new modules: crypto, text, url, csv, date, jwt
+say "hmac:    " + crypto.hmacSha256("key", "hello")
+say "uuid:    " + crypto.uuid()
+say "slug:    " + text.slug("Vajra 2.0 is HUGE!")
+set u url.parse("https://api.example.com/v1/items?page=2&sort=asc")
+say "url:     " + u.hostname + u.path + " page=" + u.query.page
+say "csv:     " + csv.build([["name", "score"], ["Purav", 100]])
+say "date:    " + date.iso(0)
+set t jwt.decode("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjMiLCJuYW1lIjoiUHVyYXYifQ.sig")
+say "jwt:     " + str(keys(t.payload))

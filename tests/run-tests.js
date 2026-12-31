@@ -310,6 +310,228 @@ test('tokenizer emits line numbers and handles comments', () => {
   assert.ok(parse(toks).body.length === 2);
 });
 
+// ---------------------------------------------------------------- v2.0 tests
+test('v2: string interpolation + escaped dollar', async () => {
+  const r = await ok([
+    'set name "Purav"',
+    'set n 3',
+    'say "Hi ${name}, n+1 = ${n + 1}, upper = ${upper(\'ok\')}"',
+    'say "val: ${ \'a}b\' }!"',
+    'say "literal \\${not} and ${2 * 5}"'
+  ].join('\n'));
+  assert.deepStrictEqual(r.output, ['Hi Purav, n+1 = 4, upper = OK', 'val: a}b!', 'literal ${not} and 10']);
+});
+
+test('v2: otherwise when (elif chain)', async () => {
+  const mk = x => [
+    `set x ${x}`,
+    'when x > 5',
+    '  say "big"',
+    'otherwise when x > 2',
+    '  say "medium"',
+    'otherwise when x == 1',
+    '  say "one"',
+    'otherwise',
+    '  say "small"',
+    'end'
+  ].join('\n');
+  assert.strictEqual(out(await ok(mk(9))), 'big');
+  assert.strictEqual(out(await ok(mk(4))), 'medium');
+  assert.strictEqual(out(await ok(mk(1))), 'one');
+  assert.strictEqual(out(await ok(mk(0))), 'small');
+});
+
+test('v2: for i from a to b (ascending + descending)', async () => {
+  const r = await ok([
+    'for i from 1 to 5',
+    '  say i',
+    'end',
+    'for i from 3 to 1',
+    '  say i',
+    'end',
+    'for i from 1 to 10',
+    '  when i == 3',
+    '    stop',
+    '  end',
+    '  say i',
+    'end'
+  ].join('\n'));
+  assert.deepStrictEqual(r.output, ['1', '2', '3', '4', '5', '3', '2', '1', '1', '2']);
+});
+
+test('v2: higher-order map / filter / reduce / each / sortBy', async () => {
+  const r = await ok([
+    'task double with n',
+    '  give n * 2',
+    'end',
+    'task isEven with n',
+    '  give n % 2 == 0',
+    'end',
+    'task add with a b',
+    '  give a + b',
+    'end',
+    'task lenOf with s',
+    '  give len(s)',
+    'end',
+    'say map([1, 2, 3], double)',
+    'say filter([1, 2, 3, 4, 5], isEven)',
+    'say reduce([1, 2, 3, 4], add, 0)',
+    'say reduce([1, 2, 3, 4], add)',
+    'say sortBy(["aaa", "a", "aa"], lenOf)',
+    'each([1, 2], double)',
+    'say "done"'
+  ].join('\n'));
+  assert.deepStrictEqual(r.output, ['[2, 4, 6]', '[2, 4]', '10', '10', '[a, aa, aaa]', 'done']);
+});
+
+test('v2: list / map helpers', async () => {
+  const r = await ok([
+    'say reverse("abc")',
+    'say reverse([1, 2, 3])',
+    'say slice("hello", 1, 4)',
+    'say slice([1, 2, 3, 4], 1, 3)',
+    'say indexOf("hello", "l")',
+    'say indexOf([1, 2, 3], 3)',
+    'say sort([3, 1, 2])',
+    'say sort([3, 1, 2], "desc")',
+    'say sort(["b", "c", "a"])',
+    'say unique([1, 2, 1, 3, 2])',
+    'say flatten([1, [2, [3, 4]], 5])',
+    'say sum([1, 2, 3, 4])',
+    'say values({a: 1, b: 2})',
+    'say merge({a: 1}, {b: 2, a: 9})',
+    'set m {a: 1, b: 2}',
+    'del(m, "a")',
+    'say m',
+    'set lst [1, 2, 3]',
+    'say del(lst, 1)',
+    'say lst',
+    'say len(shuffle([1, 2, 3, 4, 5]))',
+    'say pick([7])',
+    'print("via", "print")',
+    'assert(1 == 1)'
+  ].join('\n'));
+  assert.deepStrictEqual(r.output, [
+    'cba', '[3, 2, 1]', 'ell', '[2, 3]', '2', '2',
+    '[1, 2, 3]', '[3, 2, 1]', '[a, b, c]', '[1, 2, 3]', '[1, 2, 3, 4, 5]', '10',
+    '[1, 2]', '{"a":9,"b":2}', '{"b":2}', '2', '[1, 3]', '5', '7', 'via print'
+  ]);
+  const bad = await run('assert(1 == 2, "math toot gaya")');
+  assert.ok(bad.error && /Assertion fail: math toot gaya/.test(bad.error.message));
+});
+
+test('v2: text module', async () => {
+  const r = await ok([
+    'say text.words("  hello   world  vajra ")',
+    'say text.lines("a\\nb\\nc")',
+    'say text.chars("abc")',
+    'say text.title("hello world")',
+    'say text.slug("Hello World! 2.0")',
+    'say text.truncate("abcdefgh", 5)',
+    'say text.padStart("7", 3, "0")',
+    'say text.padEnd("x", 4, ".")',
+    'say text.count("banana", "an")'
+  ].join('\n'));
+  assert.deepStrictEqual(r.output, [
+    '[hello, world, vajra]', '[a, b, c]', '[a, b, c]', 'Hello World', 'hello-world-2-0',
+    'abcde…', '007', 'x...', '2'
+  ]);
+});
+
+test('v2: url module', async () => {
+  const r = await ok([
+    'set u url.parse("https://example.com:8443/a/b?x=1&y=2&y=3#top")',
+    'say u.scheme',
+    'say u.hostname',
+    'say u.port',
+    'say u.path',
+    'say u.query.x',
+    'say u.query.y',
+    'say u.hash',
+    'say url.query("https://e.com/?a=1")["a"]'
+  ].join('\n'));
+  assert.deepStrictEqual(r.output, ['https', 'example.com', '8443', '/a/b', '1', '[2, 3]', 'top', '1']);
+});
+
+test('v2: date module', async () => {
+  const r = await ok([
+    'say date.parts(0).year',
+    'say date.parts(0).month',
+    'say date.iso(0)',
+    'say date.diffDays(86400000 * 3, 0)',
+    'say date.addDays(0, 2)',
+    'say len(date.today())'
+  ].join('\n'));
+  assert.deepStrictEqual(r.output, ['1970', '1', '1970-01-01T00:00:00.000Z', '3', '172800000', '10']);
+});
+
+test('v2: csv module (quotes, commas, newlines)', async () => {
+  const csvText = 'name,age\n"Purav, R",21\n"A ""B""",30';
+  const src = [
+    `set rows csv.parse(${JSON.stringify(csvText)})`,
+    'say rows[1][0]',
+    'say rows[2][0]',
+    `set recs csv.records(${JSON.stringify(csvText)})`,
+    'say recs[0].name',
+    'say recs[1].name',
+    'say csv.build([["a", "b,c"], [1, "x\\"y"]])'
+  ].join('\n');
+  const r = await ok(src);
+  assert.deepStrictEqual(r.output, ['Purav, R', 'A "B"', 'Purav, R', 'A "B"', 'a,"b,c"\n1,"x""y"']);
+});
+
+test('v2: crypto (uuid, randomHex, hmacSha256) vs Node', async () => {
+  const r = await ok([
+    'say len(crypto.randomHex(8))',
+    'say crypto.randomHex(0) == ""',
+    'say crypto.uuid()',
+    'say crypto.hmacSha256("key", "The quick brown fox jumps over the lazy dog")',
+    'say crypto.hmacSha256("a-very-long-key-that-is-definitely-more-than-sixty-four-bytes-long-for-testing", "msg")'
+  ].join('\n'));
+  assert.strictEqual(r.output[0], '16');
+  assert.strictEqual(r.output[1], 'true');
+  assert.ok(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(r.output[2]), r.output[2]);
+  const h1 = crypto.createHmac('sha256', 'key').update('The quick brown fox jumps over the lazy dog').digest('hex');
+  const h2 = crypto.createHmac('sha256', 'a-very-long-key-that-is-definitely-more-than-sixty-four-bytes-long-for-testing').update('msg').digest('hex');
+  assert.strictEqual(r.output[3], h1);
+  assert.strictEqual(r.output[4], h2);
+});
+
+test('v2: jwt.decode (no verification) + bad token error', async () => {
+  const b64u = o => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const token = b64u({ alg: 'HS256', typ: 'JWT' }) + '.' + b64u({ sub: '123', name: 'Purav' }) + '.sig';
+  const r = await ok(`set t jwt.decode(${JSON.stringify(token)})\nsay t.header.alg\nsay t.payload.name\nsay t.signature`);
+  assert.deepStrictEqual(r.output, ['HS256', 'Purav', 'sig']);
+  const bad = await run('say jwt.decode("not-a-jwt")');
+  assert.ok(bad.error && /JWT galat/.test(bad.error.message));
+});
+
+test('v2: http put / patch / delete with mock fetch', async () => {
+  const seen = [];
+  const fetchImpl = async (url, opts) => {
+    seen.push({ url, method: opts.method, body: opts.body, headers: opts.headers });
+    return { status: 200, ok: true, url, headers: { forEach: () => {} }, text: async () => 'ok' };
+  };
+  const r = await ok([
+    'scope "api.example.com"',
+    'say http.put("https://api.example.com/x", {a: 1}).status',
+    'say http.patch("https://api.example.com/x", "raw").status',
+    'say http.delete("https://api.example.com/x").status'
+  ].join('\n'), { fetchImpl });
+  assert.deepStrictEqual(r.output, ['200', '200', '200']);
+  assert.deepStrictEqual(seen.map(s => s.method), ['PUT', 'PATCH', 'DELETE']);
+  assert.strictEqual(seen[0].body, '{"a":1}');
+  assert.strictEqual(seen[0].headers['content-type'], 'application/json');
+  assert.strictEqual(seen[1].body, 'raw');
+});
+
+test('v2: web nav + note escape by default', async () => {
+  const r = await ok('show web.page("x", web.nav("My <b>Site", web.link("Home", "/")) + web.note("Hi <script>alert(1)</script>"))');
+  const h = r.preview;
+  assert.ok(h.includes('vj-nav') && h.includes('My &lt;b&gt;Site'));
+  assert.ok(h.includes('vj-note') && h.includes('Hi &lt;script&gt;alert(1)&lt;/script&gt;'));
+});
+
 (async () => {
   for (const [name, fn] of tests) {
     try { await fn(); passed++; console.log('  ✓ ' + name); }
