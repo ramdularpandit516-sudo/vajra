@@ -482,7 +482,6 @@ say "Program yahan tak chala ✅"` }
   try { saved = localStorage.getItem('vajra-code'); } catch (e) {}
   if (saved) { codeEl.value = saved; exSel.value = 'hello'; }
   else { codeEl.value = EXAMPLES.site.code; exSel.value = 'site'; }
-  previewFrame.srcdoc = PLACEHOLDER;
   syncLines();
   runCode();
 })();
