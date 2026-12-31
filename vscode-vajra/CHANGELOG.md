@@ -1,5 +1,14 @@
 # Changelog
 
+## 5.0.0
+
+- Bundled **Vajra 5.0 "Titan"** engine: class inheritance (`class Child extends Parent`, `super(...)`, `super.method(...)`, `instanceOf` walks the whole chain), list comprehensions (`[n * n for n in range(1, 10) if n % 2 is 0]`), pair destructuring (`for i, item in enumerate(list)`, `for k, v in map.items()`), string `.format(...)` (`"Hi {}, you are {}"`), `clone(...)` and `int(...)`.
+- **5 new stdlib modules**: `stats` (mean, median, mode, variance, stddev, percentile, min, max, sum, range, correlation, linearRegression, normalize), `server` (pure-Vajra web API: `server.create()`, `app.get/post/put/patch/delete/static`, `:params`, `*` wildcards, `server.json/html/text/redirect`, in-memory `app.handle` for tests, `app.serve(port, {cors: true})`, CLI-only), `db` (SQLite via Node.js 22.5+ `node:sqlite`: `db.open`, `.exec`, `.query`, `.get`, `.run`, `.tables`, `.close`), `env` (`get`, `has`, `set`, `all`, `args`) and `path` (`join`, `dirname`, `basename`, `extname`, `normalize`, `isAbsolute`).
+- **12 runnable templates** — added 🌐 API server and 📈 Data report.
+- **64 snippets** — added `extends`, `comp`, `forpair`, `format`, `server`, `db`, `stats`.
+- Grammar now highlights `extends`, `super`, new modules and new built-ins; auto-indent/folding already recognises `class … extends` blocks.
+- CLI gains `vajra.js test [path]`, `vajra.js new <name>`, `vajra.js serve <file.vj>` and `vajra_modules/` package resolution.
+
 ## 4.0.0
 
 - Bundled **Vajra 4.0 "Powerhouse"** engine: classes (`class` / `new` / `me` / `init`), `use … as` modules (resolved relative to the file), default parameters, lambdas (`with x => x * 2`), ternary, `in` / `not in`, slices, compound assignment, `**`, `throw` / `finally`, dot methods on strings/lists/maps, and much bigger `math`, `random`, `os`, `file`, `text`, `regex`, `date`, `http` and `json` modules.

@@ -1,7 +1,7 @@
 {
   "name": "vajra-lang",
-  "version": "4.0.0",
-  "description": "Vajra — English-first, sentence-simple, hacker-grade scripting language (.vj) for authorized security testing, CTF, learning and premium websites.",
+  "version": "5.0.0",
+  "description": "Vajra 5.0 - English-first, sentence-simple, powerhouse scripting, API, data and web language (.vj) for authorized security testing, CTF, learning and premium websites.",
   "main": "vajra.js",
   "bin": {
     "vajra": "./bin/vajra.js"

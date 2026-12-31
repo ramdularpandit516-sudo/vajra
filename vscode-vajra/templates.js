@@ -1,7 +1,7 @@
 'use strict';
 
 // Loads the real .vj template files shipped inside the extension. Each template is
-// runnable as-is — users can press ▶ Run immediately or edit the sentences.
+// runnable as-is — users can press ▶ Run immediately or edit the sentences. (Vajra 5.0)
 const fs = require('fs');
 const path = require('path');
 
@@ -17,6 +17,8 @@ const META = [
   { id: 'security-lab', file: 'security-lab.vj', label: '🛡️ Security lab report (authorized only)', description: 'Scope guard, method checklist, sample check and findings table' },
   { id: 'startup', file: 'startup.vj', label: '🌟 Startup landing — rich sections', description: 'Hero, stats, features, steps, pricing, testimonial, FAQ, CTA and form' },
   { id: 'class-demo', file: 'class-demo.vj', label: '🧩 Classes, lambdas & modules tour', description: 'Class with init/methods, default params, lambdas, list methods, try/throw' },
+  { id: 'api-server', file: 'api-server.vj', label: '🌐 API server — REST routes', description: 'server.create(), JSON routes, :params, query, POST body and 404s tested in-memory' },
+  { id: 'data-report', file: 'data-report.vj', label: '📈 Data report — CSV + stats', description: 'csv.records, stats (mean/median/stddev), comprehensions and a live report page' },
   { id: 'blank', file: 'blank.vj', label: '📄 Blank file', description: 'An empty .vj file with just a header comment' }
 ];
 

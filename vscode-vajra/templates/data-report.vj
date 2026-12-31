@@ -1,0 +1,50 @@
+// data-report.vj — Vajra 5.0 tour: CSV + stats + list comprehensions → a report page
+// Press ▶ Run (Ctrl+Alt+R) — output + live preview open beside the editor.
+
+set raw """
+name,team,score,hours
+Purav,Core,92,34
+Asha,Core,88,29
+Ravi,Design,79,21
+Meera,Design,95,38
+Kabir,Core,84,26
+"""
+
+set data csv.records(raw)
+say "rows: ${len(data)}"
+
+set scores [num(row.score) for row in data]
+set hours [num(row.hours) for row in data]
+
+say "mean score:   ${round(stats.mean(scores), 2)}"
+say "median score: ${stats.median(scores)}"
+say "best score:   ${stats.max(scores)}"
+say "std dev:      ${round(stats.stddev(scores), 2)}"
+say "90th pct:     ${stats.percentile(scores, 90)}"
+say "score~hours:  ${round(stats.correlation(scores, hours), 2)}"
+
+set teams {}
+for row in data
+  set team row.team
+  if team in teams
+    teams[team].push(num(row.score))
+  otherwise
+    teams[team] = [num(row.score)]
+  end
+end
+
+set teamRows [[t, len(teams[t]), round(stats.mean(teams[t]), 1)] for t in teams]
+set top [row.name for row in data if num(row.score) >= 90]
+
+set cards web.stats([
+  { label: "Students", value: len(data) },
+  { label: "Average score", value: round(stats.mean(scores), 1) },
+  { label: "Top scores (90+)", value: len(top) }
+])
+
+show web.page("Score Report",
+  web.hero("Score Report", "CSV + stats + comprehensions in Vajra 5.0", "Live report") +
+  web.section(cards) +
+  web.section(web.heading("By team", 2) + web.table(["Team", "People", "Average"], teamRows)) +
+  web.note("Top performers: " + top.join(", "))
+)

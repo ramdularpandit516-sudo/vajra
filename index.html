@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vajra 4.0 ⚡ — English-first, sentence-simple, powerhouse language (.vj)</title>
-<meta name="description" content="Vajra 4.0 is an English-first, sentence-simple scripting and web powerhouse — classes, modules, lambdas, 90+ built-ins, zero-install browser playground, VS Code extension with 10 templates, CLI, scope guard and premium website builders.">
+<title>Vajra 5.0 ⚡ — English-first, sentence-simple, powerhouse language (.vj)</title>
+<meta name="description" content="Vajra 5.0 Titan is an English-first, sentence-simple scripting, API, data and web powerhouse — class inheritance, comprehensions, web server, SQLite, stats, 100+ built-ins, 21 modules, zero-install multi-file browser runner, VS Code extension with 12 templates, CLI, scope guard and premium website builders.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
 <style>
 :root{--bg:#05070f;--bg2:#0a0f1f;--panel:#0c1224;--text:#e9eefc;--muted:#94a3bd;--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.16);--brand:#7c5cff;--brand2:#22d3ee;--ok:#34d399;--warn:#fbbf24;--err:#f87171;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Cascadia Code",monospace;--sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -112,9 +112,11 @@ footer.foot{border-top:1px solid var(--line);margin-top:70px;padding:28px 0 40px
 <body>
 <header class="nav">
   <div class="wrap nav-in">
-    <a class="brand" href="#"><span class="bolt">⚡</span> Vajra <span class="ver">v4.0 · .vj</span></a>
+    <a class="brand" href="#"><span class="bolt">⚡</span> Vajra <span class="ver">v5.0 · .vj</span></a>
     <nav class="nav-links">
+      <a href="#how">How to use</a>
       <a href="#playground">Playground</a>
+      <a href="runner.html">Runner</a>
       <a href="#install">Install</a>
       <a href="#docs">Docs</a>
       <a href="#security">Security</a>
@@ -125,19 +127,69 @@ footer.foot{border-top:1px solid var(--line);margin-top:70px;padding:28px 0 40px
 
 <main>
   <section class="wrap hero">
-    <div class="pill">⚡ <b>Vajra 4.0 — Powerhouse</b> · classes · modules · lambdas · 90+ built-ins · zero install · just a <b>.vj</b> file</div>
+    <div class="pill">⚡ <b>Vajra 5.0 — Titan</b> · inheritance · comprehensions · web server · SQLite · stats · 100+ built-ins · zero install · just a <b>.vj</b> file</div>
     <h1 class="title">Write it like English.<br><span class="grad">Build like magic.</span></h1>
-    <p class="lead">Sentence-simple syntax with stand-alone power: classes, modules, lambdas, dot methods, a huge stdlib and complete websites without HTML. Security scripts, CTF labs, APIs and landing pages — all in one tiny language. Run it instantly in your browser, one click inside VS Code, or export a standalone HTML file you can send to anyone.</p>
+    <p class="lead">Sentence-simple syntax with stand-alone power: classes with inheritance, modules, comprehensions, lambdas, a built-in web server, SQLite database, statistics, 21 stdlib modules and complete websites without HTML. Security scripts, CTF labs, APIs, data reports and landing pages — all in one tiny language. Run it instantly in your browser, in the multi-file Runner, one click inside VS Code, or export a standalone HTML file you can send to anyone.</p>
     <div class="cta">
       <a class="btn primary" href="#playground">▶ Run in the playground</a>
+      <a class="btn ghost" href="runner.html">🌐 Open multi-file Runner</a>
       <a class="btn ghost" href="#install">🧩 VS Code extension / Install</a>
-      <a class="btn ghost" href="#docs">📖 Read the docs</a>
+      <a class="btn ghost" href="#how">🚀 How to use Vajra</a>
     </div>
     <div class="stats">
-      <div class="stat"><b>20+</b><span>English keywords</span></div>
-      <div class="stat"><b>.vj</b><span>script file extension</span></div>
-      <div class="stat"><b>90+</b><span>built-in words &amp; modules</span></div>
+      <div class="stat"><b>100+</b><span>built-in words &amp; helpers</span></div>
+      <div class="stat"><b>21</b><span>stdlib modules (stats, server, db…)</span></div>
+      <div class="stat"><b>12</b><span>runnable VS Code templates</span></div>
       <div class="stat"><b>0</b><span>installs in the browser</span></div>
+    </div>
+  </section>
+
+  <section id="how" class="wrap section">
+    <div class="sec-head">
+      <div class="kicker">How to use Vajra</div>
+      <h2>From zero to running code in 60 seconds.</h2>
+      <p>Pick whichever way fits you — every path runs the same Vajra 5.0 engine, uses the same <code class="inline">.vj</code> files, and needs no setup beyond what you choose.</p>
+    </div>
+    <div class="docs-grid">
+      <div class="card">
+        <h3>1️⃣ Fastest — run in the browser (nothing to install)</h3>
+        <ol class="steps">
+          <li>Open the <a href="runner.html" style="color:#a5b4fc"><b>Multi-file Runner</b></a> (or use the <a href="#playground" style="color:#a5b4fc">Playground</a> above).</li>
+          <li>Pick an example from the dropdown — e.g. <b>Vajra 5.0 full tour</b>, <b>Stats &amp; data report</b>, <b>Premium website</b> or <b>Multi-file project</b>.</li>
+          <li>Edit the code and press <b>▶ Run</b> (or <code class="inline">Ctrl+Enter</code>). Output shows in <b>Console</b>; pages built with <code class="inline">web.page(...)</code> render in <b>Preview</b>.</li>
+          <li>Want more files? Click <b>+</b> in the Runner's Files panel, add e.g. <code class="inline">lib/util.vj</code>, then import it with <code class="inline">use "lib/util.vj" as util</code>. The <b>▶ active</b> file is the entry point. <b>🔗 Share link</b> copies a URL containing the whole project.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h3>2️⃣ Best for writing code — VS Code extension</h3>
+        <ol class="steps">
+          <li>Download <a href="download/vajra-lang-5.0.0.vsix" download style="color:#a5b4fc"><b>vajra-lang-5.0.0.vsix</b></a> and install it: VS Code → <code class="inline">Ctrl+Shift+X</code> → <code class="inline">...</code> → <b>Install from VSIX…</b> (or <code class="inline">code --install-extension vajra-lang-5.0.0.vsix</code>).</li>
+          <li>Create a file ending in <code class="inline">.vj</code> — or press <code class="inline">Ctrl+Alt+N</code> → <b>Vajra: New .vj File from Template</b> and pick one of 12 templates.</li>
+          <li>Press <b>▶ Run</b> above the code or <code class="inline">Ctrl+Alt+R</code>. Output opens in <b>Output → Vajra</b>; websites open in a sandboxed <b>Vajra Preview</b>.</li>
+          <li>Type a snippet prefix (like <code class="inline">class</code>, <code class="inline">extends</code>, <code class="inline">server</code>, <code class="inline">webhero</code>) and press <code class="inline">Tab</code>. Press <code class="inline">Ctrl+Alt+B</code> to export a standalone <code class="inline">.html</code>.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h3>3️⃣ Full power — CLI (Node.js 18+, SQLite needs 22.5+)</h3>
+        <p>Download <a href="vajra.js" download style="color:#a5b4fc">vajra.js</a> and run it with Node:</p>
+        <pre class="snippet">node vajra.js new my-app        # scaffold a project (main.vj, lib/, test)
+cd my-app
+node ../vajra.js run main.vj    # run it
+node ../vajra.js test .         # run *.test.vj tests
+node ../vajra.js serve main.vj  # run a server.create() app
+node vajra.js build app.vj      # one standalone .html (bundles modules)
+node vajra.js repl              # interactive shell
+node vajra.js help              # every command</pre>
+        <p>A minimal <code class="inline">main.vj</code>:</p>
+        <pre class="snippet">say "Hello Purav!"
+set evens [n * n for n in range(1, 10) if n % 2 is 0]
+say "even squares: " + str(evens)
+say "mean: " + str(stats.mean([12, 15, 11, 18, 20]))</pre>
+      </div>
+      <div class="card wide">
+        <h3>📚 What to learn next</h3>
+        <p><b>Basics:</b> <code class="inline">set</code> makes a variable, <code class="inline">say</code> prints, strings use <code class="inline">"Hello ${name}"</code> or <code class="inline">"Hi {}".format(name)</code>, <code class="inline">if / else if / else / done</code> and <code class="inline">for x in list … end</code> and <code class="inline">task name with a, b = 10 … give a + b … end</code> are all English words. Lists are <code class="inline">[1, 2, 3]</code> and maps are <code class="inline">{name: "Purav", age: 21}</code> (access with <code class="inline">m.name</code> or <code class="inline">m["name"]</code>). <b>Power:</b> <code class="inline">class Dog extends Animal</code> with <code class="inline">super(...)</code>, comprehensions <code class="inline">[x * x for x in nums if x above 2]</code>, pair loops <code class="inline">for i, x in enumerate(xs)</code>, <code class="inline">try / catch e / finally / end</code>, modules with <code class="inline">use "lib/greet.vj" as greet</code>, APIs with <code class="inline">server.create()</code>, databases with <code class="inline">db.open("app.db")</code>. Scroll to the <a href="#docs" style="color:#a5b4fc">full docs</a> below or open the <a href="https://github.com/ramdularpandit516-sudo/vajra#readme" target="_blank" rel="noopener" style="color:#a5b4fc">README on GitHub</a> for complete guides. <b>Safety:</b> any network call needs <code class="inline">scope "your-target"</code> first — use Vajra only on systems you own or are allowed to test.</p>
+      </div>
     </div>
   </section>
 
@@ -191,38 +243,42 @@ footer.foot{border-top:1px solid var(--line);margin-top:70px;padding:28px 0 40px
         <h3>🧩 VS Code extension — recommended</h3>
         <p>Install the VSIX once, then open any <code class="inline">.vj</code> file and hit <b>▶ Run</b>. No Node.js, no npm, no Python needed — the engine is bundled inside the extension.</p>
         <ol class="steps">
-          <li><a href="download/vajra-lang-4.0.0.vsix" download style="color:#a5b4fc"><b>Download vajra-lang-4.0.0.vsix</b></a></li>
-          <li>In VS Code press <code class="inline">Ctrl+Shift+X</code> → <code class="inline">...</code> → <b>Install from VSIX…</b> → choose the file (or run <code class="inline">code --install-extension vajra-lang-4.0.0.vsix</code>)</li>
-          <li>Open a <code class="inline">.vj</code> file → click <b>▶ Run Vajra</b> above the code or press <code class="inline">Ctrl+Alt+R</code>. Output goes to <b>Output → Vajra</b>, websites open in the <b>Vajra Preview</b> panel. To start a big website, press <code class="inline">Ctrl+Alt+N</code> and pick a template.</li>
+          <li><a href="download/vajra-lang-5.0.0.vsix" download style="color:#a5b4fc"><b>Download vajra-lang-5.0.0.vsix</b></a></li>
+          <li>In VS Code press <code class="inline">Ctrl+Shift+X</code> → <code class="inline">...</code> → <b>Install from VSIX…</b> → choose the file (or run <code class="inline">code --install-extension vajra-lang-5.0.0.vsix</code>)</li>
+          <li>Open a <code class="inline">.vj</code> file → click <b>▶ Run Vajra</b> above the code or press <code class="inline">Ctrl+Alt+R</code>. Output goes to <b>Output → Vajra</b>, websites open in the <b>Vajra Preview</b> panel. To start a new project, press <code class="inline">Ctrl+Alt+N</code> and pick a template.</li>
         </ol>
-        <p style="margin-top:10px">Syntax highlighting, <b>57 snippets</b>, <b>10 runnable templates</b> (Starter, Landing page, Portfolio, Documentation, Dashboard, Contact, Security lab report, Startup landing, Classes &amp; lambdas tour, Blank — via <b>Vajra: New .vj File from Template</b>, <code class="inline">Ctrl+Alt+N</code>), live plain-English error squiggles, auto-indent, side preview and <code class="inline">Ctrl+Alt+B</code> for standalone HTML — all included.</p>
+        <p style="margin-top:10px">Syntax highlighting, <b>64 snippets</b>, <b>12 runnable templates</b> (Starter, Landing page, Portfolio, Documentation, Dashboard, Contact, Security lab report, Startup landing, Classes &amp; lambdas tour, API server, Data report, Blank — via <b>Vajra: New .vj File from Template</b>, <code class="inline">Ctrl+Alt+N</code>), live plain-English error squiggles, auto-indent, side preview and <code class="inline">Ctrl+Alt+B</code> for standalone HTML — all included.</p>
       </div>
       <div class="card">
-        <h3>🌐 Browser Runner — nothing to install</h3>
-        <p>A self-contained page that runs <code class="inline">.vj</code> files right in the browser. No install, no server.</p>
+        <h3>🌐 Multi-file Browser Runner — nothing to install</h3>
+        <p>A self-contained mini-IDE that runs single or <b>multi-file</b> <code class="inline">.vj</code> projects right in the browser. No install, no server.</p>
         <ol class="steps">
           <li><a href="runner.html" style="color:#a5b4fc"><b>Open the Runner</b></a> — or <a href="runner.html" download style="color:#a5b4fc">download runner.html</a> to keep it offline.</li>
-          <li><b>Drag &amp; drop</b> your <code class="inline">.vj</code> file or click <b>📂 Open .vj</b> — it runs instantly.</li>
-          <li>See output and a sandboxed website preview side by side, plus a <b>📦 Download standalone HTML</b> button.</li>
+          <li><b>Drag &amp; drop</b> one or more <code class="inline">.vj</code> files (or click <b>📂 Open .vj</b>) — they become project files and run instantly.</li>
+          <li>Use the <b>Files</b> panel to add files (<code class="inline">lib/util.vj</code>), rename, switch, delete — the <b>▶ active</b> file is the entry and other files are available via <code class="inline">use "lib/util.vj" as util</code>.</li>
+          <li>Output and the sandboxed website preview appear side by side. <b>🔗 Share link</b> copies a URL with the whole project inside; <b>📦 Download HTML</b> exports a standalone page; your project auto-saves in the browser.</li>
         </ol>
       </div>
       <div class="card">
         <h3>📦 Standalone HTML — just a <code class="inline">.html</code> file</h3>
-        <p>Turn any Vajra script into one <b>self-contained HTML file</b> with the engine and your code inside. Double-click it — it runs in the browser; send it to someone and they install nothing.</p>
-        <pre class="snippet">node vajra.js build app.vj        # → app.html
+        <p>Turn any Vajra script into one <b>self-contained HTML file</b> with the engine, your code and any modules it <code class="inline">use</code>s inside. Double-click it — it runs in the browser; send it to someone and they install nothing.</p>
+        <pre class="snippet">node vajra.js build app.vj        # → app.html (bundles used modules)
 node vajra.js build site.vj out.html</pre>
-        <p>No CLI needed: use <b>📦 Build standalone HTML</b> (<code class="inline">Ctrl+Alt+B</code>) in VS Code, or <b>Download standalone HTML</b> in the Runner.</p>
+        <p>No CLI needed: use <b>📦 Build standalone HTML</b> (<code class="inline">Ctrl+Alt+B</code>) in VS Code, or <b>Download HTML</b> in the Runner.</p>
       </div>
       <div class="card">
         <h3>⌨️ CLI — for developers</h3>
-        <p>Just <a href="vajra.js" download style="color:#a5b4fc">vajra.js</a> + Node.js 18+:</p>
-        <pre class="snippet">node vajra.js run app.vj
+        <p>Just <a href="vajra.js" download style="color:#a5b4fc">vajra.js</a> + Node.js 18+ (SQLite <code class="inline">db</code> module needs Node.js 22.5+):</p>
+        <pre class="snippet">node vajra.js run app.vj [args...]   # or: serve app.vj
 node vajra.js eval "say 2 ** 10"
 node vajra.js check app.vj
-node vajra.js build app.vj
+node vajra.js test .                 # runs *.test.vj files
+node vajra.js new my-app             # scaffold project + tests
+node vajra.js serve api.vj           # start server.create() app
+node vajra.js build app.vj           # standalone HTML
 node vajra.js repl
 node vajra.js version</pre>
-        <p>Or npm-style: <code class="inline">npm install -g .</code> → <code class="inline">vajra run app.vj</code>.</p>
+        <p>Or npm-style: <code class="inline">npm install -g .</code> → <code class="inline">vajra run app.vj</code>. Modules resolve to <code class="inline">vajra_modules/&lt;pkg&gt;/main.vj</code> too — <code class="inline">use "mylib" as m</code>.</p>
       </div>
     </div>
   </section>
@@ -239,10 +295,13 @@ node vajra.js version</pre>
         <ol class="steps">
           <li><b>Browser (zero install):</b> use the <a href="#playground" style="color:#a5b4fc">Playground</a> above — write code and press <b>Run</b> (Ctrl+Enter).</li>
           <li><b>VS Code extension (zero setup):</b> <a href="#install" style="color:#a5b4fc">install the VSIX</a> — the engine is bundled, no Node/npm needed. Open a <code class="inline">.vj</code> file, press <b>▶ Run</b> or <code class="inline">Ctrl+Alt+R</code>.</li>
-          <li><b>Browser Runner:</b> open <a href="runner.html" style="color:#a5b4fc">runner.html</a> and drag &amp; drop your <code class="inline">.vj</code> file.</li>
-          <li><b>Standalone HTML:</b> <code class="inline">node vajra.js build app.vj</code> → <code class="inline">app.html</code> — double-click it in any browser and share it with anyone.</li>
-          <li><b>CLI (full power):</b> <a href="vajra.js" download style="color:#a5b4fc">download vajra.js</a> (Node.js 18+), then run:
+          <li><b>Browser Runner (multi-file):</b> open <a href="runner.html" style="color:#a5b4fc">runner.html</a> and drag &amp; drop one or more <code class="inline">.vj</code> files — add/rename files in the Files panel, share a project link, or export standalone HTML.</li>
+          <li><b>Standalone HTML:</b> <code class="inline">node vajra.js build app.vj</code> → <code class="inline">app.html</code> (local modules bundled) — double-click it in any browser and share it with anyone.</li>
+          <li><b>CLI (full power):</b> <a href="vajra.js" download style="color:#a5b4fc">download vajra.js</a> (Node.js 18+; SQLite <code class="inline">db</code> needs 22.5+), then run:
             <pre class="snippet">node vajra.js run app.vj
+node vajra.js serve api.vj      # web server (server module)
+node vajra.js test .            # run *.test.vj tests
+node vajra.js new my-app        # scaffold project
 node vajra.js build app.vj
 node vajra.js repl
 node vajra.js version</pre>
@@ -259,10 +318,12 @@ node vajra.js version</pre>
           <tr><td><code>while cond</code> … <code>done</code></td><td>loop while the condition is true</td></tr>
           <tr><td><code>repeat 3 times</code> … <code>done</code></td><td>loop N times (<code>times</code> is optional)</td></tr>
           <tr><td><code>for x in list</code> … <code>done</code></td><td>loop over a list, string or map keys</td></tr>
+          <tr><td><code>for i, x in enumerate(list)</code> … <code>end</code></td><td><b>v5:</b> pair/multi-variable loops — also <code>for k, v in map.items()</code></td></tr>
           <tr><td><code>for i from 1 to 10</code> … <code>done</code></td><td>number range loop (counts down too: <code>from 10 to 1</code>)</td></tr>
           <tr><td><code>task add with a, b = 10</code> … <code>done</code></td><td>define a function with optional default parameters; return with <code>return expr</code> (or <code>give expr</code>)</td></tr>
           <tr><td><code>class Dog</code> … <code>end</code></td><td>class with <code>set</code> field defaults and <code>task</code> methods; <code>task init</code> is the constructor, <code>me</code> is the object, create with <code>new Dog("Rex")</code></td></tr>
-          <tr><td><code>use "lib.vj" as lib</code></td><td>import another <code>.vj</code> file as a module (or <code>use "lib.vj"</code> to bring all exports into scope)</td></tr>
+          <tr><td><code>class Puppy extends Dog</code> … <code>end</code></td><td><b>v5:</b> inheritance — child classes inherit fields + methods, override them, call <code>super(...)</code> and <code>super.speak()</code>; <code>instanceOf(p, "Dog")</code> walks the whole chain</td></tr>
+          <tr><td><code>use "lib.vj" as lib</code></td><td>import another <code>.vj</code> file as a module (or <code>use "lib.vj"</code> to bring all exports into scope); <code>use "pkg" as p</code> finds <code>vajra_modules/pkg/main.vj</code></td></tr>
           <tr><td><code>try</code> … <code>catch e</code> … <code>finally</code> … <code>end</code></td><td>catch runtime errors and <code>throw "message"</code>; <code>finally</code> always runs</td></tr>
           <tr><td><code>stop</code></td><td>break out of a loop</td></tr>
           <tr><td><code>scope "host"</code></td><td>declare an authorized target — required before any network call</td></tr>
@@ -270,13 +331,14 @@ node vajra.js version</pre>
           <tr><td><code>with x => x * 2</code></td><td>lambda task — pass to <code>map / filter / reduce / find / some / every / each</code></td></tr>
           <tr><td><code>"yes" if cond else "no"</code></td><td>ternary expression (inline if/else)</td></tr>
           <tr><td><code>items[1:4]</code></td><td>slice a list or string; <code>2 ** 10</code> is power; <code>"a" in xs</code> / <code>not in</code> check membership</td></tr>
+          <tr><td><code>[n * n for n in nums if n above 2]</code></td><td><b>v5:</b> list comprehension — build a list from any list, string or map keys in one line</td></tr>
         </table>
       </div>
 
       <div class="card">
         <h3>📦 Built-in words</h3>
         <table class="ref">
-          <tr><td><code>len, str, num, type, instanceOf, assert, print</code></td><td>basic helpers (type of a class instance → its class name)</td></tr>
+          <tr><td><code>len, str, num, int, type, instanceOf, assert, print, clone</code></td><td>basic helpers (type of a class instance → its class name; <code>int</code> and deep-copy <code>clone</code> are v5)</td></tr>
           <tr><td><code>isString, isNumber, isBool, isList, isMap</code></td><td>type checks</td></tr>
           <tr><td><code>abs, round(x, digits?), floor, ceil, min, max, clamp</code></td><td>math helpers</td></tr>
           <tr><td><code>enumerate(x), items(map), zip(a, b, …)</code></td><td>iteration helpers</td></tr>
@@ -301,7 +363,80 @@ node vajra.js version</pre>
           <tr><td><code>date.now / iso / today / parts / addDays / addHours / diffDays / format</code></td><td>dates</td></tr>
           <tr><td><code>csv.parse / build / records</code></td><td>CSV (quotes + newlines safe)</td></tr>
           <tr><td><code>crypto.uuid / randomHex / hmacSha256 / base64UrlDecode</code>, <code>jwt.decode(t)</code></td><td>hashing, HMAC, JWT decode (no verify)</td></tr>
+          <tr><td><code>stats.mean / median / mode / variance / stddev / percentile / min / max / sum / range / correlation / linearRegression / normalize</code></td><td><b>v5:</b> statistics on lists of numbers</td></tr>
+          <tr><td><code>server.create()</code> → <code>app.get / post / put / patch / delete / static / handle / serve</code>; <code>server.json / html / text / redirect</code></td><td><b>v5 (CLI):</b> pure-Vajra web API with <code>:params</code>, <code>*</code> wildcards, query maps and CORS; <code>app.handle(...)</code> tests routes in-memory anywhere</td></tr>
+          <tr><td><code>db.open(path)</code> → <code>db.exec / query / get / run / tables / close</code></td><td><b>v5 (CLI, Node 22.5+):</b> SQLite with <code>? </code> parameters — <code>":memory:"</code> works too</td></tr>
+          <tr><td><code>env.get / has / set / all / args</code></td><td><b>v5:</b> environment variables + script arguments (<code>set</code> is CLI only)</td></tr>
+          <tr><td><code>path.join / dirname / basename / extname / normalize / isAbsolute</code></td><td><b>v5:</b> cross-platform path helpers</td></tr>
+          <tr><td><code>"Hello {}".format(name)</code></td><td><b>v5:</b> string placeholder formatting (<code>{}</code> auto-numbered, <code>{0}</code> positional)</td></tr>
         </table>
+      </div>
+
+      <div class="card wide">
+        <h3>🧬 Vajra 5.0 — inheritance, comprehensions, servers, SQLite &amp; stats</h3>
+        <pre class="snippet">// Inheritance + super()
+class Animal
+  set legs = 4
+  set sound = "..."
+  task init with name
+    me.name = name
+  end
+  task speak
+    give me.name + " says " + me.sound
+  end
+end
+
+class Dog extends Animal
+  set sound = "woof"
+  task init with name, breed = "mixed"
+    super(name)
+    me.breed = breed
+  end
+  task speak
+    give super.speak() + "! (" + me.breed + ")"
+  end
+end
+
+set d new Dog("Rex", "lab")
+say d.speak()                          // Rex says woof! (lab)
+say d.legs                             // 4  (inherited field)
+say instanceOf(d, "Animal")            // true (walks the chain)
+
+// Comprehensions, pair loops, format()
+set evens [n * n for n in range(1, 11) if n % 2 is 0]   // [4, 16, 36, 64, 100]
+for i, mark in enumerate([92, 88, 79])
+  say "student ${i + 1}: ${mark}".format()
+end
+for subject, mark in {math: 92, science: 88}.items()
+  say "{} = {}".format(subject, mark)
+end
+say "Hi {}! You scored {}.".format("Purav", 92)
+
+// Stats + path + env + clone + int
+set data [12, 15, 11, 18, 20, 14, 16]
+say stats.mean(data)                   // 15.142857142857142
+say stats.median(data)                 // 15
+say round(stats.stddev(data), 2)       // 3.02
+say stats.percentile(data, 90)         // 18.8
+say path.join("docs", "api", "..", "index.html")  // docs/index.html
+set copy clone({lang: "vajra", level: 5})
+say int("42") + int(3.9)               // 45
+
+// A JSON API — test routes in-memory or serve for real (CLI only)
+set app server.create()
+app.get("/api/hello/:name", with req => server.json({ hello: req.params.name }))
+app.post("/api/echo", with req => server.json({ got: req.body }, 201))
+say app.handle({ method: "GET", path: "/api/hello/Purav" }).body   // {"hello":"Purav"}
+// node vajra.js serve api.vj    → real HTTP on http://localhost:3000 with app.serve(3000)
+
+// SQLite (CLI, Node.js 22.5+)
+// set db db.open("app.db")
+// db.exec("CREATE TABLE IF NOT EXISTS notes (id INTEGER PRIMARY KEY, text TEXT)")
+// db.run("INSERT INTO notes (text) VALUES (?)", ["hello"])
+// say db.query("SELECT * FROM notes")
+
+// Modules: use "lib/greet.vj" as greet  ·  use "mylib" as m → vajra_modules/mylib/main.vj</pre>
+        <p><code class="inline">server</code>, <code class="inline">db</code> and <code class="inline">env.set</code> are CLI-only (they use Node.js sockets / SQLite / process environment). Everything else in this block works in the browser Playground and Runner too — try <code class="inline">server.handle(app, { method: "GET", path: "/" })</code> in the browser. Test suites: write <code class="inline">*.test.vj</code> files with <code class="inline">assert(...)</code> and run <code class="inline">node vajra.js test .</code>.</p>
       </div>
 
       <div class="card wide">
@@ -402,8 +537,8 @@ show page</pre>
 
 <footer class="foot">
   <div class="wrap foot-in">
-    <div>⚡ <b>Vajra</b> v4.0 — English-first, sentence-simple, powerhouse scripting language.</div>
-    <div><a href="download/vajra-lang-4.0.0.vsix" download>VS Code extension (.vsix)</a> · <a href="runner.html">Browser Runner</a> · <a href="vajra.js" download>Download vajra.js</a> · <a href="https://github.com/ramdularpandit516-sudo/vajra" target="_blank" rel="noopener">GitHub repo</a> · Built for authorized security testing &amp; learning</div>
+    <div>⚡ <b>Vajra</b> v5.0 — English-first, sentence-simple, powerhouse scripting, API &amp; data language.</div>
+    <div><a href="download/vajra-lang-5.0.0.vsix" download>VS Code extension (.vsix)</a> · <a href="runner.html">Multi-file Runner</a> · <a href="vajra.js" download>Download vajra.js</a> · <a href="https://github.com/ramdularpandit516-sudo/vajra" target="_blank" rel="noopener">GitHub repo</a> · Built for authorized security testing &amp; learning</div>
   </div>
 </footer>
 
@@ -416,23 +551,23 @@ show page</pre>
 set brand "Nova ⚡"
 set year 2026
 
-set page web.page("Nova — built with Vajra", web.nav(
+set page web.page("Nova — built with Vajra 5.0", web.nav(
   brand,
   web.link("Features", "#features") + web.link("Docs", "/docs")
 ) + web.hero(
-  "Vajra 4.0 launch",
+  "Vajra 5.0 launch",
   "Build fast. Stay secure.",
   "This page was generated by \${brand} — not a single HTML tag written by hand.",
   web.button("Get Started", "/start") + web.button("Docs", "/docs", "ghost")
 ) + web.stats([
-  { label: "Keywords", value: "20+" },
-  { label: "Built-ins", value: "90+" },
-  { label: "Templates", value: "10" },
+  { label: "Built-ins", value: "100+" },
+  { label: "Modules", value: "21" },
+  { label: "Templates", value: "12" },
   { label: "Install steps", value: "0" }
 ]) + web.grid(
   web.feature("🛡️", "Scope Guard", "Network calls only reach authorized targets — declare scope first."),
   web.feature("🧼", "Safe HTML", "web.p and web.card escape every value, so XSS has no way in."),
-  web.feature("🧰", "Huge Stdlib", "90+ built-ins: classes, modules, lambdas, math, hash, crypto, csv, regex, url, date, text.")
+  web.feature("🧰", "Huge Stdlib", "100+ built-ins: inheritance, modules, stats, server, db, math, crypto, csv, regex, url, date, text.")
 ) + web.heading("Try Vajra in your browser", 2) + web.code("""
   // This code block is pure literal text — \${} stays untouched
   set name "Purav"
@@ -441,7 +576,7 @@ set page web.page("Nova — built with Vajra", web.nav(
   end
 """) + web.heading("Features", 2) + web.table(
   ["Feature", "Value"],
-  [["File extension", ".vj"], ["Classes & modules", "Yes"], ["Built-ins", "90+"], ["Install", "Zero (browser)"]]
+  [["File extension", ".vj"], ["Class inheritance", "extends + super"], ["Built-ins", "100+"], ["Install", "Zero (browser)"]]
 ) + web.note("Tip: add your own CSS — web.page('Title', body, 'h1{color:gold}')") + web.stack(
   web.p("Form example — use it in your own lab page:"),
   web.form("/api/feedback", web.stack(
@@ -457,7 +592,7 @@ show page` },
 set name "Purav"
 say "Hello \${name}! Welcome to Vajra ⚡"
 say "5 + 7 = \${5 + 7}"` },
-    tour: { label: '🧭 Vajra 4.0 full tour', code: `// tour.vj — English syntax, classes, lambdas, methods, smart web builders
+    tour: { label: '🧭 Vajra 5.0 full tour', code: `// tour.vj — English syntax + Vajra 5.0 power features
 set name "Purav"
 say "Hello \${name}! 2 + 2 = \${2 + 2}"
 
@@ -474,18 +609,8 @@ done
 task square with n
   return n * n
 end
-task isEven with n
-  return n % 2 is 0
-end
-task add with a, b = 10
-  return a + b
-end
-
 set nums range(1, 7)
 say "squares: " + str(map(nums, square))
-say "evens:   " + str(filter(nums, isEven))
-say "sum:     " + str(reduce(nums, add, 0))
-say "sorted:  " + str(sort([3, 1, 4, 1, 5], "desc"))
 
 // v4: lambdas, methods, ternary, power, slices
 say "doubled: " + str(nums.map(with n => n * 2))
@@ -494,38 +619,125 @@ say "2 ** 10: " + str(2 ** 10)
 say "slice:   " + str(nums[1:4])
 say "big? " + ("yes" if 5 in nums else "no")
 
-class Counter
-  set count = 0
-  task init with start = 0
-    me.count = start
+// v5: comprehensions, format, pair loops, stats
+say "even squares: " + str([n * n for n in range(1, 9) if n % 2 is 0])
+say "hello {}. You are {}.".format(name, 21)
+for i, label in enumerate(["read", "write", "run"])
+  say "  step \${i}: \${label}"
+end
+set marks {math: 92, science: 88, english: 79}
+for subject, mark in marks.items()
+  say "  \${subject} = \${mark}"
+end
+say "mean mark: " + str(stats.mean([92, 88, 79]))
+
+// classes: inheritance + super
+class Animal
+  set legs = 4
+  set sound = "..."
+  task init with title
+    me.name = title
   end
-  task bump with by = 1
-    me.count += by
-    give me
+  task speak
+    give me.name + " says " + me.sound
   end
 end
-set c new Counter(5)
-c.bump().bump(10)
-say "counter: \${c.count} (type \${type(c)})"
-
-say "hmac:    " + crypto.hmacSha256("key", "hello")
-say "uuid:    " + crypto.uuid()
-say "slug:    " + text.slug("Vajra 4.0 is HUGE!")
-set u url.parse("https://api.example.com/v1/items?page=2&sort=asc")
-say "url:     " + u.hostname + u.path + " page=" + u.query.page
-say "csv:     " + csv.build([["name", "score"], ["Purav", 100]])
-say "date:    " + date.iso(0)
-
-set card web.card(
-  "Multi-line friendly",
-  web.code("""
-  if x is above 10
-    say "big"
+class Dog extends Animal
+  set sound = "woof"
+  task init with title, breed = "mixed"
+    super(title)
+    me.breed = breed
   end
-  """),
-)
-show web.page("Tour", web.hero("Vajra 4.0", "English-first, classes, lambdas, huge") + card)` },
-    classes: { label: '🧩 Classes, lambdas & methods (v4)', code: `// classes.vj — Vajra 4.0 objects, lambdas and dot methods
+  task speak
+    give super.speak() + " (" + me.breed + ")"
+  end
+end
+set d new Dog("Rex", "lab")
+say d.speak()
+say "legs: \${d.legs} · is Dog? \${instanceOf(d, 'Dog')} · is Animal? \${instanceOf(d, 'Animal')}"
+
+say "hmac: " + crypto.hmacSha256("key", "hello")
+say "slug: " + text.slug("Vajra 5.0 is HUGE!")
+set u url.parse("https://api.example.com/v1/items?page=2&sort=asc")
+say "url:  " + u.hostname + u.path + " page=" + u.query.page
+say "path: " + path.join("docs", "api", "..", "index.html")
+say "csv:  " + csv.build([["name", "score"], ["Purav", 100]])
+say "date: " + date.iso(0)` },
+    v5: { label: '🧬 Vajra 5.0 features — inheritance, comprehensions, stats', code: `// v5.vj — Vajra 5.0 "Titan" feature sampler
+class Animal
+  set legs = 4
+  set sound = "..."
+  task init with name
+    me.name = name
+  end
+  task speak
+    give me.name + " says " + me.sound
+  end
+  task describe
+    give me.name + " has " + me.legs + " legs"
+  end
+end
+
+class Dog extends Animal
+  set sound = "woof"
+  task init with name, breed = "mixed"
+    super(name)
+    me.breed = breed
+  end
+  task speak
+    give super.speak() + "! (" + me.breed + ")"
+  end
+end
+
+class Puppy extends Dog
+  task speak
+    give super.speak() + " tiny"
+  end
+end
+
+set p new Puppy("Rex", "lab")
+say p.speak()
+say p.describe()
+say "Puppy? \${instanceOf(p, 'Puppy')} | Dog? \${instanceOf(p, 'Dog')} | Animal? \${instanceOf(p, 'Animal')}"
+
+// List comprehensions
+say [n * n for n in range(1, 8)]
+say [n for n in range(1, 13) if n % 3 is 0]
+say [s.upper() for s in ["vajra", "is", "huge"]]
+
+// Pair loops
+for i, name in enumerate(["Asha", "Purav", "Ravi"])
+  say "  \${i + 1}. \${name}"
+end
+set scores {math: 92, science: 88, english: 79}
+for subject, mark in scores.items()
+  say "  \${subject} = \${mark}"
+end
+
+// format(), clone(), int()
+say "Hi {}! You scored {}.".format("Purav", 92)
+say "{1} before {0}".format("first", "second")
+set a {lang: "vajra", level: 5}
+set b clone(a)
+b.level = 6
+say "clone: \${a.level} vs \${b.level} · int: \${int('42') + 8}"
+
+// stats + path + env
+set data [12, 15, 11, 18, 20, 14, 16]
+say "mean:        " + str(stats.mean(data))
+say "median:      " + str(stats.median(data))
+say "stddev:      " + str(round(stats.stddev(data), 2))
+say "90th pct:    " + str(stats.percentile(data, 90))
+say "correlation: " + str(stats.correlation([1, 2, 3, 4], [2, 4, 5, 8]))
+say "path:        " + path.join("docs", "api", "..", "index.html")
+say "ext:         " + path.extname("report.csv")
+
+// server routes can be tested in the browser with server.handle (no sockets)
+set app server.create()
+app.get("/api/hello/:name", with req => server.json({ hello: req.params.name, q: req.query.q }))
+set r server.handle(app, { method: "GET", path: "/api/hello/Purav?q=5" })
+say "api:         " + r.status + " " + r.body` },
+    classes: { label: '🧩 Classes, inheritance & lambdas', code: `// classes.vj — objects, lambdas and dot methods, with v5 inheritance
 class BankAccount
   set owner = "unknown"
   set balance = 0
@@ -550,11 +762,18 @@ class BankAccount
   end
 end
 
-set acc new BankAccount("Purav", 500)
-acc.deposit(250).deposit(100)
+class Savings extends BankAccount
+  set rate = 5
+  task addInterest
+    me.balance = round(me.balance * (1 + me.rate / 100), 2)
+    give me
+  end
+end
+
+set acc new Savings("Purav", 500)
+acc.deposit(250).addInterest()
 say acc.summary()
-say "type: " + type(acc)
-say "is an account? " + str(instanceOf(acc, "BankAccount"))
+say "type: " + type(acc) + " · instanceOf BankAccount? " + str(instanceOf(acc, "BankAccount"))
 
 try
   acc.deposit(-5)
@@ -757,7 +976,7 @@ say "Program reached the end ✅"` }
   let saved = null;
   try { saved = localStorage.getItem('vajra-code'); } catch (e) {}
   if (saved) { codeEl.value = saved; exSel.value = 'hello'; }
-  else { codeEl.value = EXAMPLES.site.code; exSel.value = 'site'; }
+  else { codeEl.value = EXAMPLES.v5.code; exSel.value = 'v5'; }
   syncLines();
   runCode();
 })();

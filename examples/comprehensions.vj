@@ -1,0 +1,32 @@
+// comprehensions.vj — comprehensions, pairs in for, format(), stats, path, env, clone (Vajra 5.0)
+set squares [n * n for n in range(1, 8)]
+say "squares:       " + str(squares)
+
+set evenSquares [n * n for n in range(1, 11) if n % 2 is 0]
+say "even squares:  " + str(evenSquares)
+
+for i, name in enumerate(["Asha", "Purav", "Ravi"])
+  say "  ${i + 1}. ${name}"
+end
+
+set scores {math: 92, science: 88, english: 79}
+for subject, mark in scores.items()
+  say "  ${subject} = ${mark}"
+end
+
+say "format:        " + "Hi {}! You scored {}.".format("Purav", 92)
+say "positional:    " + "{1} before {0}".format("first", "second")
+
+set data [12, 15, 11, 18, 20, 14, 16]
+say "mean:          " + str(stats.mean(data))
+say "median:        " + str(stats.median(data))
+say "stddev:        " + str(round(stats.stddev(data), 2))
+say "90th pct:      " + str(stats.percentile(data, 90))
+say "correlation:   " + str(stats.correlation([1, 2, 3, 4], [2, 4, 5, 8]))
+say "path:          " + path.join("docs", "api", "..", "index.html")
+say "ext:           " + path.extname("report.csv")
+say "env HOME:      " + str(env.get("HOME", "not set"))
+set copy clone({lang: "vajra", level: 5})
+copy.level = 6
+set parsed int("42")
+say "clone:         ${copy.level} | int: ${parsed + 8}"

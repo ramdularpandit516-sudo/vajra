@@ -509,5 +509,69 @@
     "prefix": "webgallery",
     "body": ["web.gallery([\"${1:https://example.com/a.jpg}\", { src: \"${2:https://example.com/b.jpg}\", caption: \"${3:Caption}\" }])"],
     "description": "Responsive image gallery with captions"
+  },
+  "Class inheritance (extends + super)": {
+    "prefix": "extends",
+    "body": [
+      "class ${1:Dog} extends ${2:Animal}",
+      "  task init with ${3:name}",
+      "    super(${3:name})",
+      "    me.${4:breed} = \"${5:mixed}\"",
+      "  end",
+      "",
+      "  task speak",
+      "    give super.speak() + \" ${6:says hello}\"",
+      "  end",
+      "end"
+    ],
+    "description": "Child class extending a parent class with super() and an override"
+  },
+  "List comprehension": {
+    "prefix": "comp",
+    "body": ["[${1:n * n} for ${2:n} in ${3:numbers} if ${4:n > 0}]"],
+    "description": "Build a list with a comprehension and optional condition"
+  },
+  "For pair (destructuring)": {
+    "prefix": "forpair",
+    "body": ["for ${1:i}, ${2:item} in ${3:enumerate(list)}", "  say \"${1:i}: ${2:item}\"", "end"],
+    "description": "Loop with two or more variables per item (enumerate, map.items)"
+  },
+  "String format": {
+    "prefix": "format",
+    "body": ["\"${1:Hello}, {}!\".format(${2:name})"],
+    "description": "Fill {} placeholders in a string"
+  },
+  "Server app (routes + JSON)": {
+    "prefix": "server",
+    "body": [
+      "set app server.create()",
+      "app.get(\"/\", with req => server.html(\"<h1>${1:Hello Vajra}</h1>\"))",
+      "app.get(\"/api/users/:id\", with req => server.json({ id: req.params.id }))",
+      "app.post(\"/api/echo\", with req => server.json({ got: req.body }, 201))",
+      "say app.handle({ method: \"GET\", path: \"/api/users/1\" }).body",
+      "// Start a real server:  node vajra.js serve ${2:app.vj}   (or uncomment below)",
+      "// app.serve(${3:3000}, { cors: true })"
+    ],
+    "description": "Create a web API in pure Vajra with server.create and app.handle"
+  },
+  "SQLite database": {
+    "prefix": "db",
+    "body": [
+      "set db db.open(\"${1::memory:}\")",
+      "db.exec(\"CREATE TABLE ${2:items} (id INTEGER PRIMARY KEY, name TEXT)\")",
+      "db.run(\"INSERT INTO ${2:items} (name) VALUES (?)\", [\"${3:first}\"])",
+      "say db.query(\"SELECT * FROM ${2:items}\")",
+      "db.close()"
+    ],
+    "description": "Open a SQLite database, run SQL and read rows (CLI, Node.js 22.5+)"
+  },
+  "Stats summary": {
+    "prefix": "stats",
+    "body": [
+      "say \"mean: ${1:round(stats.mean(data), 2)}\"",
+      "say \"median: ${2:stats.median(data)}\"",
+      "say \"stddev: ${3:round(stats.stddev(data), 2)}\""
+    ],
+    "description": "Mean, median and standard deviation with the stats module"
   }
 }

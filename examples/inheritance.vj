@@ -1,0 +1,38 @@
+// inheritance.vj — class inheritance, super(), overrides and instanceOf (Vajra 5.0)
+class Animal
+  set legs = 4
+  set sound = "..."
+  task init with name
+    me.name = name
+  end
+  task speak
+    give me.name + " says " + me.sound
+  end
+  task describe
+    give me.name + " has " + me.legs + " legs"
+  end
+end
+
+class Dog extends Animal
+  set sound = "woof"
+  task init with name, breed = "mixed"
+    super(name)
+    me.breed = breed
+  end
+  task speak
+    give super.speak() + "! (" + me.breed + ")"
+  end
+end
+
+class Puppy extends Dog
+  task speak
+    give super.speak() + " tiny"
+  end
+end
+
+set p new Puppy("Rex", "lab")
+say p.speak()
+say p.describe()
+say "type: " + type(p)
+say "Puppy? " + str(instanceOf(p, "Puppy")) + " | Dog? " + str(instanceOf(p, "Dog")) + " | Animal? " + str(instanceOf(p, "Animal"))
+say "legs: " + p.legs

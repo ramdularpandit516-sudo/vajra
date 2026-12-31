@@ -18,7 +18,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  const VERSION = '4.0.0';
+  const VERSION = '5.0.0';
   const isNode = typeof process !== 'undefined' && !!(process.versions && process.versions.node);
 
   // ---------------------------------------------------------------- errors
@@ -30,6 +30,29 @@
 
   // Class instances are plain maps with a hidden link back to their class.
   const INSTANCE_CLASS = new WeakMap();
+  function findMethodIn(cls, name) {
+    let c = cls;
+    while (c) {
+      if (c.methods && Object.prototype.hasOwnProperty.call(c.methods, name)) return { method: c.methods[name], owner: c };
+      c = c.parent;
+    }
+    return null;
+  }
+  function collectFields(cls) {
+    const chain = [];
+    let c = cls;
+    while (c) { chain.push(c); c = c.parent; }
+    chain.reverse();
+    const out = [];
+    for (const k of chain) for (const f of k.fields || []) out.push({ field: f, owner: k });
+    return out;
+  }
+  function classChainNames(cls) {
+    const names = [];
+    let c = cls;
+    while (c) { names.push(c.name); c = c.parent; }
+    return names;
+  }
 
   // ---------------------------------------------------------------- helpers
   function truthy(v) { return !(v === null || v === undefined || v === false || v === 0 || v === ''); }
@@ -90,17 +113,21 @@
     const m = a.length, n = b.length;
     if (!m) return n;
     if (!n) return m;
-    let prev = new Array(n + 1);
-    for (let j = 0; j <= n; j++) prev[j] = j;
+    const d = [];
+    for (let i = 0; i <= m; i++) { d.push(new Array(n + 1)); d[i][0] = i; }
+    for (let j = 0; j <= n; j++) d[0][j] = j;
     for (let i = 1; i <= m; i++) {
-      const cur = [i];
       for (let j = 1; j <= n; j++) {
         const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+        let best = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
+        // A swapped pair of neighbouring letters (e.g. cuont -> count) counts as one typo.
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+          best = Math.min(best, d[i - 2][j - 2] + 1);
+        }
+        d[i][j] = best;
       }
-      prev = cur;
     }
-    return prev[n];
+    return d[m][n];
   }
   function closestName(name, candidates) {
     let best = null, bestD = Infinity;
@@ -251,7 +278,7 @@
   }
 
   // ---------------------------------------------------------------- lexer
-  const KEYWORDS = new Set(['set', 'to', 'say', 'when', 'then', 'otherwise', 'else', 'if', 'end', 'done', 'while', 'repeat', 'times', 'for', 'in', 'from', 'task', 'with', 'give', 'return', 'try', 'catch', 'finally', 'class', 'new', 'throw', 'use', 'as', 'stop', 'scope', 'show', 'and', 'or', 'not', 'is', 'above', 'below', 'true', 'false', 'yes', 'no', 'null', 'nothing']);
+  const KEYWORDS = new Set(['set', 'to', 'say', 'when', 'then', 'otherwise', 'else', 'if', 'end', 'done', 'while', 'repeat', 'times', 'for', 'in', 'from', 'task', 'with', 'give', 'return', 'try', 'catch', 'finally', 'class', 'new', 'extends', 'super', 'throw', 'use', 'as', 'stop', 'scope', 'show', 'and', 'or', 'not', 'is', 'above', 'below', 'true', 'false', 'yes', 'no', 'null', 'nothing']);
   const OPS = '+-*/%=<>!(){},:[]';
   const TWO_CHAR_OPS = ['==', '!=', '<=', '>=', '&&', '||', '+=', '-=', '*=', '/=', '%=', '=>', '**'];
 
@@ -468,7 +495,13 @@
     parseFor() {
       const line = this.next().line;
       const nameTok = this.expect('ident', undefined, `Expected a loop variable name after 'for'. Did you mean: for item in list?`);
+      const names = [nameTok.value];
+      if (this.ate('op', ',')) {
+        names.push(this.expect('ident', undefined, `Expected another loop variable after ','. Did you mean: for i, item in enumerate(list)?`).value);
+        while (this.ate('op', ',')) names.push(this.expect('ident', undefined, `Expected another loop variable after ','.`).value);
+      }
       if (this.ate('kw', 'from')) {
+        if (names.length > 1) throw new VajraError(`'for i from a to b' takes only one loop variable. Did you mean: for i from 1 to 10?`, line);
         const from = this.parseExpr();
         this.expect('kw', 'to', `Missing 'to' in 'for i from a to b'. Did you mean: for i from 1 to 10?`);
         const to = this.parseExpr();
@@ -484,7 +517,7 @@
       const body = this.parseBlock(['end', 'done']);
       this.expectEnd('for');
       this.expectNl();
-      return { type: 'For', name: nameTok.value, iter, body, line };
+      return { type: 'For', name: names[0], names, iter, body, line };
     }
     parseTask() {
       const line = this.next().line;
@@ -511,11 +544,15 @@
     parseClass() {
       const line = this.next().line;
       const nameTok = this.expect('ident', undefined, `Expected a class name after 'class'. Did you mean: class Dog?`);
+      let parent = null;
+      if (this.ate('kw', 'extends')) {
+        parent = this.expect('ident', undefined, `Expected a parent class name after 'extends'. Did you mean: class Dog extends Animal?`).value;
+      }
       this.expectNl();
       const body = this.parseBlock(['end', 'done']);
       this.expectEnd('class');
       this.expectNl();
-      return { type: 'Class', name: nameTok.value, body, line };
+      return { type: 'Class', name: nameTok.value, parent, body, line };
     }
     parseThrow() {
       const line = this.next().line;
@@ -848,6 +885,7 @@
           if (this.at('op', '(')) { this.next(); args = this.parseArgList(`Missing ')' to close the constructor call. Did you mean: new ${nameTok.value}()?`); }
           return { type: 'New', name: nameTok.value, args, line };
         }
+        if (t.value === 'super') { this.next(); return { type: 'Ident', name: 'super', line: t.line }; }
         if (t.value === 'with') {
           // Lambda (anonymous task): with x, y => x + y
           const line = this.next().line;
@@ -875,11 +913,29 @@
       if (this.at('op', '[')) {
         const line = this.next().line, items = [];
         this.skipNl();
-        while (!this.at('op', ']') && !this.at('eof')) {
-          items.push(this.parseExpr());
+        if (!this.at('op', ']') && !this.at('eof')) {
+          const first = this.parseExpr();
+          if (this.at('kw', 'for')) {
+            this.next();
+            const names = [this.expect('ident', undefined, `Expected a variable name after 'for' in the list comprehension. Did you mean: [n * 2 for n in numbers]?`).value];
+            while (this.ate('op', ',')) names.push(this.expect('ident', undefined, `Expected another variable name after ','.`).value);
+            this.expect('kw', 'in', `Expected 'in' in the list comprehension. Did you mean: [n * 2 for n in numbers]?`);
+            const iter = this.parseOr();
+            let cond = null;
+            if (this.ate('kw', 'if')) cond = this.parseOr();
+            this.skipNl();
+            this.expect('op', ']', `Missing ']' to close the list comprehension. Did you mean: [n * 2 for n in numbers if n above 2]?`);
+            return { type: 'Comp', expr: first, names, iter, cond, line };
+          }
+          items.push(first);
           this.skipNl();
-          if (this.ate('op', ',')) { this.skipNl(); continue; }
-          break;
+          while (!this.at('op', ']') && !this.at('eof')) {
+            if (!this.ate('op', ',')) break;
+            this.skipNl();
+            if (this.at('op', ']')) break;
+            items.push(this.parseExpr());
+            this.skipNl();
+          }
         }
         this.expect('op', ']', `Missing ']' to close the list. Did you mean: [1, 2, 3]?`);
         return { type: 'List', items, line };
@@ -962,6 +1018,13 @@
       case 'padEnd': return N('padEnd', 1, 2, a => s.padEnd(Math.floor(reqNum(a[0], 'padEnd', null)), a[1] === undefined ? ' ' : asText(a[1])));
       case 'count': return N('count', 1, 1, a => { const part = asText(a[0]); return part === '' ? 0 : s.split(part).length - 1; });
       case 'bytes': return N('bytes', 0, 0, () => Array.from(utf8Bytes(s)));
+      case 'format': return N('format', 0, 50, a => {
+        let auto = 0;
+        return s.replace(/\{(\d*)\}/g, (m, idx) => {
+          const i = idx === '' ? auto++ : parseInt(idx, 10);
+          return i < a.length ? asText(a[i]) : m;
+        });
+      });
       default: return null;
     }
   }
@@ -1041,6 +1104,11 @@
   }
   function getMember(obj, prop, line) {
     if (obj === null || obj === undefined) throw new VajraError(`Cannot read property '${prop}' of null. Did you mean to check the value first?`, line);
+    if (typeof obj === 'object' && obj.__super) {
+      const found = findMethodIn(obj.cls, prop);
+      if (!found) throw new VajraError(`Parent class '${obj.cls.name}' has no task '${prop}'. Did you mean to call a method that exists on ${obj.cls.name}?`, line);
+      return { __task: true, name: prop, params: found.method.params, body: found.method.body, closure: found.owner.closure, me: obj.me, ownerClass: found.owner, line: found.method.line };
+    }
     if (typeof obj === 'string') {
       if (prop === 'length' || prop === 'len') return obj.length;
       const m = stringMethod(obj, prop);
@@ -1058,15 +1126,18 @@
       if (INSTANCE_CLASS.has(obj)) {
         if (Object.prototype.hasOwnProperty.call(obj, prop)) return obj[prop];
         const cls = INSTANCE_CLASS.get(obj);
-        const m = cls.methods[prop];
-        if (m) return { __task: true, name: prop, params: m.params, body: m.body, closure: cls.closure, me: obj, line: m.line };
-        const keys = Object.keys(obj).concat(Object.keys(cls.methods));
+        const found = findMethodIn(cls, prop);
+        if (found) return { __task: true, name: prop, params: found.method.params, body: found.method.body, closure: found.owner.closure, me: obj, ownerClass: found.owner, line: found.method.line };
+        const methodNames = [];
+        for (let c = cls; c; c = c.parent) for (const k of Object.keys(c.methods || {})) if (!methodNames.includes(k)) methodNames.push(k);
+        const keys = Object.keys(obj).concat(methodNames);
         const near = closestName(prop, keys);
         throw new VajraError(`'${cls.name}' has no field or task '${prop}'.` + (near ? ` Did you mean '${near}'?` : '') + (keys.length ? ` Available: ${keys.slice(0, 8).join(', ')}.` : ''), line);
       }
       if (Object.prototype.hasOwnProperty.call(obj, prop)) return obj[prop];
       const mm = mapMethod(obj, prop);
       if (mm) return mm;
+      if (obj.__vajraNullMissing) return null;
       const keys = Object.keys(obj);
       const near = closestName(prop, keys);
       const hint = near ? `Did you mean '${near}'?` : (keys.length ? `Available: ${keys.slice(0, 8).join(', ')}.` : `This map is empty. Did you mean: {${prop}: "value"}?`);
@@ -1128,7 +1199,14 @@
             else if (st.type === 'Set') fields.push(st);
             else throw new VajraError(`Inside class '${node.name}' only 'task' methods and 'set' field defaults are allowed. Did you mean: task init with ...?`, st.line || node.line);
           }
-          env.define(node.name, { __class: true, name: node.name, methods, fields, closure: env, line: node.line });
+          let parentCls = null;
+          if (node.parent) {
+            let pc = null;
+            try { pc = env.get(node.parent, node.line); } catch (e) { pc = null; }
+            if (!pc || !pc.__class) throw new VajraError(`'${node.parent}' is not a class, so '${node.name}' cannot extend it. Did you mean to define 'class ${node.parent}' first?`, node.line);
+            parentCls = pc;
+          }
+          env.define(node.name, { __class: true, name: node.name, parent: parentCls, methods, fields, closure: env, line: node.line });
           return;
         }
         case 'Use': return await this.runUse(node, env);
@@ -1180,9 +1258,15 @@
           else if (typeof it === 'string') items = Array.from(it);
           else if (it && typeof it === 'object' && !it.__task && !it.__native) items = Object.keys(it);
           else throw new VajraError(`'for' needs a list, string, or map. Did you mean: for item in [1, 2, 3]?`, node.line);
+          const names = node.names || [node.name];
           for (const item of items) {
             this.tick(node.line);
-            env.define(node.name, item);
+            if (names.length > 1) {
+              if (!Array.isArray(item) || item.length < names.length) {
+                throw new VajraError(`'for ${names.join(', ')} in ...' needs each item to be a list of ${names.length} values. Did you mean: for i, x in enumerate(list)?`, node.line);
+              }
+              for (let k = 0; k < names.length; k++) env.define(names[k], item[k]);
+            } else env.define(node.name, item);
             try { await this.execBlock(node.body, env); }
             catch (e) { if (e instanceof BreakSignal) break; throw e; }
           }
@@ -1271,12 +1355,15 @@
     async instantiate(cls, args, line) {
       const inst = {};
       INSTANCE_CLASS.set(inst, cls);
-      const fieldEnv = new Environment(cls.closure);
-      fieldEnv.define('me', inst);
-      for (const f of cls.fields) inst[f.name] = await this.evalExpr(f.value, fieldEnv);
-      const init = cls.methods.init;
-      if (init) {
-        await this.callValue({ __task: true, name: cls.name + '.init', params: init.params, body: init.body, closure: cls.closure, me: inst, line: init.line }, args, line);
+      for (const { field, owner } of collectFields(cls)) {
+        const fieldEnv = new Environment(owner.closure);
+        fieldEnv.define('me', inst);
+        inst[field.name] = await this.evalExpr(field.value, fieldEnv);
+      }
+      const initFound = findMethodIn(cls, 'init');
+      if (initFound) {
+        const init = initFound.method;
+        await this.callValue({ __task: true, name: cls.name + '.init', params: init.params, body: init.body, closure: initFound.owner.closure, me: inst, ownerClass: initFound.owner, line: init.line }, args, line);
       } else if (args.length) {
         throw new VajraError(`Class '${cls.name}' has no 'init' task, but got ${args.length} argument(s). Did you mean: new ${cls.name}()?`, line);
       }
@@ -1287,21 +1374,42 @@
       if (typeof rawPath !== 'string' || !rawPath.trim()) throw new VajraError(`'use' needs a file path string. Did you mean: use "lib.vj" as lib?`, node.line);
       const rel = rawPath.trim(), ctx = this.ctx;
       const pathMod = isNode ? require('path') : null;
-      const full = pathMod && !pathMod.isAbsolute(rel) ? pathMod.resolve(ctx.baseDir || '.', rel) : rel;
+      // Look for: <rel>, <rel>.vj, vajra_modules/<rel>.vj, vajra_modules/<rel>/main.vj
+      const candidates = [rel, rel + '.vj', 'vajra_modules/' + rel + '.vj', 'vajra_modules/' + rel + '/main.vj'];
+      const posixDir = p => { const s = String(p).replace(/\\/g, '/').replace(/\/+$/, ''); const i = s.lastIndexOf('/'); return i < 0 ? '' : (i === 0 ? '/' : s.slice(0, i)); };
+      const joinRel = (base, c) => {
+        if (!base || c.startsWith('/') || /^[A-Za-z]:/.test(c)) return c;
+        const s = String(base).replace(/\\/g, '/').replace(/\/+$/, '');
+        if (!s) return c;
+        if (s.startsWith('/')) return s + '/' + c;
+        const parts = (s + '/' + c).split('/'), out = [];
+        for (const part of parts) { if (!part || part === '.') continue; if (part === '..') { if (out.length) out.pop(); } else out.push(part); }
+        return out.join('/');
+      };
+      const resolveFull = c => {
+        if (pathMod) return pathMod.isAbsolute(c) ? c : pathMod.resolve(ctx.baseDir || '.', c);
+        return joinRel(ctx.baseDir || '', c);
+      };
       const cache = ctx.moduleCache;
-      let entry = cache.get(full);
+      let full = null, entry = null, source = null;
+      for (const c of candidates) {
+        const f = resolveFull(c);
+        if (cache.has(f)) { full = f; entry = cache.get(f); break; }
+      }
       if (!entry) {
         const loader = ctx.loader;
         if (!loader) throw new VajraError(`'use' needs a file loader. In the browser, pass { files: { "lib.vj": "..." } } to Vajra.run, or run in the CLI. Did you mean: use "lib.vj" as lib?`, node.line);
-        let source;
-        try { source = loader(full, rel); } catch (e) {
-          throw new VajraError(`Could not load module '${rel}': ${(e && e.message) || e}. Did you mean to check the path?`, node.line);
+        for (const c of candidates) {
+          const f = resolveFull(c);
+          let src = null;
+          try { src = loader(f, c); } catch (e) { src = null; }
+          if (typeof src === 'string') { full = f; source = src; break; }
         }
-        if (typeof source !== 'string') throw new VajraError(`Could not find module '${rel}'. Did you mean to check the file path?`, node.line);
+        if (full === null) throw new VajraError(`Could not load module '${rel}'. Did you mean to check the path? (Tried: ${candidates.join(', ')})`, node.line);
         entry = { exports: {}, ready: false };
         cache.set(full, entry);
         const prevBase = ctx.baseDir;
-        if (pathMod) ctx.baseDir = pathMod.dirname(full);
+        ctx.baseDir = pathMod ? pathMod.dirname(full) : posixDir(full);
         try {
           const modEnv = new Environment(this.global);
           const ast = parse(tokenize(source));
@@ -1321,6 +1429,26 @@
         case 'Literal': return node.value;
         case 'List': { const arr = []; for (const it of node.items) arr.push(await this.evalExpr(it, env)); return arr; }
         case 'Map': { const obj = {}; for (const [k, v] of node.entries) obj[k] = await this.evalExpr(v, env); return obj; }
+        case 'Comp': {
+          const it = await this.evalExpr(node.iter, env);
+          let items;
+          if (Array.isArray(it)) items = it;
+          else if (typeof it === 'string') items = Array.from(it);
+          else if (it && typeof it === 'object' && !it.__task && !it.__native) items = Object.keys(it);
+          else throw new VajraError(`A list comprehension needs a list, string, or map after 'in'. Did you mean: [n * 2 for n in numbers]?`, node.line);
+          const out = [];
+          for (const item of items) {
+            this.tick(node.line);
+            const child = new Environment(env);
+            if (node.names.length > 1) {
+              if (!Array.isArray(item) || item.length < node.names.length) throw new VajraError(`'for ${node.names.join(', ')} in ...' needs each item to be a list of ${node.names.length} values. Did you mean: [... for i, x in enumerate(list)]?`, node.line);
+              for (let k = 0; k < node.names.length; k++) child.define(node.names[k], item[k]);
+            } else child.define(node.names[0], item);
+            if (node.cond && !truthy(await this.evalExpr(node.cond, child))) continue;
+            out.push(await this.evalExpr(node.expr, child));
+          }
+          return out;
+        }
         case 'Ident': return env.get(node.name, node.line);
         case 'IfExpr': return truthy(await this.evalExpr(node.test, env)) ? await this.evalExpr(node.yes, env) : await this.evalExpr(node.no, env);
         case 'Lambda': return { __task: true, name: '<task>', params: node.params, body: [{ type: 'Give', value: node.body, line: node.line }], closure: env, line: node.line };
@@ -1409,6 +1537,16 @@
       throw new VajraError(`Internal: unknown operator ${op}`, line);
     }
     async callValue(fn, args, line) {
+      if (fn && fn.__super) {
+        const found = findMethodIn(fn.cls, 'init');
+        if (!found) {
+          if (args.length) throw new VajraError(`Parent class '${fn.cls.name}' has no 'init' task, but 'super' got ${args.length} argument(s).`, line);
+          return fn.me;
+        }
+        const init = found.method;
+        await this.callValue({ __task: true, name: fn.cls.name + '.init', params: init.params, body: init.body, closure: found.owner.closure, me: fn.me, ownerClass: found.owner, line: init.line }, args, line);
+        return fn.me;
+      }
       if (fn && fn.__native) {
         try { return await fn.fn(args, this.ctx, line); }
         catch (e) { if (e instanceof VajraError && !e.line) e.line = line; throw e; }
@@ -1428,6 +1566,7 @@
         }
         const callEnv = new Environment(fn.closure);
         if (fn.me !== undefined) callEnv.define('me', fn.me);
+        if (fn.ownerClass && fn.ownerClass.parent) callEnv.define('super', { __super: true, cls: fn.ownerClass.parent, me: fn.me });
         try {
           for (let i = 0; i < params.length; i++) {
             const p = params[i], nm = names[i];
@@ -1452,10 +1591,16 @@
     if (!loader && opts.files && typeof opts.files === 'object') {
       const files = opts.files;
       loader = function (full, rel) {
-        if (Object.prototype.hasOwnProperty.call(files, rel)) return files[rel];
         if (Object.prototype.hasOwnProperty.call(files, full)) return files[full];
-        const base = String(rel).split(/[\\/]/).pop();
-        if (Object.prototype.hasOwnProperty.call(files, base)) return files[base];
+        if (Object.prototype.hasOwnProperty.call(files, rel)) return files[rel];
+        const relStr = String(rel);
+        if (!relStr.startsWith('vajra_modules/')) {
+          const base = relStr.split(/[\\/]/).pop();
+          if (Object.prototype.hasOwnProperty.call(files, base)) return files[base];
+        }
+        // Accept "./lib.vj" style keys when the module was written as "lib.vj"
+        const clean = relStr.replace(/^\.\//, '');
+        if (clean !== relStr && Object.prototype.hasOwnProperty.call(files, clean)) return files[clean];
         return null;
       };
     }
@@ -2330,6 +2475,315 @@ textarea.vj-input{resize:vertical;min-height:96px}
   }
 
   // ---------------------------------------------------------------- globals
+  function makePathModule() {
+    const P = (name, min, max, fn) => makeNative('path.' + name, min, max, fn);
+    const join = (...parts) => {
+      const raw = parts.map(p => asText(p)).join('/').replace(/\\/g, '/');
+      const lead = raw.startsWith('/');
+      const trail = raw.length > 1 && raw.endsWith('/');
+      const segs = [];
+      for (const seg of raw.split('/')) {
+        if (!seg || seg === '.') continue;
+        if (seg === '..') { if (segs.length && segs[segs.length - 1] !== '..') segs.pop(); else if (!lead) segs.push('..'); }
+        else segs.push(seg);
+      }
+      let out = (lead ? '/' : '') + segs.join('/');
+      if (out === '') out = lead ? '/' : '.';
+      if (trail && out !== '/' && !out.endsWith('/')) out += '/';
+      return out;
+    };
+    return {
+      sep: '/',
+      join: P('join', 1, 50, a => join.apply(null, a)),
+      normalize: P('normalize', 1, 1, a => join(asText(a[0]))),
+      dirname: P('dirname', 1, 1, a => { const p = join(asText(a[0])).replace(/\/+$/, ''); const i = p.lastIndexOf('/'); return i <= 0 ? (p.startsWith('/') ? '/' : '.') : p.slice(0, i); }),
+      basename: P('basename', 1, 2, a => {
+        const p = join(asText(a[0])).replace(/\/+$/, '');
+        let base = p.slice(p.lastIndexOf('/') + 1);
+        const ext = a[1] === undefined ? null : asText(a[1]);
+        if (ext && base.endsWith(ext) && base !== ext) base = base.slice(0, -ext.length);
+        return base;
+      }),
+      extname: P('extname', 1, 1, a => { const p = join(asText(a[0])).replace(/\/+$/, ''); const base = p.slice(p.lastIndexOf('/') + 1); const i = base.lastIndexOf('.'); return i <= 0 ? '' : base.slice(i); }),
+      isAbsolute: P('isAbsolute', 1, 1, a => /^(\/|[A-Za-z]:[\\/])/.test(asText(a[0])))
+    };
+  }
+  function makeStatsModule() {
+    const S = (name, min, max, fn) => makeNative('stats.' + name, min, max, fn);
+    const nums = (arr, name) => {
+      if (!Array.isArray(arr) || !arr.length) throw new VajraError(`stats.${name} needs a non-empty list of numbers. Did you mean: stats.${name}([1, 2, 3])?`, null);
+      return arr.map(x => reqNum(x, 'stats.' + name, null));
+    };
+    const sorted = arr => arr.slice().sort((x, y) => x - y);
+    const meanOf = arr => arr.reduce((t, x) => t + x, 0) / arr.length;
+    return {
+      mean: S('mean', 1, 1, a => meanOf(nums(a[0], 'mean'))),
+      median: S('median', 1, 1, a => { const s = sorted(nums(a[0], 'median')); const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }),
+      mode: S('mode', 1, 1, a => {
+        const arr = nums(a[0], 'mode'); const count = new Map();
+        for (const x of arr) count.set(x, (count.get(x) || 0) + 1);
+        let best = null, n = 0;
+        for (const [x, c] of count) if (c > n) { best = x; n = c; }
+        return best;
+      }),
+      variance: S('variance', 1, 1, a => { const arr = nums(a[0], 'variance'); const m = meanOf(arr); return arr.reduce((t, x) => t + (x - m) * (x - m), 0) / arr.length; }),
+      stddev: S('stddev', 1, 1, a => { const arr = nums(a[0], 'stddev'); const m = meanOf(arr); return Math.sqrt(arr.reduce((t, x) => t + (x - m) * (x - m), 0) / arr.length); }),
+      percentile: S('percentile', 2, 2, a => {
+        const s = sorted(nums(a[0], 'percentile')); const p = reqNum(a[1], 'stats.percentile', null);
+        if (p < 0 || p > 100) throw new VajraError(`stats.percentile needs a percentage from 0 to 100. Did you mean: stats.percentile(scores, 90)?`, null);
+        const idx = (s.length - 1) * p / 100, lo = Math.floor(idx), hi = Math.ceil(idx);
+        return s[lo] + (s[hi] - s[lo]) * (idx - lo);
+      }),
+      min: S('min', 1, 1, a => Math.min.apply(null, nums(a[0], 'min'))),
+      max: S('max', 1, 1, a => Math.max.apply(null, nums(a[0], 'max'))),
+      sum: S('sum', 1, 1, a => nums(a[0], 'sum').reduce((t, x) => t + x, 0)),
+      range: S('range', 1, 1, a => { const arr = nums(a[0], 'range'); return Math.max.apply(null, arr) - Math.min.apply(null, arr); }),
+      normalize: S('normalize', 1, 1, a => { const arr = nums(a[0], 'normalize'); const m = meanOf(arr); const lo = Math.min.apply(null, arr), hi = Math.max.apply(null, arr); if (hi === lo) return arr.map(() => 0); return arr.map(x => (x - m) / (hi - lo)); }),
+      correlation: S('correlation', 2, 2, a => {
+        const xs = nums(a[0], 'correlation'), ys = nums(a[1], 'correlation');
+        if (xs.length !== ys.length) throw new VajraError(`stats.correlation needs two lists of the same length.`, null);
+        if (xs.length < 2) throw new VajraError(`stats.correlation needs at least 2 values in each list.`, null);
+        const mx = meanOf(xs), my = meanOf(ys);
+        let num = 0, dx = 0, dy = 0;
+        for (let i = 0; i < xs.length; i++) { const a1 = xs[i] - mx, b1 = ys[i] - my; num += a1 * b1; dx += a1 * a1; dy += b1 * b1; }
+        if (!dx || !dy) return 0;
+        return num / Math.sqrt(dx * dy);
+      }),
+      linearRegression: S('linearRegression', 2, 2, a => {
+        const xs = nums(a[0], 'linearRegression'), ys = nums(a[1], 'linearRegression');
+        if (xs.length !== ys.length || xs.length < 2) throw new VajraError(`stats.linearRegression needs two lists of the same length (at least 2).`, null);
+        const mx = meanOf(xs), my = meanOf(ys);
+        let num = 0, den = 0;
+        for (let i = 0; i < xs.length; i++) { num += (xs[i] - mx) * (ys[i] - my); den += (xs[i] - mx) * (xs[i] - mx); }
+        const slope = den ? num / den : 0, intercept = my - slope * mx;
+        let ssTot = 0, ssRes = 0;
+        for (let i = 0; i < xs.length; i++) { const pred = slope * xs[i] + intercept; ssTot += (ys[i] - my) ** 2; ssRes += (ys[i] - pred) ** 2; }
+        return { slope, intercept, r2: ssTot ? 1 - ssRes / ssTot : 1 };
+      })
+    };
+  }
+  function makeEnvModule() {
+    const E = (name, min, max, fn) => makeNative('env.' + name, min, max, fn);
+    return {
+      get: E('get', 1, 2, a => {
+        const k = reqStr(a[0], 'env.get', null);
+        const v = isNode ? process.env[k] : undefined;
+        return v === undefined ? (a[1] === undefined ? null : asText(a[1])) : v;
+      }),
+      has: E('has', 1, 1, a => { const k = reqStr(a[0], 'env.has', null); return isNode && process.env[k] !== undefined; }),
+      set: E('set', 2, 2, a => {
+        if (!isNode) throw new VajraError(`env.set only works in the Node.js CLI, not in the browser.`, null);
+        process.env[reqStr(a[0], 'env.set', null)] = asText(a[1]); return true;
+      }),
+      all: E('all', 0, 0, () => { const out = {}; if (isNode) for (const k of Object.keys(process.env)) out[k] = process.env[k]; return out; }),
+      args: E('args', 0, 0, (a, ctx) => ctx.args.slice())
+    };
+  }
+  function makeDbModule() {
+    const sqlite = () => {
+      if (!isNode) throw new VajraError(`The db module only works in the Node.js CLI, not in the browser.`, null);
+      try { return require('node:sqlite'); } catch (e) { throw new VajraError(`SQLite needs Node.js 22.5+ (node:sqlite is missing in ${process.version}). Did you mean to upgrade Node.js?`, null); }
+    };
+    const norm = row => { if (!row || typeof row !== 'object') return row; const out = {}; for (const k of Object.keys(row)) { const v = row[k]; out[k] = typeof v === 'bigint' ? Number(v) : (v instanceof Uint8Array ? Array.from(v) : v); } return out; };
+    return {
+      open: makeNative('db.open', 1, 1, a => {
+        const mod = sqlite();
+        const file = reqStr(a[0], 'db.open', null);
+        let conn;
+        try { conn = new mod.DatabaseSync(file); } catch (e) { throw new VajraError(`Could not open database '${file}': ${e.message}. Did you mean to check the folder?`, null); }
+        let closed = false;
+        const live = () => { if (closed) throw new VajraError(`This database is closed. Did you mean: db.open("${file}")?`, null); return conn; };
+        const paramsOf = v => Array.isArray(v) ? v : [];
+        return {
+          file,
+          exec: makeNative('db.exec', 1, 2, a => { const c = live(); const sql = reqStr(a[0], 'db.exec', null); if (a[1] === undefined) { c.exec(sql); return true; } c.prepare(sql).run(...paramsOf(a[1])); return true; }),
+          query: makeNative('db.query', 1, 2, a => live().prepare(reqStr(a[0], 'db.query', null)).all(...paramsOf(a[1])).map(norm)),
+          get: makeNative('db.get', 1, 2, a => { const row = live().prepare(reqStr(a[0], 'db.get', null)).get(...paramsOf(a[1])); return row === undefined ? null : norm(row); }),
+          run: makeNative('db.run', 1, 2, a => { const r = live().prepare(reqStr(a[0], 'db.run', null)).run(...paramsOf(a[1])); return { changes: Number(r.changes || 0), lastId: Number(r.lastInsertRowid || 0) }; }),
+          tables: makeNative('db.tables', 0, 0, () => live().prepare("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name").all().map(r => r.name)),
+          close: makeNative('db.close', 0, 0, () => { if (!closed) { conn.close(); closed = true; } return true; })
+        };
+      })
+    };
+  }
+  function makeServerModule() {
+    const ROUTES = new WeakMap();
+    // Missing keys on request maps (query, params, headers) read as null instead of throwing.
+    const nullMap = obj => { try { Object.defineProperty(obj, '__vajraNullMissing', { value: true, enumerable: false }); } catch (e) {} return obj; };
+    const normPath = p => { p = asText(p || '/').split('?')[0]; if (!p.startsWith('/')) p = '/' + p; return p.length > 1 && p.endsWith('/') ? p.slice(0, -1) : p; };
+    const parseUrl = url => {
+      const s = asText(url || '/');
+      const qi = s.indexOf('?');
+      const path = normPath(qi >= 0 ? s.slice(0, qi) : s);
+      const query = {};
+      if (qi >= 0) for (const pair of s.slice(qi + 1).split('&')) {
+        if (!pair) continue;
+        const ei = pair.indexOf('=');
+        const rawK = ei >= 0 ? pair.slice(0, ei) : pair, rawV = ei >= 0 ? pair.slice(ei + 1) : '';
+        const dec = x => { try { return decodeURIComponent(x.replace(/\+/g, ' ')); } catch (e) { return x; } };
+        query[dec(rawK)] = dec(rawV);
+      }
+      return { path, query };
+    };
+    function matchRoute(pattern, path) {
+      const pp = pattern === '/' ? [''] : pattern.slice(1).split('/');
+      const sp = path === '/' ? [''] : path.slice(1).split('/');
+      if (pp.length !== sp.length) {
+        const star = pp.indexOf('*');
+        if (star < 0 || sp.length < star) return null;
+        const params = {};
+        for (let i = 0; i < star; i++) {
+          const a = pp[i], b = sp[i];
+          if (a.startsWith(':')) params[a.slice(1)] = decodeURIComponent(b || '');
+          else if (a !== b) return null;
+        }
+        params['*'] = sp.slice(star).join('/');
+        return nullMap(params);
+      }
+      const params = {};
+      for (let i = 0; i < pp.length; i++) {
+        const a = pp[i], b = sp[i];
+        if (a.startsWith(':')) params[a.slice(1)] = decodeURIComponent(b || '');
+        else if (a !== b) return null;
+      }
+      return nullMap(params);
+    }
+    function findRoute(routes, method, path) {
+      for (const r of routes) if (r.method === method) { const params = matchRoute(r.pattern, path); if (params) return { route: r, params }; }
+      if (method === 'HEAD') { for (const r of routes) if (r.method === 'GET') { const params = matchRoute(r.pattern, path); if (params) return { route: r, params }; } }
+      return null;
+    }
+    const MIME = { '.html': 'text/html; charset=utf-8', '.htm': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.svg': 'image/svg+xml', '.xml': 'application/xml; charset=utf-8', '.md': 'text/markdown; charset=utf-8' };
+    function normalizeResponse(out) {
+      if (out && typeof out === 'object' && out.__vajraRes) {
+        const status = out.status || 200;
+        if (Object.prototype.hasOwnProperty.call(out, 'json')) return { status, headers: { 'content-type': 'application/json; charset=utf-8' }, body: JSON.stringify(out.json) };
+        const headers = Object.assign({}, out.headers || {});
+        if (out.type && !Object.keys(headers).some(k => k.toLowerCase() === 'content-type')) headers['content-type'] = out.type;
+        return { status, headers, body: out.body === undefined ? '' : out.body };
+      }
+      if (typeof out === 'string') return { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' }, body: out };
+      if (out && typeof out === 'object') {
+        const hasDesc = ['status', 'body', 'headers', 'type'].some(k => Object.prototype.hasOwnProperty.call(out, k));
+        if (!hasDesc) return { status: 200, headers: { 'content-type': 'application/json; charset=utf-8' }, body: JSON.stringify(out) };
+        const headers = {};
+        if (out.headers && typeof out.headers === 'object') for (const k of Object.keys(out.headers)) headers[k.toLowerCase()] = asText(out.headers[k]);
+        const status = out.status === undefined ? 200 : Math.floor(reqNum(out.status, 'server response', null));
+        let body = out.body === undefined ? '' : out.body;
+        if (typeof body !== 'string') {
+          body = JSON.stringify(body);
+          if (!headers['content-type']) headers['content-type'] = 'application/json; charset=utf-8';
+        } else if (!headers['content-type']) headers['content-type'] = out.type ? asText(out.type) : 'text/html; charset=utf-8';
+        return { status, headers, body };
+      }
+      return { status: 204, headers: {}, body: '' };
+    }
+    async function handleRequest(app, reqIn, ctx, line) {
+      const info = app && typeof app === 'object' ? ROUTES.get(app) : null;
+      if (!info) throw new VajraError(`server.handle needs an app from server.create(). Did you mean: set app server.create()?`, line);
+      if (!reqIn || typeof reqIn !== 'object' || Array.isArray(reqIn)) throw new VajraError(`server.handle needs a request map like {method: "GET", path: "/"}.`, line);
+      const method = asText(reqIn.method || 'GET').toUpperCase();
+      const fromUrl = reqIn.path !== undefined ? reqIn.path : (reqIn.url !== undefined ? reqIn.url : '/');
+      const parsed = parseUrl(fromUrl);
+      const query = nullMap(Object.assign({}, parsed.query, (reqIn.query && typeof reqIn.query === 'object' && !Array.isArray(reqIn.query)) ? reqIn.query : {}));
+      const headers = nullMap((reqIn.headers && typeof reqIn.headers === 'object') ? Object.assign({}, reqIn.headers) : {});
+      const req = { method, path: parsed.path, query, params: nullMap({}), headers, body: reqIn.body === undefined ? '' : reqIn.body };
+      const hit = findRoute(info.routes, method, parsed.path);
+      if (hit) {
+        req.params = hit.params;
+        const out = await ctx.invoke(hit.route.handler, [req], hit.route.line || line);
+        return normalizeResponse(out);
+      }
+      if (isNode && info.statics.length) {
+        const pathMod = require('node:path'), fsMod = require('node:fs');
+        for (const st of info.statics) {
+          let rel;
+          if (st.prefix === '/') rel = parsed.path.replace(/^\/+/, '');
+          else if (parsed.path === st.prefix) rel = '';
+          else if (parsed.path.startsWith(st.prefix + '/')) rel = parsed.path.slice(st.prefix.length + 1);
+          else continue;
+          try { rel = decodeURIComponent(rel); } catch (e) {}
+          if (!rel) rel = 'index.html';
+          const parts = rel.split(/[\\/]+/);
+          if (parts.some(p => p === '..') || pathMod.isAbsolute(rel)) continue;
+          const dirAbs = pathMod.resolve(ctx.baseDir || process.cwd(), st.dir);
+          const full = pathMod.resolve(dirAbs, rel);
+          if (full !== dirAbs && !full.startsWith(dirAbs + pathMod.sep)) continue;
+          try {
+            if (fsMod.statSync(full).isFile()) {
+              return { status: 200, headers: { 'content-type': MIME[pathMod.extname(full).toLowerCase()] || 'application/octet-stream' }, body: fsMod.readFileSync(full, 'utf8') };
+            }
+          } catch (e) {}
+        }
+      }
+      return { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' }, body: 'Not found: ' + method + ' ' + parsed.path };
+    }
+    async function serveApp(app, portArg, optsArg, ctx, line) {
+      if (!isNode) throw new VajraError(`server.serve only works in the Node.js CLI. In the browser use app.handle({method: "GET", path: "/"}).`, line);
+      if (!ROUTES.has(app)) throw new VajraError(`server.serve needs an app from server.create(). Did you mean: set app server.create()?`, line);
+      const http = require('node:http');
+      const port = portArg === undefined || portArg === null ? 3000 : Math.floor(reqNum(portArg, 'app.serve', line));
+      const opts = (optsArg && typeof optsArg === 'object' && !Array.isArray(optsArg)) ? optsArg : {};
+      const server = http.createServer(async (nodeReq, nodeRes) => {
+        try {
+          let raw = '';
+          for await (const chunk of nodeReq) raw += chunk;
+          const u = new URL(nodeReq.url, 'http://localhost');
+          const query = {};
+          u.searchParams.forEach((v, k) => { query[k] = v; });
+          let body = raw;
+          const ct = String(nodeReq.headers['content-type'] || '').toLowerCase();
+          if (raw && ct.includes('application/json')) { try { body = JSON.parse(raw); } catch (e) {} }
+          const res = await handleRequest(app, { method: nodeReq.method, path: u.pathname, query, headers: nodeReq.headers, body }, ctx, line);
+          const headers = Object.assign({}, res.headers || {});
+          if (opts.cors) {
+            headers['access-control-allow-origin'] = headers['access-control-allow-origin'] || '*';
+            headers['access-control-allow-headers'] = headers['access-control-allow-headers'] || 'content-type, authorization';
+            headers['access-control-allow-methods'] = headers['access-control-allow-methods'] || 'GET, POST, PUT, PATCH, DELETE, OPTIONS';
+          }
+          if (String(nodeReq.method).toUpperCase() === 'OPTIONS' && opts.cors) { nodeRes.writeHead(204, headers); nodeRes.end(); return; }
+          const bodyText = typeof res.body === 'string' ? res.body : JSON.stringify(res.body === undefined ? null : res.body);
+          if (res.status !== 204 && !Object.keys(headers).some(k => k.toLowerCase() === 'content-type')) headers['content-type'] = typeof res.body === 'string' ? 'text/html; charset=utf-8' : 'application/json; charset=utf-8';
+          nodeRes.writeHead(res.status || 200, headers);
+          nodeRes.end(nodeReq.method === 'HEAD' ? '' : bodyText);
+        } catch (e) {
+          nodeRes.writeHead(500, { 'content-type': 'text/plain; charset=utf-8' });
+          nodeRes.end('Vajra server error: ' + ((e && e.message) || e));
+        }
+      });
+      await new Promise((resolve, reject) => { server.on('error', reject); server.listen(port, () => resolve()); });
+      ctx.output.push(`⚡ Vajra server running → http://localhost:${port}  (Ctrl+C to stop)`);
+      await new Promise(() => {});
+    }
+    const makeApp = () => {
+      const info = { routes: [], statics: [] };
+      const app = {};
+      const add = method => makeNative('app.' + method.toLowerCase(), 2, 2, (a, ctx, line) => {
+        info.routes.push({ method, pattern: normPath(reqStr(a[0], 'app.' + method.toLowerCase(), line)), handler: a[1], line });
+        return app;
+      });
+      app.get = add('GET'); app.post = add('POST'); app.put = add('PUT'); app.patch = add('PATCH'); app.delete = add('DELETE');
+      app.static = makeNative('app.static', 1, 2, (a, ctx, line) => {
+        if (a.length === 1) info.statics.push({ prefix: '/', dir: reqStr(a[0], 'app.static', line) });
+        else info.statics.push({ prefix: normPath(reqStr(a[0], 'app.static', line)), dir: reqStr(a[1], 'app.static', line) });
+        return app;
+      });
+      app.handle = makeNative('app.handle', 1, 1, async (a, ctx, line) => await handleRequest(app, a[0], ctx, line));
+      app.serve = makeNative('app.serve', 0, 2, async (a, ctx, line) => await serveApp(app, a[0], a[1], ctx, line));
+      ROUTES.set(app, info);
+      return app;
+    };
+    const res = (name, min, max, make) => makeNative('server.' + name, min, max, make);
+    return {
+      create: res('create', 0, 0, () => makeApp()),
+      handle: res('handle', 2, 2, async (a, ctx, line) => await handleRequest(a[0], a[1], ctx, line)),
+      json: res('json', 1, 2, a => ({ __vajraRes: true, json: a[0], status: a[1] === undefined ? 200 : Math.floor(reqNum(a[1], 'server.json', null)) })),
+      html: res('html', 1, 2, a => ({ __vajraRes: true, body: asText(a[0]), type: 'text/html; charset=utf-8', status: a[1] === undefined ? 200 : Math.floor(reqNum(a[1], 'server.html', null)) })),
+      text: res('text', 1, 2, a => ({ __vajraRes: true, body: asText(a[0]), type: 'text/plain; charset=utf-8', status: a[1] === undefined ? 200 : Math.floor(reqNum(a[1], 'server.text', null)) })),
+      redirect: res('redirect', 1, 2, a => ({ __vajraRes: true, body: '', status: a[1] === undefined ? 302 : Math.floor(reqNum(a[1], 'server.redirect', null)), headers: { location: asText(a[0]) } }))
+    };
+  }
+
   function makeGlobals(ctx) {
     const g = new Environment(null);
     const N = (name, min, max, fn) => makeNative(name, min, max, fn);
@@ -2360,8 +2814,7 @@ textarea.vj-input{resize:vertical;min-height:96px}
     g.define('instanceOf', N('instanceOf', 2, 2, (a, ctx, line) => {
       const clsName = reqStr(a[1], 'instanceOf', line);
       if (a[0] === null || typeof a[0] !== 'object' || !INSTANCE_CLASS.has(a[0])) return false;
-      const cls = INSTANCE_CLASS.get(a[0]);
-      return cls.name === clsName;
+      return classChainNames(INSTANCE_CLASS.get(a[0])).includes(clsName);
     }));
     g.define('isString', N('isString', 1, 1, a => typeof a[0] === 'string'));
     g.define('isNumber', N('isNumber', 1, 1, a => typeof a[0] === 'number'));
@@ -2563,11 +3016,23 @@ textarea.vj-input{resize:vertical;min-height:96px}
     g.define('http', makeHttpModule());
     g.define('web', makeWebModule());
     g.define('file', makeFileModule());
+    g.define('path', makePathModule());
+    g.define('stats', makeStatsModule());
+    g.define('env', makeEnvModule());
+    g.define('db', makeDbModule());
+    g.define('server', makeServerModule());
+    g.define('clone', N('clone', 1, 1, a => { try { return a[0] === undefined ? null : JSON.parse(JSON.stringify(a[0])); } catch (e) { throw new VajraError(`'clone' needs a value that can be copied (tasks, built-ins and classes cannot be cloned).`, null); } }));
+    g.define('int', N('int', 1, 1, a => {
+      if (typeof a[0] === 'number') return Math.trunc(a[0]);
+      if (typeof a[0] === 'boolean') return a[0] ? 1 : 0;
+      if (typeof a[0] === 'string' && a[0].trim() !== '' && !Number.isNaN(parseInt(a[0], 10))) return parseInt(a[0], 10);
+      throw new VajraError(`'int' cannot convert this value to a whole number. Did you mean: int("42")?`, null);
+    }));
     return g;
   }
 
   // ---------------------------------------------------------------- standalone HTML export
-  const STANDALONE_TEMPLATE = (title, engine, sourceJson) => `<!DOCTYPE html>
+  const STANDALONE_TEMPLATE = (title, engine, sourceJson, filesJson) => `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -2620,6 +3085,7 @@ textarea.vj-input{resize:vertical;min-height:96px}
 <script>
 (function () {
   var SOURCE = ${sourceJson};
+  var FILES = ${filesJson || '{}'};
   var preview = document.getElementById('preview');
   var stage = document.getElementById('stage');
   var consoleBox = document.getElementById('console');
@@ -2634,7 +3100,7 @@ textarea.vj-input{resize:vertical;min-height:96px}
     setStatus('Running…');
     var t0 = now(), captured = null, res;
     try {
-      res = await Vajra.run(SOURCE, { onPreview: function (h) { captured = h; } });
+      res = await Vajra.run(SOURCE, { files: FILES, onPreview: function (h) { captured = h; } });
     } catch (e) {
       res = { output: [], preview: null, error: { message: String((e && e.message) || e), line: null } };
     }
@@ -2680,21 +3146,27 @@ textarea.vj-input{resize:vertical;min-height:96px}
     }
     if (!engine || engine.indexOf('const VERSION') === -1) throw new VajraError('Could not find the vajra.js engine source.', null);
     engine = engine.replace(/<\/script/gi, '<\\/script');
-    const sourceJson = JSON.stringify(String(source))
+    const safeJson = v => JSON.stringify(v)
       .replace(/</g, '\\u003c')
       .replace(/\u2028/g, '\\u2028')
       .replace(/\u2029/g, '\\u2029');
+    const sourceJson = safeJson(String(source));
+    const filesObj = (opts.files && typeof opts.files === 'object' && !Array.isArray(opts.files)) ? opts.files : {};
+    const filesJson = safeJson(filesObj);
     const title = opts.title ? String(opts.title) : 'Vajra app';
-    return STANDALONE_TEMPLATE(title, engine, sourceJson);
+    return STANDALONE_TEMPLATE(title, engine, sourceJson, filesJson);
   }
 
   // ---------------------------------------------------------------- CLI
-  const HELP = `Vajra ${VERSION} — English-first, sentence-simple, hacker-grade scripting language (.vj)
+  const HELP = `Vajra ${VERSION} — English-first, sentence-simple, powerhouse scripting & web language (.vj)
 
 Usage:
-  node vajra.js run <file.vj> [args...]     Run a Vajra script
+  node vajra.js run <file.vj> [args...]     Run a Vajra script (also: serve)
+  node vajra.js serve <app.vj>              Run a web app that uses the server module
   node vajra.js eval "<code>" [args...]     Run code directly from the command line
   node vajra.js check <file.vj>             Check syntax only (no execution)
+  node vajra.js test [path...]              Run *.test.vj files (default: current folder)
+  node vajra.js new <name>                  Create a ready project (main.vj, lib/, main.test.vj)
   node vajra.js build <file.vj> [out.html]  Build a standalone HTML file (double-click → runs in any browser, zero install)
   node vajra.js repl                        Interactive shell (multi-line blocks supported)
   node vajra.js version                     Show version
@@ -2703,6 +3175,10 @@ Usage:
 Examples:
   node vajra.js run examples/hello.vj
   node vajra.js run examples/classes.vj
+  node vajra.js run examples/inheritance.vj
+  node vajra.js run examples/server-demo.vj
+  node vajra.js test examples
+  node vajra.js new my-app
   node vajra.js eval "say 2 ** 10"
   node vajra.js build examples/site.vj      → site.html (open it in a browser)
 
@@ -2713,7 +3189,7 @@ Use Vajra only for authorized security testing, CTF, and learning.`;
     const cmd = argv[0];
     if (!cmd || cmd === 'help' || cmd === '--help' || cmd === '-h') { console.log(HELP); return; }
     if (cmd === 'version' || cmd === '--version' || cmd === '-v') { console.log('Vajra ' + VERSION); return; }
-    if (cmd === 'run' || cmd === 'r') {
+    if (cmd === 'run' || cmd === 'r' || cmd === 'serve') {
       const fs = require('fs');
       const path = require('path');
       const file = argv[1];
@@ -2761,6 +3237,68 @@ Use Vajra only for authorized security testing, CTF, and learning.`;
       }
       return;
     }
+    if (cmd === 'test' || cmd === 't') {
+      const fs = require('fs');
+      const path = require('path');
+      const roots = argv.slice(1);
+      const files = [];
+      const walk = dir => {
+        let entries;
+        try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return; }
+        entries.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+        for (const ent of entries) {
+          const full = path.join(dir, ent.name);
+          if (ent.isDirectory()) { if (!['node_modules', 'vajra_modules', '.git'].includes(ent.name)) walk(full); }
+          else if (ent.isFile() && /\.test\.vj$/i.test(ent.name)) files.push(full);
+        }
+      };
+      for (const p of roots) {
+        let st;
+        try { st = fs.statSync(p); } catch (e) { console.error(`✖ Not found: ${p}`); process.exitCode = 1; continue; }
+        if (st.isDirectory()) walk(p); else files.push(p);
+      }
+      if (!roots.length) walk(process.cwd());
+      if (!files.length) { console.log('No *.test.vj files found. Create one, e.g. main.test.vj with: assert 2 + 2 is 4'); return; }
+      let pass = 0, fail = 0;
+      const t0 = Date.now();
+      for (const f of files) {
+        const rel = path.relative(process.cwd(), f) || f;
+        const src = fs.readFileSync(f, 'utf8');
+        const result = await run(src, { baseDir: path.dirname(path.resolve(f)) });
+        if (result.error) {
+          fail++;
+          console.log(`✖ ${rel} — line ${result.error.line || '?'}: ${result.error.message}`);
+        } else {
+          pass++;
+          for (const line of result.output) console.log('    ' + line);
+          console.log(`✓ ${rel}`);
+        }
+      }
+      console.log(`\n${pass} passed, ${fail} failed (${Date.now() - t0} ms)`);
+      if (fail) process.exitCode = 1;
+      return;
+    }
+    if (cmd === 'new') {
+      const fs = require('fs');
+      const path = require('path');
+      const rawName = argv[1];
+      if (!rawName) { console.error('Usage: node vajra.js new <name>'); process.exitCode = 1; return; }
+      const name = String(rawName).trim().replace(/[^a-zA-Z0-9_-]/g, '-') || 'vajra-app';
+      const dir = path.resolve(process.cwd(), name);
+      if (fs.existsSync(dir) && fs.readdirSync(dir).length) { console.error(`Folder '${name}' already exists and is not empty. Did you mean a different name?`); process.exitCode = 1; return; }
+      fs.mkdirSync(path.join(dir, 'lib'), { recursive: true });
+      fs.writeFileSync(path.join(dir, 'vajra.json'), JSON.stringify({ name, version: '0.1.0', main: 'main.vj', description: 'A Vajra project' }, null, 2) + '\n', 'utf8');
+      fs.writeFileSync(path.join(dir, 'lib', 'greet.vj'), `// lib/greet.vj — reusable module (use "lib/greet.vj" as greet)\ntask hello with name = "world"\n  give "Hello, " + name + "!"\nend\n\nset version "1.0"\n`, 'utf8');
+      fs.writeFileSync(path.join(dir, 'main.vj'), `// main.vj — Vajra ${VERSION} project\nuse "lib/greet.vj" as greet\n\nsay greet.hello("Purav")\nsay "Vajra ${VERSION} is running ⚡"\n\n// Try a list comprehension + class\nclass Counter\n  set count = 0\n  task bump with by = 1\n    me.count += by\n    give me\n  end\nend\nset c new Counter()\nc.bump().bump(5)\nsay "counter = \${c.count}"\n\nset evens [n * n for n in range(1, 10) if n % 2 is 0]\nsay "even squares: \${evens}"\n`, 'utf8');
+      fs.writeFileSync(path.join(dir, 'main.test.vj'), `// main.test.vj — run with: node vajra.js test ${name}\nassert(2 + 2 is 4, "math works")\nset nums [1, 2, 3, 4, 5]\nassert(nums.map(with n => n * 2).sum() is 30, "map + sum")\nassert("hi {}".format("Purav") is "hi Purav", "format")\nsay "all checks passed"\n`, 'utf8');
+      console.log(`⚡ Created Vajra project → ${name}/`);
+      console.log(`   ${name}/vajra.json     project manifest`);
+      console.log(`   ${name}/main.vj        entry file`);
+      console.log(`   ${name}/main.test.vj   tests`);
+      console.log(`   ${name}/lib/greet.vj   reusable module`);
+      console.log(`\nNext:\n  cd ${name}\n  node ../vajra.js run main.vj\n  node ../vajra.js test .`);
+      return;
+    }
     if (cmd === 'build' || cmd === 'b') {
       const fs = require('fs');
       const path = require('path');
@@ -2771,8 +3309,32 @@ Use Vajra only for authorized security testing, CTF, and learning.`;
       catch (e) { console.error(`Could not read file: ${file}. Did you mean to check the path?`); process.exitCode = 1; return; }
       const base = path.basename(file).replace(/\.vj$/i, '');
       const out = argv[2] || (base + '.html');
+      // Bundle every local module the script `use`s (recursively) so the HTML works offline.
+      const buildRoot = path.dirname(path.resolve(file));
+      const files = {};
+      const seen = new Set([path.resolve(file)]);
+      const collect = (source, dir) => {
+        const re = /^[ \t]*use[ \t]+["']([^"']+)["']/gm;
+        let m;
+        while ((m = re.exec(source))) {
+          const ref = m[1];
+          for (const cand of [ref, ref + '.vj', 'vajra_modules/' + ref + '.vj', 'vajra_modules/' + ref + '/main.vj']) {
+            const full = path.resolve(dir, cand);
+            if (seen.has(full)) continue;
+            let msrc = null;
+            try { if (fs.statSync(full).isFile()) msrc = fs.readFileSync(full, 'utf8'); } catch (e) { msrc = null; }
+            if (msrc === null) continue;
+            seen.add(full);
+            const key = path.relative(buildRoot, full).split(path.sep).join('/');
+            files[key] = msrc;
+            collect(msrc, path.dirname(full));
+            break;
+          }
+        }
+      };
+      collect(src, buildRoot);
       try {
-        fs.writeFileSync(out, standaloneHtml(src, { title: base }), 'utf8');
+        fs.writeFileSync(out, standaloneHtml(src, { title: base, files }), 'utf8');
       } catch (e) {
         console.error(`Could not build HTML: ${e.message}`); process.exitCode = 1; return;
       }

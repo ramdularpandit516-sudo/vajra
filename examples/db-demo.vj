@@ -1,0 +1,17 @@
+// db-demo.vj — SQLite database in pure Vajra (Node.js 22.5+, CLI only)
+set db db.open(":memory:")
+db.exec("CREATE TABLE posts (id INTEGER PRIMARY KEY, title TEXT, likes INTEGER DEFAULT 0)")
+
+set a db.run("INSERT INTO posts (title, likes) VALUES (?, ?)", ["Vajra 5.0 is out", 10])
+set b db.run("INSERT INTO posts (title) VALUES (?)", ["Hello SQLite"])
+say "inserted ids: ${a.lastId}, ${b.lastId}"
+
+db.exec("UPDATE posts SET likes = likes + 1 WHERE id = ?", [2])
+
+for row in db.query("SELECT id, title, likes FROM posts ORDER BY likes DESC")
+  say "${row.id}. ${row.title} — ${row.likes} likes"
+end
+
+say "tables:  " + str(db.tables())
+say "top row: " + json.build(db.get("SELECT title, likes FROM posts ORDER BY likes DESC LIMIT 1"))
+db.close()

@@ -536,7 +536,7 @@ test('v2: standalone HTML export embeds engine + escaped source', async () => {
   const html = standaloneHtml('say "hello </script> world"\nshow web.page("T", web.p("Hi"))', { title: 'My <App>' });
   assert.ok(html.startsWith('<!DOCTYPE html>'));
   assert.ok(html.includes('id="vajra-engine"'));
-  assert.ok(html.includes("const VERSION = '4.0.0'"));
+  assert.ok(html.includes(`const VERSION = '${VERSION}'`));
   assert.ok(html.includes('My &lt;App&gt;'));
   assert.ok(html.includes('hello \\u003c/script> world'), 'user </script> must be escaped in embedded source');
   assert.ok(html.includes('Vajra.run(SOURCE'), 'runner script present');
@@ -1114,6 +1114,288 @@ test('v4: error messages for new syntax', async () => {
   assert.ok(/needs a list, string, or map/.test(e5.error.message), e5.error.message);
   const e6 = await run('say 5[0:1]');
   assert.ok(/only works on lists and strings/.test(e6.error.message), e6.error.message);
+});
+
+// ---------------------------------------------------------------- v5.0 tests
+test('v5: inheritance, super(), overrides, parent fields, instanceOf chain', async () => {
+  const r = await ok([
+    'class Animal',
+    '  set legs = 4',
+    '  set sound = "..."',
+    '  task init with name',
+    '    me.name = name',
+    '  end',
+    '  task speak',
+    '    give me.name + " says " + me.sound',
+    '  end',
+    'end',
+    'class Dog extends Animal',
+    '  set sound = "woof"',
+    '  task init with name, breed = "mixed"',
+    '    super(name)',
+    '    me.breed = breed',
+    '  end',
+    '  task speak',
+    '    give super.speak() + "! (" + me.breed + ")"',
+    '  end',
+    'end',
+    'class Puppy extends Dog',
+    '  task speak',
+    '    give super.speak() + " tiny"',
+    '  end',
+    'end',
+    'set p new Puppy("Rex", "lab")',
+    'say p.speak()',
+    'say p.legs',
+    'say type(p)',
+    'say instanceOf(p, "Puppy")',
+    'say instanceOf(p, "Dog")',
+    'say instanceOf(p, "Animal")',
+    'say instanceOf(p, "Cat")',
+    'set a new Animal("Cat")',
+    'say a.speak()',
+    'say instanceOf(a, "Dog")'
+  ].join('\n'));
+  assert.deepStrictEqual(r.output, [
+    'Rex says woof! (lab) tiny', '4', 'Puppy', 'true', 'true', 'true', 'false',
+    'Cat says ...', 'false'
+  ]);
+  // parent fields are inherited, and missing tasks give a helpful message
+  const r2 = await ok('class A\n  set x = 1\nend\nclass B extends A\n  set y = 2\nend\nset b new B()\nsay b.x + b.y');
+  assert.deepStrictEqual(r2.output, ['3']);
+  const missing = await run('class A\n  set x = 1\nend\nclass B extends A\n  set y = 2\nend\nsay new B().missing()');
+  assert.ok(missing.error && /'B' has no field or task 'missing'/.test(missing.error.message), JSON.stringify(missing.error));
+});
+
+test('v5: list comprehensions, pair destructuring, string format', async () => {
+  const r = await ok([
+    'say [n * n for n in range(1, 7)]',
+    'say [n for n in range(1, 11) if n % 3 is 0]',
+    'say [x * 2 for x in [1, 2, 3] if x > 1]',
+    'say [c + "!" for c in "abc"]',
+    'say [k for k in {a: 1, b: 2}]',
+    'say [s for s in ["hi", "there", "yo"] if len(s) > 2]',
+    'say [x if x > 1 else 0 for x in [1, 2, 3]]',
+    'for i, name in enumerate(["a", "b"])',
+    '  say i + "-" + name',
+    'end',
+    'for k, v in {x: 10, y: 20}.items()',
+    '  say "${k}=${v}"',
+    'end',
+    'say "Hi {}! You are {}.".format("Purav", 21)',
+    'say "{1}-{0}-{1}".format("a", "b")',
+    'say "no placeholders".format()',
+    'say "{} {}".format("only-one")'
+  ].join('\n'));
+  assert.deepStrictEqual(r.output, [
+    '[1, 4, 9, 16, 25, 36]', '[3, 6, 9]', '[4, 6]', '[a!, b!, c!]', '[a, b]',
+    '[there]', '[0, 2, 3]', '0-a', '1-b', 'x=10', 'y=20',
+    'Hi Purav! You are 21.', 'b-a-b', 'no placeholders', 'only-one {}'
+  ]);
+});
+
+test('v5: stats, path, env, clone, int', async () => {
+  const r = await ok([
+    'say stats.mean([2, 4, 6])',
+    'say stats.median([3, 1, 2])',
+    'say stats.median([1, 2, 3, 4])',
+    'say stats.mode([1, 2, 2, 3, 3])',
+    'say stats.variance([2, 4, 6])',
+    'say stats.stddev([2, 4, 4, 4, 5, 5, 7, 9])',
+    'say stats.percentile([1, 2, 3, 4, 5], 50)',
+    'say stats.min([3, 1, 2])',
+    'say stats.max([3, 1, 2])',
+    'say stats.range([3, 1, 9])',
+    'say stats.sum([1, 2, 3])',
+    'say stats.correlation([1, 2, 3], [2, 4, 6])',
+    'say json.build(stats.linearRegression([1, 2, 3], [3, 5, 7]))',
+    'say stats.normalize([1, 2, 3])',
+    'say path.join("a", "b", "..", "c.txt")',
+    'say path.normalize("/a/./b/../c/")',
+    'say path.dirname("a/b/c.vj")',
+    'say path.dirname("c.vj")',
+    'say path.basename("a/b/c.vj", ".vj")',
+    'say path.extname("a/b/c.vj")',
+    'say path.extname("Makefile")',
+    'say path.isAbsolute("/x")',
+    'say path.isAbsolute("x/y")',
+    'say env.get("__VAJRA_NOPE__", "fallback")',
+    'say env.has("__VAJRA_NOPE__")',
+    'say env.args()',
+    'set a {x: [1, 2]}',
+    'set b clone(a)',
+    'b.x.push(3)',
+    'say a.x',
+    'say b.x',
+    'say int("42") + 1',
+    'say int(3.9)',
+    'say int(true)'
+  ].join('\n'));
+  assert.deepStrictEqual(r.output.slice(0, 34), [
+    '4', '2', '2.5', '2', '2.6666666666666665', '2', '3', '1', '3', '8', '6', '1',
+    '{"slope":2,"intercept":1,"r2":1}', '[-0.5, 0, 0.5]',
+    'a/c.txt', '/a/c/', 'a/b', '.', 'c', '.vj', '', 'true', 'false',
+    'fallback', 'false', '[]', '[1, 2]', '[1, 2, 3]', '43', '3', '1'
+  ]);
+  // env.add? process.env set works from script
+  const setEnv = await ok('say env.set("VAJRA_TEST_ENV_X", "123")\nsay env.get("VAJRA_TEST_ENV_X")');
+  assert.deepStrictEqual(setEnv.output, ['true', '123']);
+  delete process.env.VAJRA_TEST_ENV_X;
+});
+
+test('v5: server module — routes, params, query, json, html, text, redirect, 404, static', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vajra5srv-')).replace(/\\/g, '/');
+  fs.mkdirSync(path.join(dir, 'public'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'public', 'index.html'), '<h1>static home</h1>');
+  fs.writeFileSync(path.join(dir, 'public', 'app.css'), 'body{color:red}');
+  const r = await ok([
+    'set app server.create()',
+    'app.get("/", with req => "home page " + req.query.page)',
+    'app.get("/users/:id", with req => server.json({id: req.params.id, tab: req.query.tab}))',
+    'app.get("/files/*", with req => "wild:" + req.params["*"])',
+    'app.post("/echo", with req => ({status: 201, body: {got: req.body}}))',
+    'app.put("/update", with req => server.text("updated"))',
+    'app.delete("/item/:id", with req => ({status: 200, body: "deleted " + req.params.id}))',
+    'app.get("/go", with req => server.redirect("/new-home"))',
+    'app.get("/boom", with req => server.json({error: "bad"}, 400))',
+    'app.get("/mapjson", with req => ({hello: "json"}))',
+    'app.static("public")',
+    'say app.handle({method: "GET", path: "/?page=2"}).body',
+    'set r1 app.handle({method: "GET", path: "/users/7?tab=posts"})',
+    'say r1.status + " " + r1.headers["content-type"] + " " + r1.body',
+    'say app.handle({method: "GET", path: "/files/a/b.txt"}).body',
+    'set r2 app.handle({method: "POST", path: "/echo", body: {x: 1}})',
+    'say r2.status + " " + r2.body',
+    'say app.handle({method: "PUT", path: "/update"}).body',
+    'say app.handle({method: "DELETE", path: "/item/9"}).body',
+    'set r3 app.handle({method: "GET", path: "/go"})',
+    'say r3.status + " " + r3.headers.location',
+    'set r4 app.handle({method: "GET", path: "/boom"})',
+    'say r4.status + " " + r4.body',
+    'say app.handle({method: "GET", path: "/mapjson"}).body',
+    'say app.handle({method: "GET", path: "/missing"}).status',
+    'say server.handle(app, {method: "GET", path: "/users/42"}).body',
+    'say app.handle({method: "GET", path: "/"}).body.includes("home page")',
+    'say app.handle({method: "GET", path: "/index.html"}).body',
+    'say app.handle({method: "GET", path: "/app.css"}).headers["content-type"]'
+  ].join('\n'), { baseDir: dir });
+  assert.strictEqual(r.error, null, JSON.stringify(r.error));
+  assert.deepStrictEqual(r.output, [
+    'home page 2',
+    '200 application/json; charset=utf-8 {"id":"7","tab":"posts"}',
+    'wild:a/b.txt',
+    '201 {"got":{"x":1}}',
+    'updated',
+    'deleted 9',
+    '302 /new-home',
+    '400 {"error":"bad"}',
+    '{"hello":"json"}',
+    '404',
+    '{"id":"42","tab":null}',
+    'true',
+    '<h1>static home</h1>',
+    'text/css; charset=utf-8'
+  ]);
+  // route order matters + wildcard
+  const order = await ok([
+    'set app server.create()',
+    'app.get("/a/:x", with req => "param " + req.params.x)',
+    'app.get("/a/b", with req => "exact")',
+    'say app.handle({method: "GET", path: "/a/b"}).body'
+  ].join('\n'));
+  assert.deepStrictEqual(order.output, ['param b']);
+});
+
+test('v5: db module — SQLite in memory (Node.js 22.5+)', async () => {
+  let hasSqlite = true;
+  try { require('node:sqlite'); } catch (e) { hasSqlite = false; }
+  if (!hasSqlite) { console.log('    (skipped — node:sqlite not available in this Node.js)'); return; }
+  const r = await run([
+    'set db db.open(":memory:")',
+    'db.exec("CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT, age INTEGER)")',
+    'set a db.run("INSERT INTO users (name, age) VALUES (?, ?)", ["Purav", 21])',
+    'set b db.run("INSERT INTO users (name, age) VALUES (?, ?)", ["Asha", 30])',
+    'say a.changes + " " + a.lastId + " " + b.lastId',
+    'say json.build(db.query("SELECT name, age FROM users ORDER BY age DESC"))',
+    'say json.build(db.get("SELECT * FROM users WHERE name = ?", ["Purav"]))',
+    'say db.get("SELECT * FROM users WHERE name = ?", ["Nobody"])',
+    'db.exec("UPDATE users SET age = ? WHERE name = ?", [22, "Purav"])',
+    'say db.get("SELECT age FROM users WHERE name = ?", ["Purav"]).age',
+    'say db.run("DELETE FROM users WHERE name = ?", ["Asha"]).changes',
+    'say db.tables()',
+    'db.close()',
+    'say db.query("SELECT 1")'
+  ].join('\n'));
+  assert.deepStrictEqual(r.output, [
+    '1 1 2',
+    '[{"name":"Asha","age":30},{"name":"Purav","age":21}]',
+    '{"id":1,"name":"Purav","age":21}',
+    'null',
+    '22',
+    '1',
+    '[users]'
+  ]);
+  assert.ok(r.error && /database is closed/.test(r.error.message), JSON.stringify(r.error));
+});
+
+test('v5: vajra_modules resolution + CLI new/test commands', async () => {
+  const job = require('child_process');
+  const vj = path.join(__dirname, '..', 'vajra.js');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vajra5cli-'));
+  fs.mkdirSync(path.join(dir, 'vajra_modules', 'mylib'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'vajra_modules', 'mylib', 'main.vj'), 'task hi with n\n  give "hi " + n\nend\nset v 5\n');
+  fs.writeFileSync(path.join(dir, 'main.vj'), 'use "mylib" as m\nsay m.hi("there")\nsay m.v\n');
+  const runOut = job.execFileSync(process.execPath, [vj, 'run', 'main.vj'], { cwd: dir, encoding: 'utf8' });
+  assert.strictEqual(runOut.trim().replace(/\r/g, '\n'), 'hi there\n5');
+  // browser files map style
+  const browserMod = await ok('use "lib/util.vj" as util\nsay util.double(21)', { files: { 'lib/util.vj': 'task double with n\n  give n * 2\nend\n' } });
+  assert.deepStrictEqual(browserMod.output, ['42']);
+  // new project
+  const newOut = job.execFileSync(process.execPath, [vj, 'new', 'demo'], { cwd: dir, encoding: 'utf8' });
+  assert.ok(/Created Vajra project/.test(newOut));
+  assert.ok(fs.existsSync(path.join(dir, 'demo', 'vajra.json')) && fs.existsSync(path.join(dir, 'demo', 'main.vj')) && fs.existsSync(path.join(dir, 'demo', 'main.test.vj')) && fs.existsSync(path.join(dir, 'demo', 'lib', 'greet.vj')));
+  const mainOut = job.execFileSync(process.execPath, [vj, 'run', 'main.vj'], { cwd: path.join(dir, 'demo'), encoding: 'utf8' });
+  assert.ok(mainOut.includes('Hello, Purav!') && mainOut.includes('counter = 6') && mainOut.includes('[4, 16, 36, 64]'), mainOut);
+  // test command
+  const testOut = job.execFileSync(process.execPath, [vj, 'test', '.'], { cwd: path.join(dir, 'demo'), encoding: 'utf8' });
+  assert.ok(testOut.includes('✓ main.test.vj') && testOut.includes('1 passed, 0 failed'), testOut);
+  // failing test exits with code 1
+  fs.writeFileSync(path.join(dir, 'demo', 'bad.test.vj'), 'assert(1 is 2, "nope")\n');
+  let failedCode = 0, failedOut = '';
+  try { job.execFileSync(process.execPath, [vj, 'test', '.'], { cwd: path.join(dir, 'demo'), encoding: 'utf8' }); }
+  catch (e) { failedCode = e.status; failedOut = (e.stdout || '') + (e.stderr || ''); }
+  assert.strictEqual(failedCode, 1);
+  assert.ok(failedOut.includes('✖ bad.test.vj') && failedOut.includes('1 passed, 1 failed'), failedOut);
+  // repo examples tests pass
+  const exOut = job.execFileSync(process.execPath, [vj, 'test', path.join(__dirname, '..', 'examples')], { encoding: 'utf8' });
+  assert.ok(exOut.includes('app.test.vj') && /1 passed, 0 failed/.test(exOut), exOut);
+  // every example script runs without error
+  for (const f of ['hello.vj', 'classes.vj', 'inheritance.vj', 'comprehensions.vj', 'server-demo.vj', 'db-demo.vj', 'modules.vj', 'tour.vj', 'site.vj']) {
+    const res = await run(fs.readFileSync(path.join(__dirname, '..', 'examples', f), 'utf8'), { baseDir: path.join(__dirname, '..', 'examples') });
+    assert.strictEqual(res.error, null, f + ': ' + JSON.stringify(res.error));
+  }
+});
+
+test('v5: error messages for new syntax', async () => {
+  const e1 = await run('class A\n  task x\n    say 1\n  end\nend\nclass B extends A\n  task y\n    super.x()\n  end\nend\nsay new B().y()');
+  assert.strictEqual(e1.error, null);
+  const e2 = await run('class A extends 123\nend');
+  assert.ok(/Expected a parent class name after 'extends'/.test(e2.error.message), e2.error.message);
+  const e3 = await run('class A extends Missing\nend');
+  assert.ok(/'Missing' is not a class/.test(e3.error.message), e3.error.message);
+  const e4 = await run('say [x for x in 5]');
+  assert.ok(/list comprehension needs a list/.test(e4.error.message), e4.error.message);
+  const e5 = await run('for a, b in [1, 2]\n  say a\nend');
+  assert.ok(/needs each item to be a list of 2 values/.test(e5.error.message), e5.error.message);
+  const e6 = await run('say server.handle(5, {method: "GET"})');
+  assert.ok(/needs an app from server\.create/.test(e6.error.message), e6.error.message);
+  const e7 = await run('set db db.open(":memory:")');
+  // db.open works in CLI; ensure browser-only message can be produced via file module instead
+  assert.strictEqual(e7.error, null);
+  const e8 = await run('say stats.mean([])');
+  assert.ok(/needs a non-empty list of numbers/.test(e8.error.message), e8.error.message);
+  const e9 = await run('say [x for x in [1, 2]');
+  assert.ok(/Missing '\]' to close the list comprehension/.test(e9.error.message), e9.error.message);
 });
 
 (async () => {

@@ -1,0 +1,45 @@
+// server-demo.vj — a JSON API in pure Vajra (Vajra 5.0, CLI only)
+// Run the live server:  node vajra.js serve examples/server-demo.vj
+// (uncomment the app.serve line at the bottom first)
+
+set app server.create()
+set users [
+  {id: 1, name: "Purav", role: "admin"},
+  {id: 2, name: "Asha", role: "editor"}
+]
+
+app.get("/", with req => "<h1>Vajra API ⚡</h1><p>GET /api/hello?name=Purav · GET /api/users · GET /api/users/1</p>")
+
+app.get("/api/hello", with req => server.json({
+  message: "Hello, " + (req.query.name if "name" in req.query else "world") + "!",
+  time: date.iso()
+}))
+
+app.get("/api/users", with req => server.json(users))
+
+task pickUser with req
+  for u in users
+    if str(u.id) is req.params.id
+      give server.json(u)
+    end
+  end
+  give server.json({error: "user not found"}, 404)
+end
+app.get("/api/users/:id", pickUser)
+
+task echoBody with req
+  give server.json({youSent: req.body, method: req.method}, 201)
+end
+app.post("/api/echo", echoBody)
+
+// Try every route right here — no sockets needed
+say "GET  /           → " + app.handle({method: "GET", path: "/"}).body
+say "GET  /api/hello  → " + app.handle({method: "GET", path: "/api/hello?name=Purav"}).body
+say "GET  /api/users  → " + app.handle({method: "GET", path: "/api/users"}).body
+say "GET  /api/users/1 → " + app.handle({method: "GET", path: "/api/users/1"}).body
+say "GET  /api/users/9 → status " + str(app.handle({method: "GET", path: "/api/users/9"}).status)
+say "POST /api/echo   → " + app.handle({method: "POST", path: "/api/echo", body: {ok: true}}).body
+say "GET  /nope       → status " + str(app.handle({method: "GET", path: "/nope"}).status)
+
+// Start a real HTTP server on http://localhost:3000 (uncomment):
+// app.serve(3000, {cors: true})

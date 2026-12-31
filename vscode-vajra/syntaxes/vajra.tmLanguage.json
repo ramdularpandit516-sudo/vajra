@@ -83,7 +83,7 @@
         },
         {
           "name": "keyword.other.vajra",
-          "match": "\\b(set|say|show|scope|task|class|new|use|as|me)\\b"
+          "match": "\\b(set|say|show|scope|task|class|new|extends|super|use|as|me)\\b"
         },
         {
           "name": "keyword.operator.word.vajra",
@@ -95,7 +95,7 @@
       "patterns": [
         {
           "name": "support.class.vajra",
-          "match": "\\b(web|http|file|hash|encode|json|regex|math|text|url|date|csv|crypto|jwt|random|os)(?=\\.)"
+          "match": "\\b(web|http|file|hash|encode|json|regex|math|text|url|date|csv|crypto|jwt|random|os|stats|server|db|env|path)(?=\\.)"
         }
       ]
     },
@@ -103,7 +103,7 @@
       "patterns": [
         {
           "name": "support.function.vajra",
-          "match": "\\b(len|str|num|type|range|join|split|push|pop|keys|has|contains|upper|lower|trim|replace|rand|time|sleep|print|reverse|slice|indexOf|sort|sortBy|unique|flatten|sum|values|merge|del|pick|shuffle|assert|map|filter|reduce|each|enumerate|items|zip|abs|round|min|max|floor|ceil|clamp|isString|isNumber|isBool|isList|isMap|instanceOf|first|last|find|some|every)(?=\\s*\\()"
+          "match": "\\b(len|str|num|int|type|range|join|split|push|pop|keys|has|contains|upper|lower|trim|replace|rand|time|sleep|print|reverse|slice|indexOf|sort|sortBy|unique|flatten|sum|values|merge|del|pick|shuffle|clone|assert|map|filter|reduce|each|enumerate|items|zip|abs|round|min|max|floor|ceil|clamp|isString|isNumber|isBool|isList|isMap|instanceOf|first|last|find|some|every)(?=\\s*\\()"
         }
       ]
     },

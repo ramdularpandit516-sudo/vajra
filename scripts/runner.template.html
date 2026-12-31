@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vajra Runner ⚡ — open a .vj file and run it in your browser (zero install)</title>
-<meta name="description" content="Vajra Runner — a single self-contained page that runs Vajra .vj files in your browser. Nothing to install.">
+<title>Vajra Runner ⚡ — multi-file .vj project runner in your browser (zero install)</title>
+<meta name="description" content="Vajra 5.0 Runner — a self-contained browser IDE that runs single or multi-file Vajra .vj projects instantly. Edit files, use modules, share links, export standalone HTML. Nothing to install.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
 <style>
 :root{--bg:#05070f;--panel:#0c1224;--text:#e9eefc;--muted:#94a3bd;--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.16);--brand:#7c5cff;--brand2:#22d3ee;--ok:#34d399;--err:#f87171;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Cascadia Code",monospace;--sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -34,7 +34,23 @@ select:focus{border-color:var(--brand)}
 .tb-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .mini{font:inherit;font-size:12.5px;color:var(--muted);background:transparent;border:1px solid var(--line2);border-radius:10px;padding:7px 11px;cursor:pointer}
 .mini:hover{color:var(--text);border-color:rgba(255,255,255,.3)}
-.editor-wrap{position:relative;display:flex;flex:1;background:#080c1a;min-height:0}
+.fname{font:600 12.5px var(--mono);color:#c7d2fe;background:rgba(255,255,255,.05);border:1px solid var(--line2);border-radius:9px;padding:6px 10px;outline:none;width:150px;min-width:90px}
+.fname:focus{border-color:var(--brand2)}
+.editor-body{display:flex;flex:1;min-height:0}
+.files{flex:0 0 168px;display:flex;flex-direction:column;min-height:0;background:#070b17;border-right:1px solid var(--line)}
+.files-head{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:9px 10px;border-bottom:1px solid var(--line);font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.files-head button{width:24px;height:24px;border-radius:7px;border:1px solid var(--line2);background:transparent;color:var(--text);font:700 15px/1 var(--mono);cursor:pointer}
+.files-head button:hover{border-color:var(--brand2);color:var(--brand2)}
+.file-list{flex:1;overflow:auto;padding:6px;display:flex;flex-direction:column;gap:3px}
+.fitem{display:flex;align-items:center;gap:6px;width:100%;text-align:left;border:1px solid transparent;background:transparent;color:var(--muted);font:12.5px var(--mono);padding:6px 7px;border-radius:8px;cursor:pointer;min-width:0}
+.fitem:hover{color:var(--text);background:rgba(255,255,255,.05)}
+.fitem.active{color:var(--text);background:rgba(124,92,255,.16);border-color:rgba(124,92,255,.45)}
+.fitem .fname-txt{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fitem .entry-dot{color:var(--ok);font-size:9px;flex:0 0 auto}
+.fitem .fdel{flex:0 0 auto;border:0;background:transparent;color:#64748b;font:700 13px/1 var(--mono);cursor:pointer;padding:2px 4px;border-radius:5px}
+.fitem .fdel:hover{color:var(--err);background:rgba(248,113,113,.12)}
+.files-hint{padding:8px 10px;border-top:1px solid var(--line);font-size:10.5px;color:#64748b;line-height:1.45}
+.editor-wrap{position:relative;display:flex;flex:1;background:#080c1a;min-height:0;min-width:0}
 #lines{flex:0 0 46px;padding:14px 10px 14px 0;text-align:right;color:#3b4a6b;font:13.5px/1.65 var(--mono);user-select:none;overflow:hidden;background:#070b17;border-right:1px solid var(--line)}
 #code{flex:1;width:100%;min-height:0;padding:14px;background:transparent;border:0;outline:none;resize:none;color:#e2e8f0;font:13.5px/1.65 var(--mono);tab-size:2;white-space:pre;overflow:auto;caret-color:var(--brand2)}
 .tabs{display:flex;align-items:center;gap:4px;padding:9px 12px;border-bottom:1px solid var(--line);background:rgba(0,0,0,.22);flex-wrap:wrap}
@@ -56,17 +72,18 @@ select:focus{border-color:var(--brand)}
 .drop.on{display:grid}
 .drop-in{border:2px dashed var(--brand2);border-radius:24px;padding:38px 54px;text-align:center;background:rgba(12,18,36,.9);font-weight:700;font-size:19px}
 .drop-in small{display:block;color:var(--muted);font-weight:500;font-size:13px;margin-top:6px}
-@media(max-width:920px){.play{grid-template-columns:1fr;grid-template-rows:1fr 1fr}.bar .hide-sm{display:none}}
+@media(max-width:920px){.play{grid-template-columns:1fr;grid-template-rows:1fr 1fr}.bar .hide-sm{display:none}.files{flex-basis:126px}}
 </style>
 </head>
 <body>
 <header class="bar">
-  <a class="brand" href="index.html"><span class="bolt">⚡</span> Vajra <span class="ver">Runner · zero install</span></a>
-  <span class="file" id="fileName">untitled.vj</span>
+  <a class="brand" href="index.html"><span class="bolt">⚡</span> Vajra <span class="ver">Runner v5 · multi-file · zero install</span></a>
+  <span class="file" id="fileName">main.vj (entry)</span>
   <span class="spacer"></span>
-  <input type="file" id="fileInput" accept=".vj,.txt,text/plain" class="hidden" style="display:none">
-  <button class="btn ghost" id="openBtn" title="Open a .vj file from your computer">📂 Open .vj</button>
-  <button class="btn ghost hide-sm" id="buildBtn" title="Build one standalone HTML file — double-click it anywhere">📦 Download standalone HTML</button>
+  <input type="file" id="fileInput" accept=".vj,.txt,text/plain" multiple class="hidden" style="display:none">
+  <button class="btn ghost" id="openBtn" title="Open one or more .vj files from your computer">📂 Open .vj</button>
+  <button class="btn ghost hide-sm" id="shareBtn" title="Copy a link containing this whole project">🔗 Share link</button>
+  <button class="btn ghost hide-sm" id="buildBtn" title="Build one standalone HTML file — double-click it anywhere">📦 Download HTML</button>
   <a class="btn ghost hide-sm" href="index.html">🏠 Playground</a>
 </header>
 
@@ -76,13 +93,21 @@ select:focus{border-color:var(--brand)}
       <div class="toolbar">
         <select id="examples" title="Example code"></select>
         <div class="tb-right">
-          <button class="mini" id="clearBtn">Clear</button>
+          <input id="fileNameInput" class="fname" value="main.vj" title="Name of the active file (click to rename). The active file is the entry point." spellcheck="false" autocomplete="off">
+          <button class="mini" id="clearBtn" title="Clear the active file">Clear</button>
           <button class="btn primary" id="runBtn">▶ Run <kbd>Ctrl+Enter</kbd></button>
         </div>
       </div>
-      <div class="editor-wrap">
-        <div id="lines">1</div>
-        <textarea id="code" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="// Write .vj code here, or drag & drop a file"></textarea>
+      <div class="editor-body">
+        <aside class="files" aria-label="Project files">
+          <div class="files-head"><span>Files <span id="fileCount">1</span></span><button id="addFileBtn" title="Add a new file to this project">+</button></div>
+          <div class="file-list" id="fileList"></div>
+          <div class="files-hint">▶ active file runs as entry. Other files are available to <b>use "name.vj" as m</b>.</div>
+        </aside>
+        <div class="editor-wrap">
+          <div id="lines">1</div>
+          <textarea id="code" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="// Write .vj code here, or drag & drop files"></textarea>
+        </div>
       </div>
     </section>
 
@@ -100,13 +125,13 @@ select:focus{border-color:var(--brand)}
   </div>
 
   <div class="hint">
-    <span>📂 Drag &amp; drop a <code>.vj</code> file or click <b>Open .vj</b> — it runs in your browser instantly.</span>
-    <span>🔒 Sandboxed preview · scope guard · safe HTML</span>
-    <span>💡 <b>Download standalone HTML</b> makes one self-contained page — send it to anyone, they just double-click it.</span>
+    <span>📂 Drag &amp; drop one or more <code>.vj</code> files — they become project files and run instantly.</span>
+    <span>🧩 Multi-file: add <code>lib/util.vj</code> in the Files panel, then <code>use "lib/util.vj" as util</code>.</span>
+    <span>🔗 <b>Share link</b> copies a URL containing your whole project. 🔒 Sandboxed preview · scope guard · safe HTML.</span>
   </div>
 </main>
 
-<div class="drop" id="drop"><div class="drop-in">📂 Drop your <span>.vj</span> file here<small>It runs instantly — nothing to install</small></div></div>
+<div class="drop" id="drop"><div class="drop-in">📂 Drop your <span>.vj</span> file(s) here<small>They become project files and run instantly — nothing to install</small></div></div>
 
 <!-- Example programs (kept as raw text so they are easy to read and edit) -->
 <script type="text/vajra" id="ex-hello" data-label="👋 Hello Vajra">
@@ -114,9 +139,13 @@ select:focus{border-color:var(--brand)}
 set name "Purav"
 say "Hello ${name}! Welcome to Vajra ⚡"
 say "5 + 7 = ${5 + 7}"
+
+// format() + comprehension
+say "Hi {}! You are {}.".format(name, 21)
+say str([n * n for n in range(1, 6)])
 </script>
-<script type="text/vajra" id="ex-tour" data-label="🧭 Vajra 4.0 full tour">
-// tour.vj — English syntax, classes, lambdas, methods, huge stdlib
+<script type="text/vajra" id="ex-tour" data-label="🧭 Vajra 5.0 full tour">
+// tour.vj — English syntax + Vajra 5.0 power features
 set name "Purav"
 say "Hello ${name}! 2 + 2 = ${2 + 2}"
 
@@ -133,18 +162,8 @@ done
 task square with n
   return n * n
 end
-task isEven with n
-  return n % 2 is 0
-end
-task add with a, b = 10
-  return a + b
-end
-
 set nums range(1, 7)
 say "squares: " + str(map(nums, square))
-say "evens:   " + str(filter(nums, isEven))
-say "sum:     " + str(reduce(nums, add, 0))
-say "sorted:  " + str(sort([3, 1, 4, 1, 5], "desc"))
 
 // v4: lambdas, methods, ternary, power, slices
 say "doubled: " + str(nums.map(with n => n * 2))
@@ -153,30 +172,51 @@ say "2 ** 10: " + str(2 ** 10)
 say "slice:   " + str(nums[1:4])
 say "big? " + ("yes" if 5 in nums else "no")
 
-class Counter
-  set count = 0
-  task init with start = 0
-    me.count = start
+// v5: comprehensions, format, pair loops, stats
+say "even squares: " + str([n * n for n in range(1, 9) if n % 2 is 0])
+say "hello {}".format(name) + " — {1} then {0}".format("first", "second")
+for i, label in enumerate(["read", "write", "run"])
+  say "  step ${i}: ${label}"
+end
+set marks {math: 92, science: 88, english: 79}
+for subject, mark in marks.items()
+  say "  ${subject} = ${mark}"
+end
+say "mean mark: " + str(stats.mean([92, 88, 79]))
+
+// classes: inheritance + super
+class Animal
+  set legs = 4
+  set sound = "..."
+  task init with title
+    me.name = title
   end
-  task bump with by = 1
-    me.count += by
-    give me
+  task speak
+    give me.name + " says " + me.sound
   end
 end
-set c new Counter(5)
-c.bump().bump(10)
-say "counter: ${c.count} (type ${type(c)})"
+class Dog extends Animal
+  set sound = "woof"
+  task init with title, breed = "mixed"
+    super(title)
+    me.breed = breed
+  end
+  task speak
+    give super.speak() + " (" + me.breed + ")"
+  end
+end
+set d new Dog("Rex", "lab")
+say d.speak()
+say "legs: ${d.legs} · is Dog? ${instanceOf(d, 'Dog')} · is Animal? ${instanceOf(d, 'Animal')}"
 
-say "hmac:    " + crypto.hmacSha256("key", "hello")
-say "uuid:    " + crypto.uuid()
-say "slug:    " + text.slug("Vajra 4.0 is HUGE!")
+say "hmac: " + crypto.hmacSha256("key", "hello")
+say "slug: " + text.slug("Vajra 5.0 is HUGE!")
 set u url.parse("https://api.example.com/v1/items?page=2&sort=asc")
-say "url:     " + u.hostname + u.path + " page=" + u.query.page
-say "csv:     " + csv.build([["name", "score"], ["Purav", 100]])
-say "date:    " + date.iso(0)
+say "url:  " + u.hostname + u.path + " page=" + u.query.page
+say "path: " + path.join("docs", "api", "..", "index.html")
 </script>
-<script type="text/vajra" id="ex-classes" data-label="🧩 Classes, lambdas & methods (v4)">
-// classes.vj — Vajra 4.0 objects, lambdas and dot methods
+<script type="text/vajra" id="ex-classes" data-label="🧩 Classes, lambdas & methods">
+// classes.vj — objects, lambdas and dot methods, with a v5 inheritance bonus
 class BankAccount
   set owner = "unknown"
   set balance = 0
@@ -201,11 +241,18 @@ class BankAccount
   end
 end
 
-set acc new BankAccount("Purav", 500)
-acc.deposit(250).deposit(100)
+class Savings extends BankAccount
+  set rate = 5
+  task addInterest
+    me.balance = round(me.balance * (1 + me.rate / 100), 2)
+    give me
+  end
+end
+
+set acc new Savings("Purav", 500)
+acc.deposit(250).addInterest()
 say acc.summary()
-say "type: " + type(acc)
-say "is an account? " + str(instanceOf(acc, "BankAccount"))
+say "type: " + type(acc) + " · instanceOf BankAccount? " + str(instanceOf(acc, "BankAccount"))
 
 try
   acc.deposit(-5)
@@ -225,6 +272,120 @@ say "keys: " + str(m.keys())
 say "hello".upper().padStart(8, "*")
 say "2 ** 10 = " + str(2 ** 10)
 </script>
+<script type="text/vajra" id="ex-v5" data-label="🧬 Vajra 5.0 features — inheritance, comprehensions, stats">
+// v5.vj — Vajra 5.0 "Titan" feature sampler
+class Animal
+  set legs = 4
+  set sound = "..."
+  task init with name
+    me.name = name
+  end
+  task speak
+    give me.name + " says " + me.sound
+  end
+  task describe
+    give me.name + " has " + me.legs + " legs"
+  end
+end
+
+class Dog extends Animal
+  set sound = "woof"
+  task init with name, breed = "mixed"
+    super(name)
+    me.breed = breed
+  end
+  task speak
+    give super.speak() + "! (" + me.breed + ")"
+  end
+end
+
+class Puppy extends Dog
+  task speak
+    give super.speak() + " tiny"
+  end
+end
+
+set p new Puppy("Rex", "lab")
+say p.speak()
+say p.describe()
+say "Puppy? ${instanceOf(p, 'Puppy')} | Dog? ${instanceOf(p, 'Dog')} | Animal? ${instanceOf(p, 'Animal')}"
+
+// List comprehensions
+say [n * n for n in range(1, 8)]
+say [n for n in range(1, 13) if n % 3 is 0]
+say [s.upper() for s in ["vajra", "is", "huge"]]
+
+// Pair loops
+for i, name in enumerate(["Asha", "Purav", "Ravi"])
+  say "  ${i + 1}. ${name}"
+end
+set scores {math: 92, science: 88, english: 79}
+for subject, mark in scores.items()
+  say "  ${subject} = ${mark}"
+end
+
+// format(), clone(), int()
+say "Hi {}! You scored {}.".format("Purav", 92)
+say "{1} before {0}".format("first", "second")
+set a {lang: "vajra", level: 5}
+set b clone(a)
+b.level = 6
+say "clone: ${a.level} vs ${b.level} · int: ${int('42') + 8}"
+
+// stats + path + env
+set data [12, 15, 11, 18, 20, 14, 16]
+say "mean:        " + str(stats.mean(data))
+say "median:      " + str(stats.median(data))
+say "stddev:      " + str(round(stats.stddev(data), 2))
+say "90th pct:    " + str(stats.percentile(data, 90))
+say "correlation: " + str(stats.correlation([1, 2, 3, 4], [2, 4, 5, 8]))
+say "path:        " + path.join("docs", "api", "..", "index.html")
+say "ext:         " + path.extname("report.csv")
+say "env arg:     " + str(env.args())
+
+// server routes can be tested in the browser with app.handle (no sockets)
+set app server.create()
+app.get("/api/hello/:name", with req => server.json({ hello: req.params.name, q: req.query.q }))
+set r server.handle(app, { method: "GET", path: "/api/hello/Purav?q=5" })
+say "api:         " + r.status + " " + r.body
+</script>
+<script type="text/vajra" id="ex-stats" data-label="📊 Stats & data report (v5)">
+// stats.vj — CSV + stats + comprehensions
+set raw """
+name,team,score,hours
+Purav,Core,92,34
+Asha,Core,88,29
+Ravi,Design,79,21
+Meera,Design,95,38
+Kabir,Core,84,26
+"""
+
+set data csv.records(raw)
+set scores [num(row.score) for row in data]
+set hours [num(row.hours) for row in data]
+
+say "students:     ${len(data)}"
+say "mean score:   ${round(stats.mean(scores), 2)}"
+say "median score: ${stats.median(scores)}"
+say "best score:   ${stats.max(scores)}"
+say "std dev:      ${round(stats.stddev(scores), 2)}"
+say "90th pct:     ${stats.percentile(scores, 90)}"
+say "corr score~hours: ${round(stats.correlation(scores, hours), 2)}"
+say "top (90+):    " + str([row.name for row in data if num(row.score) >= 90])
+
+set teams {}
+for row in data
+  set team row.team
+  if team in teams
+    teams[team].push(num(row.score))
+  otherwise
+    teams[team] = [num(row.score)]
+  end
+end
+for team, marks in teams.items()
+  say "  ${team}: ${len(marks)} people, average ${round(stats.mean(marks), 1)}"
+end
+</script>
 <script type="text/vajra" id="ex-site" data-label="🌐 Premium website (web builders)">
 // site.vj — a complete website, without writing a single HTML tag
 set brand "Nova ⚡"
@@ -233,7 +394,7 @@ set year 2026
 set features [
   { title: "Scope Guard", text: "Network calls only reach authorized targets — declare scope first." },
   { title: "Safe HTML", text: "web.p and web.card escape every value, so XSS has no way in." },
-  { title: "Huge Stdlib", text: "90+ built-ins: classes, modules, lambdas, math, hash, crypto, csv, regex, url, date, text." }
+  { title: "Huge Stdlib", text: "100+ built-ins: classes + inheritance, modules, stats, server, db, math, crypto, csv, regex, url, date, text." }
 ]
 
 set cards []
@@ -241,18 +402,18 @@ for f in features
   push(cards, web.card(f.title, web.p(f.text)))
 end
 
-set page web.page("Nova — built with Vajra", web.nav(
+set page web.page("Nova — built with Vajra 5.0", web.nav(
   brand,
   web.link("Features", "#features") + " " + web.link("Docs", "/docs") + " " + web.link("GitHub", "https://github.com/ramdularpandit516-sudo/vajra")
 ) + web.hero(
-  "Vajra 4.0 launch",
+  "Vajra 5.0 launch",
   "Build fast. Stay secure.",
   "This page was generated by ${brand} — not a single HTML tag written by hand.",
   web.button("Get Started", "/start") + " " + web.button("Docs", "/docs", "ghost")
 ) + web.stats([
-  { label: "Keywords", value: "20+" },
-  { label: "Built-ins", value: "90+" },
-  { label: "Templates", value: "10" },
+  { label: "Built-ins", value: "100+" },
+  { label: "Modules", value: "21" },
+  { label: "Templates", value: "12" },
   { label: "Install steps", value: "0" }
 ]) + web.heading("Everything built in", 2) + web.grid(cards) + web.heading("Try Vajra in your browser", 2) + web.code("""
   // This code block is pure literal text — ${} stays untouched
@@ -260,9 +421,9 @@ set page web.page("Nova — built with Vajra", web.nav(
   if name is "Purav"
     say "Hello ${name}!"
   end
-""") + web.heading("Features", 2) + web.table(
+""") + web.heading("What's new in 5.0", 2) + web.table(
   ["Feature", "Value"],
-  [["File extension", ".vj"], ["Classes & modules", "Yes"], ["Built-ins", "90+"], ["Install", "Zero (browser)"]]
+  [["Class inheritance", "extends + super"], ["Comprehensions", "[n * n for n in nums]"], ["API server", "server.create()"], ["SQLite", "db.open()"], ["Stats", "mean, median, stddev, percentile"]]
 ) + web.note("Tip: add your own CSS — web.page('Title', body, 'h1{color:gold}')") + web.stack(
   web.p("Form example — use it on your own page:"),
   web.form("/api/feedback", web.stack(
@@ -275,6 +436,29 @@ set page web.page("Nova — built with Vajra", web.nav(
 
 show page
 </script>
+<script type="text/vajra" id="ex-files-main" data-group="files" data-name="main.vj" data-label="📦 Multi-file project (use modules)">
+// main.vj — ▶ active file is the entry point
+// lib/greet.vj is another file in this project (see the Files panel on the left)
+use "lib/greet.vj" as greet
+
+say greet.hello("Purav")
+say greet.shout("vajra 5.0 is multi-file")
+say greet.bye("Purav")
+</script>
+<script type="text/vajra" id="ex-files-greet" data-group="files" data-name="lib/greet.vj">
+// lib/greet.vj — a reusable module loaded with: use "lib/greet.vj" as greet
+task hello with name = "world"
+  give "Hello, " + name + "!"
+end
+
+task shout with text
+  give text.upper() + "!"
+end
+
+task bye with name
+  give "Goodbye, " + name + " — see you soon!"
+end
+</script>
 
 <script id="vajra-engine">/*__VAJRA_ENGINE__*/</script>
 <script>
@@ -283,25 +467,38 @@ window.__VAJRA_ENGINE_SOURCE = document.getElementById('vajra-engine').textConte
 <script>
 (function () {
   'use strict';
-  var EXAMPLES = {};
+  var EXAMPLES = {}, EXAMPLE_ORDER = [], GROUPS = {};
   Array.prototype.forEach.call(document.querySelectorAll('script[type="text/vajra"]'), function (el) {
     var id = el.id.replace(/^ex-/, '');
-    EXAMPLES[id] = { label: el.getAttribute('data-label') || id, code: el.textContent.replace(/^\n/, '') };
+    var code = el.textContent.replace(/^\n/, '');
+    var group = el.getAttribute('data-group');
+    if (group) {
+      if (!GROUPS[group]) {
+        GROUPS[group] = { label: el.getAttribute('data-label') || group, files: [] };
+        EXAMPLE_ORDER.push(group);
+      }
+      GROUPS[group].files.push({ name: el.getAttribute('data-name') || (id + '.vj'), code: code });
+    } else {
+      EXAMPLES[id] = { label: el.getAttribute('data-label') || id, files: [{ name: id + '.vj', code: code }] };
+      EXAMPLE_ORDER.push(id);
+    }
   });
+  Object.keys(GROUPS).forEach(function (g) { EXAMPLES[g] = GROUPS[g]; });
+
   var $ = function (id) { return document.getElementById(id); };
   var codeEl = $('code'), linesEl = $('lines'), outputEl = $('output'), statusEl = $('status');
   var runBtn = $('runBtn'), clearBtn = $('clearBtn'), openBtn = $('openBtn'), fileInput = $('fileInput');
-  var buildBtn = $('buildBtn'), exSel = $('examples'), fileNameEl = $('fileName');
+  var buildBtn = $('buildBtn'), shareBtn = $('shareBtn'), exSel = $('examples'), fileNameEl = $('fileName');
+  var fileNameInput = $('fileNameInput'), fileListEl = $('fileList'), fileCountEl = $('fileCount'), addFileBtn = $('addFileBtn');
   var prevTab = $('prevTab'), previewWrap = $('previewWrap'), previewFrame = $('preview'), drop = $('drop');
   var tabBtns = Array.prototype.slice.call(document.querySelectorAll('.tab'));
-  var busy = false, lastPreview = null, currentName = 'untitled';
+  var busy = false, lastPreview = null;
+  var STORE_KEY = 'vajra-runner-project-v5';
   var PLACEHOLDER = '<!DOCTYPE html><html><body style="font-family:system-ui,Segoe UI,sans-serif;padding:34px;color:#64748b;background:#fff;line-height:1.6"><h3 style="color:#0f172a;margin:0 0 8px">🌐 Preview</h3><p>No preview yet. Add <b>show web.page(...)</b> to your script — the website will render here in a sandbox.</p></body></html>';
 
-  Object.keys(EXAMPLES).forEach(function (k) {
-    var o = document.createElement('option');
-    o.value = k; o.textContent = EXAMPLES[k].label; exSel.appendChild(o);
-  });
+  var project = { files: [{ name: 'main.vj', code: '' }], active: 0 };
 
+  function activeFile() { return project.files[project.active] || project.files[0]; }
   function syncLines() {
     var n = codeEl.value.split('\n').length, s = '';
     for (var i = 1; i <= n; i++) s += i + '\n';
@@ -313,13 +510,133 @@ window.__VAJRA_ENGINE_SOURCE = document.getElementById('vajra-engine').textConte
     if (name === 'prev') { outputEl.classList.add('hidden'); previewWrap.classList.remove('hidden'); if (!lastPreview) previewFrame.srcdoc = PLACEHOLDER; }
     else { previewWrap.classList.add('hidden'); outputEl.classList.remove('hidden'); }
   }
+  function sanitizeName(raw) {
+    var n = String(raw == null ? '' : raw).trim().replace(/\\/g, '/').replace(/^\.\//, '').replace(/^\/+/, '').replace(/[^A-Za-z0-9_.\-\/]/g, '-').replace(/\/{2,}/g, '/');
+    if (!n) n = 'untitled.vj';
+    var base = n.split('/').pop();
+    if (base.indexOf('.') < 0) n += '.vj';
+    return n;
+  }
+  function uniqueName(name, ignoreIdx) {
+    var files = project.files, taken = {};
+    files.forEach(function (f, i) { if (i !== ignoreIdx) taken[f.name] = true; });
+    if (!taken[name]) return name;
+    var dot = name.lastIndexOf('.');
+    var stem = dot > name.lastIndexOf('/') ? name.slice(0, dot) : name;
+    var ext = dot > name.lastIndexOf('/') ? name.slice(dot) : '';
+    var k = 2;
+    while (taken[stem + '-' + k + ext]) k++;
+    return stem + '-' + k + ext;
+  }
+  function saveProject() { try { localStorage.setItem(STORE_KEY, JSON.stringify(project)); } catch (e) {} }
+  function cleanLoadedProject(obj) {
+    if (!obj || !Array.isArray(obj.files) || !obj.files.length) return null;
+    var files = [];
+    for (var i = 0; i < obj.files.length && i < 60; i++) {
+      var f = obj.files[i];
+      if (!f || typeof f.name !== 'string' || typeof f.code !== 'string') return null;
+      files.push({ name: sanitizeName(f.name), code: f.code });
+    }
+    var names = {}, used = [];
+    files.forEach(function (f) {
+      var n = f.name, k = 2, dot = n.lastIndexOf('.'), stem = dot > 0 ? n.slice(0, dot) : n, ext = dot > 0 ? n.slice(dot) : '';
+      while (names[n]) { n = stem + '-' + k + ext; k++; }
+      names[n] = true; used.push({ name: n, code: f.code });
+    });
+    var active = typeof obj.active === 'number' ? obj.active : (typeof obj.a === 'number' ? obj.a : 0);
+    if (!(active >= 0 && active < used.length)) active = 0;
+    return { files: used, active: active };
+  }
+  function renderFiles() {
+    fileListEl.innerHTML = '';
+    fileCountEl.textContent = String(project.files.length);
+    project.files.forEach(function (f, i) {
+      var row = document.createElement('div');
+      row.className = 'fitem' + (i === project.active ? ' active' : '');
+      row.title = i === project.active ? f.name + ' (entry file — runs when you click Run)' : f.name + ' — click to edit';
+      var dot = document.createElement('span'); dot.className = 'entry-dot'; dot.textContent = i === project.active ? '▶' : '';
+      var nm = document.createElement('span'); nm.className = 'fname-txt'; nm.textContent = f.name;
+      row.appendChild(dot); row.appendChild(nm);
+      row.addEventListener('click', function () { selectFile(i); });
+      if (project.files.length > 1) {
+        var del = document.createElement('button');
+        del.className = 'fdel'; del.type = 'button'; del.textContent = '×'; del.title = 'Remove ' + f.name;
+        del.addEventListener('click', function (e) { e.stopPropagation(); deleteFile(i); });
+        row.appendChild(del);
+      }
+      fileListEl.appendChild(row);
+    });
+    var af = activeFile();
+    fileNameEl.textContent = project.files.length > 1 ? (project.files.length + ' files · ▶ ' + af.name) : (af.name + ' (entry)');
+  }
+  function loadActiveIntoEditor() {
+    var f = activeFile();
+    codeEl.value = f.code;
+    fileNameInput.value = f.name;
+    syncLines();
+    renderFiles();
+  }
+  function selectFile(i) {
+    if (i === project.active || i < 0 || i >= project.files.length) return;
+    project.active = i;
+    loadActiveIntoEditor();
+    saveProject();
+  }
+  function addFile() {
+    var existing = {};
+    project.files.forEach(function (f) { existing[f.name] = true; });
+    var name = 'untitled.vj', k = 2;
+    while (existing[name]) { name = 'untitled-' + k + '.vj'; k++; }
+    project.files.push({ name: name, code: '// ' + name + ' — another project file\n// Import it from ' + activeFile().name + ' with: use "' + name + '" as m\n' });
+    project.active = project.files.length - 1;
+    loadActiveIntoEditor();
+    saveProject();
+    codeEl.focus();
+  }
+  function deleteFile(i) {
+    if (project.files.length <= 1) return;
+    project.files.splice(i, 1);
+    if (project.active >= project.files.length) project.active = project.files.length - 1;
+    else if (i < project.active) project.active--;
+    loadActiveIntoEditor();
+    saveProject();
+  }
+  function renameActiveFromInput() {
+    var f = activeFile();
+    var next = uniqueName(sanitizeName(fileNameInput.value), project.active);
+    f.name = next;
+    fileNameInput.value = next;
+    renderFiles();
+    saveProject();
+  }
+  function setProject(list, activeIdx) {
+    project = cleanLoadedProject({ files: list, active: typeof activeIdx === 'number' ? activeIdx : 0 }) || { files: [{ name: 'main.vj', code: '' }], active: 0 };
+    loadActiveIntoEditor();
+    saveProject();
+  }
+  function loadExample(key, autoRun) {
+    var ex = EXAMPLES[key];
+    if (!ex) return;
+    var files = ex.files.map(function (f) { return { name: f.name, code: f.code }; });
+    var active = 0;
+    for (var i = 0; i < files.length; i++) if (files[i].name === 'main.vj') { active = i; break; }
+    project = { files: files, active: active };
+    exSel.value = key;
+    loadActiveIntoEditor();
+    saveProject();
+    showTab('out');
+    if (autoRun !== false) runCode();
+  }
+
   async function runCode() {
     if (busy) return;
     busy = true; runBtn.disabled = true;
     setStatus('Running…', 'busy');
     var t0 = performance.now(), res, captured = null;
+    var filesMap = {};
+    project.files.forEach(function (f, i) { if (i !== project.active) filesMap[f.name] = f.code; });
     try {
-      res = await Vajra.run(codeEl.value, { maxSteps: 2000000, onPreview: function (h) { captured = h; } });
+      res = await Vajra.run(codeEl.value, { files: filesMap, maxSteps: 2000000, onPreview: function (h) { captured = h; } });
     } catch (e) {
       res = { output: [], preview: null, error: { message: String((e && e.message) || e), line: null } };
     }
@@ -338,57 +655,133 @@ window.__VAJRA_ENGINE_SOURCE = document.getElementById('vajra-engine').textConte
     }
     setStatus((res.error ? 'Error' : 'Done') + ' · ' + ms + ' ms', res.error ? 'err' : 'ok');
     busy = false; runBtn.disabled = false;
-    try { localStorage.setItem('vajra-runner-code', codeEl.value); } catch (e) {}
-  }
-  function loadSource(text, name, autoRun) {
-    codeEl.value = text;
-    if (name) { currentName = name.replace(/\.vj$/i, ''); fileNameEl.textContent = name; }
-    syncLines();
-    try { localStorage.setItem('vajra-runner-code', text); } catch (e) {}
-    if (autoRun !== false) runCode();
+    saveProject();
   }
 
+  // ---- share links (#p=<base64url of project JSON>)
+  function encodeProject() {
+    var json = JSON.stringify({ v: 5, files: project.files, a: project.active });
+    var bytes = new TextEncoder().encode(json), bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function decodeProject(str) {
+    try {
+      var b64 = String(str).replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4) b64 += '=';
+      var bin = atob(b64), bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      var obj = JSON.parse(new TextDecoder().decode(bytes));
+      return cleanLoadedProject(obj);
+    } catch (e) { return null; }
+  }
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return fallbackCopy(text); });
+    }
+    return Promise.resolve(fallbackCopy(text));
+  }
+  function fallbackCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      var ok = document.execCommand('copy');
+      ta.remove();
+      return ok;
+    } catch (e) { return false; }
+  }
+  shareBtn.addEventListener('click', function () {
+    var hash = 'p=' + encodeProject();
+    try { history.replaceState(null, '', '#' + hash); } catch (e) { location.hash = hash; }
+    var url = location.href.split('#')[0] + '#' + hash;
+    copyText(url).then(function (ok) {
+      setStatus(ok ? 'Share link copied ✓' : 'Share link is in the URL ✓', 'ok');
+    });
+  });
+
+  // ---- events
   runBtn.addEventListener('click', runCode);
-  clearBtn.addEventListener('click', function () { loadSource('', 'untitled.vj', false); showTab('out'); outputEl.textContent = '// Cleared — write some code and click Run.'; setStatus('Ready'); codeEl.focus(); });
+  clearBtn.addEventListener('click', function () {
+    var f = activeFile();
+    f.code = ''; codeEl.value = ''; syncLines(); saveProject();
+    showTab('out'); outputEl.textContent = '// Cleared — write some code and click Run.'; setStatus('Ready'); codeEl.focus();
+  });
   tabBtns.forEach(function (b) { b.addEventListener('click', function () { showTab(b.dataset.tab); }); });
-  codeEl.addEventListener('input', function () { syncLines(); try { localStorage.setItem('vajra-runner-code', codeEl.value); } catch (e) {} });
+  codeEl.addEventListener('input', function () {
+    activeFile().code = codeEl.value;
+    syncLines();
+    saveProject();
+  });
   codeEl.addEventListener('scroll', function () { linesEl.scrollTop = codeEl.scrollTop; });
   codeEl.addEventListener('keydown', function (e) {
-    if (e.key === 'Tab') { e.preventDefault(); var s = codeEl.selectionStart, en = codeEl.selectionEnd; codeEl.value = codeEl.value.slice(0, s) + '  ' + codeEl.value.slice(en); codeEl.selectionStart = codeEl.selectionEnd = s + 2; }
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      var s = codeEl.selectionStart, en = codeEl.selectionEnd;
+      codeEl.value = codeEl.value.slice(0, s) + '  ' + codeEl.value.slice(en);
+      codeEl.selectionStart = codeEl.selectionEnd = s + 2;
+      activeFile().code = codeEl.value; saveProject();
+    }
   });
+  fileNameInput.addEventListener('change', renameActiveFromInput);
+  fileNameInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); fileNameInput.blur(); } });
+  addFileBtn.addEventListener('click', addFile);
   document.addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); runCode(); } });
-  exSel.addEventListener('change', function () { var ex = EXAMPLES[exSel.value]; if (ex) loadSource(ex.code, exSel.value + '.vj', true); });
+  exSel.addEventListener('change', function () {
+    var key = exSel.value;
+    if (key && EXAMPLES[key]) loadExample(key, true);
+  });
 
   openBtn.addEventListener('click', function () { fileInput.value = ''; fileInput.click(); });
   fileInput.addEventListener('change', function () {
-    var f = fileInput.files && fileInput.files[0];
-    if (!f) return;
-    var reader = new FileReader();
-    reader.onload = function () { loadSource(String(reader.result), f.name, true); };
-    reader.readAsText(f);
+    var files = Array.prototype.slice.call(fileInput.files || []);
+    if (files.length) readDroppedFiles(files);
   });
 
-  // drag & drop anywhere
+  function readDroppedFiles(list) {
+    var picked = list.filter(function (f) { return /\.(vj|txt)$/i.test(f.name) || !f.type || f.type.indexOf('text/') === 0; });
+    if (!picked.length) picked = list;
+    if (!picked.length || picked.length > 60) return;
+    var results = new Array(picked.length), remaining = picked.length;
+    picked.forEach(function (f, idx) {
+      var reader = new FileReader();
+      reader.onload = function () {
+        results[idx] = { name: sanitizeName(f.webkitRelativePath || f.name), code: String(reader.result) };
+        if (--remaining === 0) {
+          var active = 0;
+          for (var i = 0; i < results.length; i++) if (/(^|\/)main\.vj$/i.test(results[i].name)) { active = i; break; }
+          setProject(results, active);
+          exSel.value = '';
+          showTab('out');
+          runCode();
+        }
+      };
+      reader.onerror = function () { if (--remaining === 0 && results.filter(Boolean).length) { setProject(results.filter(Boolean), 0); runCode(); } };
+      reader.readAsText(f);
+    });
+  }
+
+  // drag & drop anywhere (one or many files)
   var dragDepth = 0;
   window.addEventListener('dragenter', function (e) { e.preventDefault(); dragDepth++; drop.classList.add('on'); });
   window.addEventListener('dragover', function (e) { e.preventDefault(); });
   window.addEventListener('dragleave', function (e) { dragDepth--; if (dragDepth <= 0) { dragDepth = 0; drop.classList.remove('on'); } });
   window.addEventListener('drop', function (e) {
     e.preventDefault(); dragDepth = 0; drop.classList.remove('on');
-    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-    if (!f) return;
-    var reader = new FileReader();
-    reader.onload = function () { loadSource(String(reader.result), f.name, true); };
-    reader.readAsText(f);
+    var files = Array.prototype.slice.call((e.dataTransfer && e.dataTransfer.files) || []);
+    if (files.length) readDroppedFiles(files);
   });
 
   buildBtn.addEventListener('click', function () {
     try {
-      var html = Vajra.standaloneHtml(codeEl.value, { title: currentName || 'vajra-app' });
+      var filesMap = {};
+      project.files.forEach(function (f, i) { if (i !== project.active) filesMap[f.name] = f.code; });
+      var name = activeFile().name.replace(/^.*\//, '').replace(/\.vj$/i, '') || 'vajra-app';
+      var html = Vajra.standaloneHtml(codeEl.value, { title: name, files: filesMap });
       var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
       var url = URL.createObjectURL(blob);
       var a = document.createElement('a');
-      a.href = url; a.download = (currentName || 'vajra-app') + '.html';
+      a.href = url; a.download = name + '.html';
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
       setStatus('HTML downloaded ✓', 'ok');
@@ -397,13 +790,26 @@ window.__VAJRA_ENGINE_SOURCE = document.getElementById('vajra-engine').textConte
     }
   });
 
-  // boot
+  // ---- boot: share link > saved project > default example
+  var ph = document.createElement('option'); ph.value = ''; ph.textContent = '✏️ My project (edited)'; exSel.appendChild(ph);
+  EXAMPLE_ORDER.forEach(function (k) {
+    var o = document.createElement('option');
+    o.value = k; o.textContent = EXAMPLES[k].label; exSel.appendChild(o);
+  });
+  var fromHash = null;
+  if (location.hash.indexOf('#p=') === 0) fromHash = decodeProject(location.hash.slice(3));
   var saved = null;
-  try { saved = localStorage.getItem('vajra-runner-code'); } catch (e) {}
-  if (saved) { codeEl.value = saved; exSel.value = 'hello'; currentName = 'untitled'; }
-  else { codeEl.value = EXAMPLES.tour.code; exSel.value = 'tour'; currentName = 'tour'; fileNameEl.textContent = 'tour.vj'; }
-  syncLines();
-  runCode();
+  try { saved = cleanLoadedProject(JSON.parse(localStorage.getItem(STORE_KEY) || 'null')); } catch (e) {}
+  if (fromHash) {
+    project = fromHash; exSel.value = '';
+    loadActiveIntoEditor(); saveProject(); runCode();
+  } else if (saved) {
+    project = saved; exSel.value = '';
+    loadActiveIntoEditor(); runCode();
+  } else {
+    loadExample(EXAMPLES.v5 ? 'v5' : EXAMPLE_ORDER[0], false);
+    runCode();
+  }
 })();
 </script>
 </body>
