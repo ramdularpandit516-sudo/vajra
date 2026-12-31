@@ -1,4 +1,4 @@
-/*! Vajra v1.0.0 — sentence-simple, hacker-grade scripting language.
+/*! Vajra v2.0.0 — sentence-simple, huge & hacker-grade scripting language.
  *  Works in the browser (window.Vajra) and in Node.js (node vajra.js run app.vj).
  *  For authorized security testing, CTF and learning only.
  */
