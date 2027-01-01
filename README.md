@@ -11,9 +11,10 @@ Vajra is a real interpreted programming language — its own lexer, parser, AST 
 - **Full-stack websites:** `node vajra.js new shop --fullstack` scaffolds an in-memory API, frontend page and tests; `server.create()` + routes + `app.static("public")` + `app.serve(3000)` + `db.open()` SQLite for real data.
 - **Authorized security toolkit (5.1):** `sec.identify / crack / xorHex / unxorHex / rot13 / ports / headerAudit` — all scope-guarded, for your own labs, CTFs and authorized tests only.
 - **Stdlib (5.0+):** `stats`, `server`, `db` (SQLite via Node 22.5+), `env`, `path`, class inheritance + `super`, comprehensions, pair loops, `format()`, `clone()`, `int()`.
-- **Course (5.1):** a complete free course — **11 modules, 67 lessons, exercises and 11 projects** — at https://ramdularpandit516-sudo.github.io/vajra/course.html, plus **4 code-generated video lessons** (particle motion graphics + Gemini voiceover + real runnable code) at https://ramdularpandit516-sudo.github.io/vajra/videos.html. Add more videos any time in `course/videos/` + `course/videos.js`.
+- **Course (5.1):** a complete free course — **11 modules, 67 lessons, exercises, 11 projects and 11 must-pass module tests** — at https://ramdularpandit516-sudo.github.io/vajra/course.html. Pass every module test (5 random questions from a bank of 8, shuffled options, 4/5 to pass, 20s cooldown after a failed attempt) to unlock the **official Certificate of Completion signed by founder Purav Raj** — preview it at https://ramdularpandit516-sudo.github.io/vajra/certificate.html or in the course. **4 code-generated video lessons** (particle motion graphics + voiceover + real runnable code) are at https://ramdularpandit516-sudo.github.io/vajra/videos.html. Add more videos any time in `course/videos/` + `course/videos.js`.
 
-- 🎓 **Free complete course:** https://ramdularpandit516-sudo.github.io/vajra/course.html
+- 🎓 **Free complete course (with must-pass tests):** https://ramdularpandit516-sudo.github.io/vajra/course.html
+- 🏅 **Official certificate (signed by founder Purav Raj):** https://ramdularpandit516-sudo.github.io/vajra/certificate.html
 - 🎬 **Video lessons (particle gallery):** https://ramdularpandit516-sudo.github.io/vajra/videos.html
 - ⚡ **Live site + Playground + Docs:** https://ramdularpandit516-sudo.github.io/vajra/
 - ▶ **Multi-file Browser Runner (zero install):** https://ramdularpandit516-sudo.github.io/vajra/runner.html
@@ -648,7 +649,11 @@ say sec.rot13("Vajra")                                   // "Iine n"
 
 ### The free complete course
 
-[`course.html`](https://ramdularpandit516-sudo.github.io/vajra/course.html) — 11 modules, 67 lessons, exercises with solutions, 11 projects, cheat sheet and a progress tracker saved in your browser. Every example has **▶ Run in Runner**. **4 code-generated video lessons** (particles + voiceover, covering all 11 modules) are live in the [particle video gallery](https://ramdularpandit516-sudo.github.io/vajra/videos.html) and inside their modules; more can be added any time in `course/videos/` + `course/videos.js` ([prompts to make more](course/VIDEO_PROMPTS.md)) and appear automatically in the matching module.
+[`course.html`](https://ramdularpandit516-sudo.github.io/vajra/course.html) — 11 modules, 67 lessons, exercises with solutions, 11 projects, cheat sheet and a progress tracker saved in your browser. Every example has **▶ Run in Runner**.
+
+**Must-pass module tests (anti-cheat):** every module ends with a test that draws **5 random questions from a bank of 8** and **shuffles the options**. You need **4/5 (80%)** to pass; a failed attempt starts a **20-second cooldown** and gives you a fresh random test. There is no manual "Mark complete" button and no shortcut — a module only counts as complete when its test is passed. The question bank is not stored as plain text in the page, quiz text cannot be copied or selected while a test is open, and answers are only revealed after you submit. Passing all 11 module tests unlocks the **official Certificate of Completion signed by founder Purav Raj**, shown on the [`certificate page`](https://ramdularpandit516-sudo.github.io/vajra/certificate.html) and inside the course — type your name, preview it live, and download a 1600×1132 PNG or print/save it as PDF. Progress, test results and your certificate record are stored locally in your browser.
+
+**Video lessons:** **4 code-generated video lessons** (particles + voiceover, covering all 11 modules) are live in the [particle video gallery](https://ramdularpandit516-sudo.github.io/vajra/videos.html) and inside their modules; more can be added any time in `course/videos/` + `course/videos.js` ([prompts to make more](course/VIDEO_PROMPTS.md)) and appear automatically in the matching module.
 
 ---
 

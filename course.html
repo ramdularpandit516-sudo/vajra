@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vajra Course 🎓 — complete free course from zero to animation, 3D and full-stack (.vj)</title>
-<meta name="description" content="Complete free Vajra course: 11 modules, 67 lessons, exercises and projects covering basics, functions, collections, classes, testing, data tables, charts, 2D &amp; cartoon &amp; 3D animation with WebM recording, full-stack websites and authorized security labs.">
+<title>Vajra Course 🎓 — free programming course with tests &amp; official certificate (.vj)</title>
+<meta name="description" content="Complete free Vajra programming course in English: 11 modules, 67 lessons, 11 must-pass module tests, exercises and projects, plus an official certificate of completion signed by founder Purav Raj. Covers basics, functions, collections, classes, testing, data tables, charts, 2D &amp; cartoon &amp; 3D animation, full-stack websites and authorized security labs.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
 <style>
 
@@ -151,6 +151,77 @@ h1{font-size:clamp(34px,5.6vw,64px);line-height:1.05;letter-spacing:-.04em;font-
 .foot a{color:var(--text);text-decoration:none;font-weight:600}
 .foot a:hover{text-decoration:underline}
 .muted{color:var(--muted);font-size:14.5px}
+.modstatus{font-size:11.5px;font-weight:750;border:1px solid var(--line2);border-radius:999px;padding:6px 11px;color:var(--muted);background:rgba(255,255,255,.03);white-space:nowrap}
+.modstatus.ok{color:#a7f3d0;border-color:rgba(52,211,153,.5);background:rgba(52,211,153,.12)}
+.testbtn{border:1px solid rgba(124,92,255,.55);background:rgba(124,92,255,.16);color:#e4dfff;border-radius:10px;padding:8px 13px;font:inherit;font-size:12.5px;font-weight:750;cursor:pointer;transition:all .15s}
+.testbtn:hover{background:rgba(124,92,255,.3)}
+.testbtn.passed{background:rgba(52,211,153,.15);border-color:rgba(52,211,153,.55);color:#a7f3d0}
+.modtest{margin-top:16px;border:1px solid rgba(124,92,255,.4);background:linear-gradient(180deg,rgba(124,92,255,.12),rgba(124,92,255,.035));border-radius:16px;padding:18px;scroll-margin-top:86px}
+.mt-head{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.mt-title{font-weight:800;font-size:15.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mt-badge{font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#fde68a;border:1px solid rgba(251,191,36,.4);background:rgba(251,191,36,.1);padding:2px 8px;border-radius:999px}
+.mt-badge.ok{color:#a7f3d0;border-color:rgba(52,211,153,.5);background:rgba(52,211,153,.14)}
+.mt-attempts{font-size:12px;color:var(--muted)}
+.mt-desc{font-size:13.3px;color:#b9c6e0;margin-bottom:11px}
+.mt-desc b{color:#e9eefc}
+.mt-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.mt-start{padding:10px 18px;font-size:13.5px}
+.mt-start[disabled]{opacity:.55;cursor:not-allowed}
+.quiz-status{font-size:12.5px;color:var(--muted)}
+.mt-result{margin-top:12px;border-radius:12px;padding:12px 14px;font-size:13.8px;border:1px solid var(--line2);background:rgba(255,255,255,.035);line-height:1.6}
+.mt-result.pass{border-color:rgba(52,211,153,.5);background:rgba(52,211,153,.12);color:#b9f6dc}
+.mt-result.fail{border-color:rgba(248,113,113,.5);background:rgba(248,113,113,.1);color:#fecaca}
+.mt-result b{color:#fff}
+.quiz{margin-top:6px;user-select:none;-webkit-user-select:none}
+.qitem{border:1px solid var(--line);border-radius:12px;padding:13px 14px;background:rgba(7,11,22,.68);margin-top:11px}
+.qtext{font-weight:650;font-size:14.5px;line-height:1.55}
+.qnum{font:700 11px var(--mono);color:var(--brand2);background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.25);padding:1px 6px;border-radius:6px;margin-right:7px}
+.qcode{margin:9px 0 2px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:#080c19;overflow-x:auto;font:12.8px/1.6 var(--mono);color:#dbe4ff;white-space:pre}
+.qopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.qopt{display:flex;gap:8px;align-items:flex-start;text-align:left;width:100%;border:1px solid var(--line2);background:rgba(255,255,255,.035);color:var(--text);border-radius:10px;padding:9px 11px;font:inherit;font-size:13.3px;line-height:1.45;cursor:pointer;white-space:pre-line;transition:border-color .15s,background .15s}
+.qopt:hover:not([disabled]){border-color:rgba(124,92,255,.7);background:rgba(124,92,255,.1)}
+.qopt .letter{flex:0 0 auto;width:20px;height:20px;border-radius:6px;display:grid;place-items:center;font:700 11px var(--mono);background:rgba(255,255,255,.07);color:#c7d2fe}
+.qopt.sel{border-color:rgba(124,92,255,.85);background:rgba(124,92,255,.18)}
+.qopt.correct{border-color:rgba(52,211,153,.7);background:rgba(52,211,153,.15)}
+.qopt.correct .letter{background:rgba(52,211,153,.3);color:#d1fae5}
+.qopt.wrong{border-color:rgba(248,113,113,.65);background:rgba(248,113,113,.12)}
+.qopt.wrong .letter{background:rgba(248,113,113,.3);color:#fee2e2}
+.qopt[disabled]{cursor:default}
+.qfb{margin-top:9px;font-size:12.8px;color:var(--muted);border-left:2px solid var(--line2);padding-left:10px;line-height:1.55}
+.qfb.ok{border-color:var(--ok);color:#a7f3d0}
+.qfb.bad{border-color:var(--err);color:#fecaca}
+.mt-submit{padding:10px 18px;font-size:13.5px}
+.allpass{border:1px solid rgba(52,211,153,.5);background:rgba(52,211,153,.12);color:#c8f7e4;border-radius:14px;padding:12px 16px;font-size:14px;margin-bottom:16px;text-align:center}
+.allpass a{color:#fff;font-weight:700}
+.cert-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(280px,.6fr);gap:20px;align-items:start}
+.cert-frame{border:1px solid var(--line2);border-radius:18px;overflow:hidden;background:#060b18;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.cert-frame img,.cert-frame canvas{display:block;width:100%;height:auto}
+.cert-previewnote{font-size:12.5px;color:var(--muted);margin-top:9px;text-align:center}
+.cert-side{border:1px solid var(--line);border-radius:18px;padding:20px;background:var(--panel)}
+.cert-side h3{font-size:17.5px;margin-bottom:8px;letter-spacing:-.01em}
+.cert-desc{font-size:13.5px;color:#b9c6e0;margin-bottom:12px}
+.cert-list{list-style:none;display:flex;flex-direction:column;gap:8px;margin:10px 0 14px}
+.cert-list li{display:flex;gap:8px;align-items:flex-start;font-size:13.2px;color:#cbd5ec;line-height:1.45}
+.cert-list .ck{color:var(--ok);font-weight:800;flex:0 0 auto}
+.cert-list .ck.pending{color:var(--muted)}
+.cert-progress{margin:12px 0 14px}
+.cert-status{font-size:12.5px;color:var(--muted);margin-top:7px}
+.cert-locked{padding:14px;border:1px dashed rgba(255,255,255,.22);border-radius:12px;background:rgba(255,255,255,.022);font-size:13.3px;color:var(--muted);line-height:1.6}
+.cert-locked b{color:var(--text)}
+.cert-unlocked{padding:14px;border:1px solid rgba(52,211,153,.4);border-radius:12px;background:rgba(52,211,153,.07)}
+.cert-form{display:flex;flex-direction:column;gap:9px}
+.cert-form label{font-size:11.5px;font-weight:750;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+.cert-form input{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line2);background:#070d1c;color:var(--text);font:inherit;font-size:14px}
+.cert-form input:focus{outline:2px solid rgba(124,92,255,.65);border-color:transparent}
+.cert-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
+.cert-actions .btn{padding:10px 14px;font-size:13px}
+.cert-actions .btn[disabled]{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.cert-id{font-size:12.5px;color:var(--muted)}
+.cert-id b{font-family:var(--mono);color:#f0d18a;font-weight:700}
+.cert-msg{font-size:12.5px;min-height:18px;color:#a7f3d0}
+.cert-note{font-size:12px;color:var(--muted);line-height:1.55}
+.cert-note a{color:#a5b4fc;font-weight:650}
+@media(max-width:860px){.cert-grid{grid-template-columns:1fr}.qopts{grid-template-columns:1fr}}
 @media(max-width:720px){.stats{grid-template-columns:repeat(2,1fr)}.nav-links{gap:12px;font-size:13px}.module{padding:18px}.modactions{width:100%}}
 
 </style>
@@ -161,8 +232,9 @@ h1{font-size:clamp(34px,5.6vw,64px);line-height:1.05;letter-spacing:-.04em;font-
 <nav class="nav-links">
 <a href="#modules">Modules</a>
 <a href="#projects">Projects</a>
+<a href="#certificate">🏅 Certificate</a>
+<a href="certificate.html">Certificate page</a>
 <a href="videos.html">🎬 Videos</a>
-<a href="#videos">Video lessons</a>
 <a href="#cheatsheet">Cheat sheet</a>
 <a href="runner.html">Runner</a>
 <a href="index.html">Home</a>
@@ -172,9 +244,10 @@ h1{font-size:clamp(34px,5.6vw,64px);line-height:1.05;letter-spacing:-.04em;font-
 <section class="hero wrap">
 <div class="kicker">🎓 Free Complete Course · Vajra 5.1 “Tagra”</div>
 <h1>Learn Vajra from zero to <span class="grad">animation, 3D &amp; full-stack</span></h1>
-<p class="lead">11 modules, 67 hands-on lessons, exercises with solutions and 11 real projects. Every code example can be run right in your browser — no install, no signup, 100% free. 4 code-generated video lessons (particles + voiceover) are live — and more are added to each module over time.</p>
+<p class="lead">11 modules, 67 hands-on lessons, exercises with solutions and 11 real projects — plus a <b>must-pass test on every module</b>. Pass all 11 tests to earn your <b>official certificate signed by founder Purav Raj</b>. Every code example runs right in your browser — no install, no signup, 100% free. 4 code-generated video lessons are live too.</p>
 <div class="cta">
 <a class="btn primary" href="#m0">🚀 Start Module 0</a>
+<a class="btn ghost" href="#certificate">🏅 See the certificate</a>
 <a class="btn ghost" href="runner.html" target="_blank" rel="noopener">▶ Open the Runner</a>
 <a class="btn ghost" href="index.html#playground">⚡ Playground</a>
 <a class="btn ghost" href="index.html#install">⬇ Install / VS Code</a>
@@ -184,18 +257,18 @@ h1{font-size:clamp(34px,5.6vw,64px);line-height:1.05;letter-spacing:-.04em;font-
 <div class="stat"><b>11</b><span>modules</span></div>
 <div class="stat"><b>67</b><span>lessons</span></div>
 <div class="stat"><b>11</b><span>projects</span></div>
-<div class="stat"><b>100%</b><span>free · runs in browser</span></div>
+<div class="stat"><b>11</b><span>module tests + certificate</span></div>
 </div>
 <div class="progress-card">
-<div class="progress-top"><span>Your course progress</span><span id="progText">0 / 0 modules</span></div>
+<div class="progress-top"><span>Your course progress</span><span id="progText">0 / 0 module tests passed</span></div>
 <div class="progress-track"><div class="progress-fill" id="progFill"></div></div>
-<div class="progress-note"><span>Mark each module complete as you go — progress is saved in this browser.</span><button class="linkbtn" id="resetProg" type="button">Reset progress</button></div>
+<div class="progress-note"><span>Each module counts as complete only when you pass its test (4/5 or higher). Progress is saved in this browser.</span><button class="linkbtn" id="resetProg" type="button">Reset progress</button></div>
 </div>
 </section>
 <section class="wrap" style="padding-bottom:8px"><div class="chips"><a class="chip" data-chip="m0" href="#m0"><span class="chipcheck">○</span><b>0</b> Getting Started</a><a class="chip" data-chip="m1" href="#m1"><span class="chipcheck">○</span><b>1</b> Variables, Values &amp; Strings</a><a class="chip" data-chip="m2" href="#m2"><span class="chipcheck">○</span><b>2</b> Logic, Conditions &amp; Loops</a><a class="chip" data-chip="m3" href="#m3"><span class="chipcheck">○</span><b>3</b> Tasks, Lambdas &amp; Recursion</a><a class="chip" data-chip="m4" href="#m4"><span class="chipcheck">○</span><b>4</b> Lists &amp; Maps</a><a class="chip" data-chip="m5" href="#m5"><span class="chipcheck">○</span><b>5</b> Classes, Inheritance &amp; Modules</a><a class="chip" data-chip="m6" href="#m6"><span class="chipcheck">○</span><b>6</b> Errors, Tests &amp; the CLI</a><a class="chip" data-chip="m7" href="#m7"><span class="chipcheck">○</span><b>7</b> Data: table, stats &amp; charts</a><a class="chip" data-chip="m8" href="#m8"><span class="chipcheck">○</span><b>8</b> Animation, Cartoon &amp; 3D</a><a class="chip" data-chip="m9" href="#m9"><span class="chipcheck">○</span><b>9</b> Full-Stack Websites</a><a class="chip" data-chip="m10" href="#m10"><span class="chipcheck">○</span><b>10</b> Authorized Security Labs</a></div></section>
 <section class="wrap section" id="modules">
-<div class="sec-head"><div class="kicker">Curriculum</div><h2>11 modules · 67 lessons · step by step</h2><p>Work through the modules in order. Each lesson has an explanation, runnable code, an exercise with a hidden solution and a project to build your portfolio.</p></div>
-<section class="module" id="m0"><div class="modhead"><div class="modicon">🚀</div><div class="modtitles"><div class="modkicker">Module 0 · Beginner · 25 min</div><h2>Getting Started</h2><p class="modtag">Meet Vajra, run your first program in 30 seconds, and set up the tools you need.</p></div><div class="modactions"><button class="donebtn" type="button" data-module="m0">Mark complete</button><button class="expandbtn" type="button" data-target="m0">Expand all</button></div></div><div class="meta"><span>📚 4 lessons</span><span>🎯 1 exercise with solution</span><span>🏆 1 project</span></div><div class="video-slot" data-video="m0"><div class="video-empty"><span class="ve-ico">🎬</span><b>Video lesson coming soon</b><span>Text lessons and runnable code below work right now. Recorded videos will appear here automatically.</span></div></div><div class="lessons"><details class="lesson" id="m0-l1" open><summary><span class="lnum">0.1</span><span class="ltitle">What is Vajra?</span><span class="chev">▾</span></summary><div class="lbody"><div class="prose"><p><b>Vajra</b> is an English-first programming language saved in <code>.vj</code> files. It reads like short sentences, so beginners can start fast, but it carries serious power: websites, APIs, databases, data tables, charts, 2D + cartoon + 3D animation, and an authorized security-lab toolkit.</p>
+<div class="sec-head"><div class="kicker">Curriculum</div><h2>11 modules · 67 lessons · 11 must-pass tests</h2><p>Work through the modules in order. Each lesson has an explanation, runnable code, an exercise with a hidden solution and a project for your portfolio. At the end of every module, pass its test (4/5 or higher) to complete it — pass all 11 tests to unlock your official certificate.</p></div>
+<section class="module" id="m0"><div class="modhead"><div class="modicon">🚀</div><div class="modtitles"><div class="modkicker">Module 0 · Beginner · 25 min</div><h2>Getting Started</h2><p class="modtag">Meet Vajra, run your first program in 30 seconds, and set up the tools you need.</p></div><div class="modactions"><span class="modstatus" data-status="m0">Test pending</span><button class="testbtn" type="button" data-module="m0">🧪 Take module test</button><button class="expandbtn" type="button" data-target="m0">Expand all</button></div></div><div class="meta"><span>📚 4 lessons</span><span>🧪 1 module test · must pass</span><span>🎯 1 exercise with solution</span><span>🏆 1 project</span></div><div class="video-slot" data-video="m0"><div class="video-empty"><span class="ve-ico">🎬</span><b>Video lesson coming soon</b><span>Text lessons and runnable code below work right now. Recorded videos will appear here automatically.</span></div></div><div class="lessons"><details class="lesson" id="m0-l1" open><summary><span class="lnum">0.1</span><span class="ltitle">What is Vajra?</span><span class="chev">▾</span></summary><div class="lbody"><div class="prose"><p><b>Vajra</b> is an English-first programming language saved in <code>.vj</code> files. It reads like short sentences, so beginners can start fast, but it carries serious power: websites, APIs, databases, data tables, charts, 2D + cartoon + 3D animation, and an authorized security-lab toolkit.</p>
 <p>You can run Vajra in three places — all with the same engine:</p>
 <ul><li><b>Browser</b> — the <a href="index.html#playground">Playground</a> on the home page and the multi-file <a href="runner.html">Runner</a> (zero install).</li>
 <li><b>VS Code</b> — install the Vajra extension (.vsix) and press <b>▶ Run</b>.</li>
@@ -228,7 +301,7 @@ say &quot;Welcome to the ${course} course (${year})&quot;
 say &quot;Your name has &quot; + str(len(student)) + &quot; letters&quot;</code></pre></div></div></details></div><div class="exercise"><div class="exhead">🧩 Exercise <span class="pill-mini">try it yourself</span></div><p>Run the first-lesson hello program in the Runner, then change it so it prints your own name and your favourite number on two lines.</p><details class="hint"><summary>💡 Hint</summary><p>Edit inside the quotes, then press ▶ Run. Use two separate say statements.</p></details><details class="solution"><summary>✅ Show solution</summary><div class="codewrap"><div class="codebar"><span class="codefile">solution.vj <em>vajra</em></span><div class="codeactions"><a class="codebtn run" href="runner.html#p=eyJ2IjogNSwgImZpbGVzIjogW3sibmFtZSI6ICJtYWluLnZqIiwgImNvZGUiOiAibGV0IG5hbWUgPSBcIllvdXIgTmFtZVwiXG5sZXQgbHVja3kgPSA3XG5zYXkgXCJIaSwgSSBhbSBcIiArIG5hbWVcbnNheSBcIk15IGx1Y2t5IG51bWJlciBpcyBcIiArIHN0cihsdWNreSkifV0sICJhIjogMH0" target="_blank" rel="noopener">▶ Run in Runner</a><button class="codebtn copy" type="button">⧉ Copy</button></div></div><pre><code>let name = &quot;Your Name&quot;
 let lucky = 7
 say &quot;Hi, I am &quot; + name
-say &quot;My lucky number is &quot; + str(lucky)</code></pre></div></details></div><div class="project"><div class="prhead">🏆 Module 0 project</div><h3>Hello, Vajra! Profile card</h3><p>Write a program that stores a name, age, city and hobby in variables and prints a small profile card with lines, using string templates.</p><div class="prtip">Tip: build it in the Runner, save the files, and test with <code>assert</code> before moving on.</div></div></section><section class="module" id="m1"><div class="modhead"><div class="modicon">🔤</div><div class="modtitles"><div class="modkicker">Module 1 · Beginner · 40 min</div><h2>Variables, Values &amp; Strings</h2><p class="modtag">Store information, do maths, and build text like a pro.</p></div><div class="modactions"><button class="donebtn" type="button" data-module="m1">Mark complete</button><button class="expandbtn" type="button" data-target="m1">Expand all</button></div></div><div class="meta"><span>📚 6 lessons</span><span>🎯 1 exercise with solution</span><span>🏆 1 project</span></div><div class="video-slot" data-video="m1"><div class="video-empty"><span class="ve-ico">🎬</span><b>Video lesson coming soon</b><span>Text lessons and runnable code below work right now. Recorded videos will appear here automatically.</span></div></div><div class="lessons"><details class="lesson" id="m1-l1"><summary><span class="lnum">1.1</span><span class="ltitle">Variables: set, let, const</span><span class="chev">▾</span></summary><div class="lbody"><div class="prose"><p>A variable is a named box for a value. Create or update one with <code>set name 5</code> or <code>set name = 5</code>; in 5.1 you can also write Python-style <code>let</code>, <code>const</code> and <code>var</code>.</p>
+say &quot;My lucky number is &quot; + str(lucky)</code></pre></div></details></div><div class="project"><div class="prhead">🏆 Module 0 project</div><h3>Hello, Vajra! Profile card</h3><p>Write a program that stores a name, age, city and hobby in variables and prints a small profile card with lines, using string templates.</p><div class="prtip">Tip: build it in the Runner, save the files, and test with <code>assert</code> before moving on.</div></div><div class="modtest" id="m0-test" data-test="m0"><div class="mt-head"><div class="mt-title">🧪 Module 0 test <span class="mt-badge" data-test-badge="m0">Must pass</span></div><span class="mt-attempts" data-test-attempts="m0"></span></div><p class="mt-desc">This is a must-pass test: 5 random questions drawn from a bank of 8, with answer options shuffled on every attempt. Score <b>4/5 (80%) or higher</b> to complete Module 0. Passing all 11 module tests unlocks your official certificate signed by founder Purav Raj. A failed attempt starts a 20-second cooldown. No skipping — the module only counts as complete when you pass.</p><div class="mt-actions"><button class="btn primary mt-start" type="button" data-start="m0">Start test</button><span class="quiz-status" data-test-status="m0">Not passed yet — pass this test to complete Module 0.</span></div><div class="mt-result" data-test-result="m0" style="display:none"></div><div class="quiz" data-quiz="m0" style="display:none"></div></div></section><section class="module" id="m1"><div class="modhead"><div class="modicon">🔤</div><div class="modtitles"><div class="modkicker">Module 1 · Beginner · 40 min</div><h2>Variables, Values &amp; Strings</h2><p class="modtag">Store information, do maths, and build text like a pro.</p></div><div class="modactions"><span class="modstatus" data-status="m1">Test pending</span><button class="testbtn" type="button" data-module="m1">🧪 Take module test</button><button class="expandbtn" type="button" data-target="m1">Expand all</button></div></div><div class="meta"><span>📚 6 lessons</span><span>🧪 1 module test · must pass</span><span>🎯 1 exercise with solution</span><span>🏆 1 project</span></div><div class="video-slot" data-video="m1"><div class="video-empty"><span class="ve-ico">🎬</span><b>Video lesson coming soon</b><span>Text lessons and runnable code below work right now. Recorded videos will appear here automatically.</span></div></div><div class="lessons"><details class="lesson" id="m1-l1"><summary><span class="lnum">1.1</span><span class="ltitle">Variables: set, let, const</span><span class="chev">▾</span></summary><div class="lbody"><div class="prose"><p>A variable is a named box for a value. Create or update one with <code>set name 5</code> or <code>set name = 5</code>; in 5.1 you can also write Python-style <code>let</code>, <code>const</code> and <code>var</code>.</p>
 <ul><li><code>let x = 10</code> — friendly alias for <code>set x 10</code>.</li>
 <li><code>const pi = 3.14</code> — a value you should not change.</li>
 <li>Update with <code>x = x + 1</code> or shorthand <code>x += 1</code> (also <code>-= *= /= %=</code>).</li>
@@ -315,7 +388,7 @@ set parts = full.split(&quot; &quot;)
 set initials = parts[0][0] + &quot;. &quot; + parts[1][0] + &quot;.&quot;
 say &quot;Full name: &quot; + full
 say &quot;Initials:  &quot; + initials.upper()
-say &quot;Letters:   &quot; + str(len(full.replace(&quot; &quot;, &quot;&quot;)))</code></pre></div></details></div><div class="project"><div class="prhead">🏆 Module 1 project</div><h3>Tip &amp; bill calculator</h3><p>Build a bill splitter: given a bill amount, tip percentage and number of people, print the tip, total and each person&#x27;s share rounded to 2 decimals.</p><div class="prtip">Tip: build it in the Runner, save the files, and test with <code>assert</code> before moving on.</div></div></section><section class="module" id="m2"><div class="modhead"><div class="modicon">🔀</div><div class="modtitles"><div class="modkicker">Module 2 · Beginner · 45 min</div><h2>Logic, Conditions &amp; Loops</h2><p class="modtag">Make decisions and repeat work — the heart of every program.</p></div><div class="modactions"><button class="donebtn" type="button" data-module="m2">Mark complete</button><button class="expandbtn" type="button" data-target="m2">Expand all</button></div></div><div class="meta"><span>📚 6 lessons</span><span>🎯 1 exercise with solution</span><span>🏆 1 project</span></div><div class="video-slot" data-video="m2"><div class="video-empty"><span class="ve-ico">🎬</span><b>Video lesson coming soon</b><span>Text lessons and runnable code below work right now. Recorded videos will appear here automatically.</span></div></div><div class="lessons"><details class="lesson" id="m2-l1"><summary><span class="lnum">2.1</span><span class="ltitle">if / elif / else / end</span><span class="chev">▾</span></summary><div class="lbody"><div class="prose"><p>Conditionals choose a path:</p>
+say &quot;Letters:   &quot; + str(len(full.replace(&quot; &quot;, &quot;&quot;)))</code></pre></div></details></div><div class="project"><div class="prhead">🏆 Module 1 project</div><h3>Tip &amp; bill calculator</h3><p>Build a bill splitter: given a bill amount, tip percentage and number of people, print the tip, total and each person&#x27;s share rounded to 2 decimals.</p><div class="prtip">Tip: build it in the Runner, save the files, and test with <code>assert</code> before moving on.</div></div><div class="modtest" id="m1-test" data-test="m1"><div class="mt-head"><div class="mt-title">🧪 Module 1 test <span class="mt-badge" data-test-badge="m1">Must pass</span></div><span class="mt-attempts" data-test-attempts="m1"></span></div><p class="mt-desc">This is a must-pass test: 5 random questions drawn from a bank of 8, with answer options shuffled on every attempt. Score <b>4/5 (80%) or higher</b> to complete Module 1. Passing all 11 module tests unlocks your official certificate signed by founder Purav Raj. A failed attempt starts a 20-second cooldown. No skipping — the module only counts as complete when you pass.</p><div class="mt-actions"><button class="btn primary mt-start" type="button" data-start="m1">Start test</button><span class="quiz-status" data-test-status="m1">Not passed yet — pass this test to complete Module 1.</span></div><div class="mt-result" data-test-result="m1" style="display:none"></div><div class="quiz" data-quiz="m1" style="display:none"></div></div></section><section class="module" id="m2"><div class="modhead"><div class="modicon">🔀</div><div class="modtitles"><div class="modkicker">Module 2 · Beginner · 45 min</div><h2>Logic, Conditions &amp; Loops</h2><p class="modtag">Make decisions and repeat work — the heart of every program.</p></div><div class="modactions"><span class="modstatus" data-status="m2">Test pending</span><button class="testbtn" type="button" data-module="m2">🧪 Take module test</button><button class="expandbtn" type="button" data-target="m2">Expand all</button></div></div><div class="meta"><span>📚 6 lessons</span><span>🧪 1 module test · must pass</span><span>🎯 1 exercise with solution</span><span>🏆 1 project</span></div><div class="video-slot" data-video="m2"><div class="video-empty"><span class="ve-ico">🎬</span><b>Video lesson coming soon</b><span>Text lessons and runnable code below work right now. Recorded videos will appear here automatically.</span></div></div><div class="lessons"><details class="lesson" id="m2-l1"><summary><span class="lnum">2.1</span><span class="ltitle">if / elif / else / end</span><span class="chev">▾</span></summary><div class="lbody"><div class="prose"><p>Conditionals choose a path:</p>
 <pre class="mini">if condition then
   ...
 elif other condition
@@ -423,7 +496,7 @@ end</code></pre></div></div></details></div><div class="exercise"><div class="ex
   else
     say str(n)
   end
-end</code></pre></div></details></div><div class="project"><div class="prhead">🏆 Module 2 project</div><h3>Number guessing game</h3><p>Pick a secret number with random.int(1, 50), let the player guess in a while loop with “higher” / “lower” hints, count attempts, and stop when correct. (In the Runner, loop over a list of guesses to make it repeatable.)</p><div class="prtip">Tip: build it in the Runner, save the files, and test with <code>assert</code> before moving on.</div></div></section><section class="module" id="m3"><div class="modhead"><div class="modicon">🛠️</div><div class="modtitles"><div class="modkicker">Module 3 · Beginner · 45 min</div><h2>Tasks, Lambdas &amp; Recursion</h2><p class="modtag">Package your logic into reusable functions and pass them around.</p></div><div class="modactions"><button class="donebtn" type="button" data-module="m3">Mark complete</button><button class="expandbtn" type="button" data-target="m3">Expand all</button></div></div><div class="meta"><span>📚 6 lessons</span><span>🎯 1 exercise with solution</span><span>🏆 1 project</span></div><div class="video-slot" data-video="m3"><div class="video-empty"><span class="ve-ico">🎬</span><b>Video lesson coming soon</b><span>Text lessons and runnable code below work right now. Recorded videos will appear here automatically.</span></div></div><div class="lessons"><details class="lesson" id="m3-l1"><summary><span class="lnum">3.1</span><span class="ltitle">Tasks: reusable blocks</span><span class="chev">▾</span></summary><div class="lbody"><div class="prose"><p>A function in Vajra is a <b>task</b>. In 5.1 you can also write <code>def</code>, <code>fn</code> or <code>function</code>, and parameters with parentheses.</p>
+end</code></pre></div></details></div><div class="project"><div class="prhead">🏆 Module 2 project</div><h3>Number guessing game</h3><p>Pick a secret number with random.int(1, 50), let the player guess in a while loop with “higher” / “lower” hints, count attempts, and stop when correct. (In the Runner, loop over a list of guesses to make it repeatable.)</p><div class="prtip">Tip: build it in the Runner, save the files, and test with <code>assert</code> before moving on.</div></div><div class="modtest" id="m2-test" data-test="m2"><div class="mt-head"><div class="mt-title">🧪 Module 2 test <span class="mt-badge" data-test-badge="m2">Must pass</span></div><span class="mt-attempts" data-test-attempts="m2"></span></div><p class="mt-desc">This is a must-pass test: 5 random questions drawn from a bank of 8, with answer options shuffled on every attempt. Score <b>4/5 (80%) or higher</b> to complete Module 2. Passing all 11 module tests unlocks your official certificate signed by founder Purav Raj. A failed attempt starts a 20-second cooldown. No skipping — the module only counts as complete when you pass.</p><div class="mt-actions"><button class="btn primary mt-start" type="button" data-start="m2">Start test</button><span class="quiz-status" data-test-status="m2">Not passed yet — pass this test to complete Module 2.</span></div><div class="mt-result" data-test-result="m2" style="display:none"></div><div class="quiz" data-quiz="m2" style="display:none"></div></div></section><section class="module" id="m3"><div class="modhead"><div class="modicon">🛠️</div><div class="modtitles"><div class="modkicker">Module 3 · Beginner · 45 min</div><h2>Tasks, Lambdas &amp; Recursion</h2><p class="modtag">Package your logic into reusable functions and pass them around.</p></div><div class="modactions"><span class="modstatus" data-status="m3">Test pending</span><button class="testbtn" type="button" data-module="m3">🧪 Take module test</button><button class="expandbtn" type="button" data-target="m3">Expand all</button></div></div><div class="meta"><span>📚 6 lessons</span><span>🧪 1 module test · must pass</span><span>🎯 1 exercise with solution</span><span>🏆 1 project</span></div><div class="video-slot" data-video="m3"><div class="video-empty"><span class="ve-ico">🎬</span><b>Video lesson coming soon</b><span>Text lessons and runnable code below work right now. Recorded videos will appear here automatically.</span></div></div><div class="lessons"><details class="lesson" id="m3-l1"><summary><span class="lnum">3.1</span><span class="ltitle">Tasks: reusable blocks</span><span class="chev">▾</span></summary><div class="lbody"><div class="prose"><p>A function in Vajra is a <b>task</b>. In 5.1 you can also write <code>def</code>, <code>fn</code> or <code>function</code>, and parameters with parentheses.</p>
 <pre class="mini">task greet with name
   say "Hi " + name
 end
@@ -532,7 +605,7 @@ for n from 2 to 30
     primes.push(n)
   end
 end
-say &quot;primes: &quot; + str(primes)</code></pre></div></details></div><div class="project"><div class="prhead">🏆 Module 3 project</div><h3>Mini quiz engine</h3><p>Store 5 questions as a list of maps ({q, options, answer}). Write a task to ask/check one question against a given answer, score a list of answers, and print a friendly result summary.</p><div class="prtip">Tip: build it in the Runner, save the files, and test with <code>assert</code> before moving on.</div></div></section><section class="module" id="m4"><div class="modhead"><div class="modicon">📦</div><div class="modtitles"><div class="modkicker">Module 4 · Beginner · 45 min</div><h2>Lists &amp; Maps</h2><p class="modtag">Master the two collections you will use every single day.</p></div><div class="modactions"><button class="donebtn" type="button" data-module="m4">Mark complete</button><button class="expandbtn" type="button" data-target="m4">Expand all</button></div></div><div class="meta"><span>📚 6 lessons</span><span>🎯 1 exercise with solution</span><span>🏆 1 project</span></div><div class="video-slot" data-video="m4"><div class="video-empty"><span class="ve-ico">🎬</span><b>Video lesson coming soon</b><span>Text lessons and runnable code below work right now. Recorded videos will appear here automatically.</span></div></div><div class="lessons"><details class="lesson" id="m4-l1"><summary><span class="lnum">4.1</span><span class="ltitle">Lists in depth</span><span class="chev">▾</span></summary><div class="lbody"><div class="prose"><p>Lists hold ordered values. Access by index (starting at 0), update with <code>xs[0] = value</code>, slice with <code>xs[1:4]</code> (start included, end excluded).</p>
+say &quot;primes: &quot; + str(primes)</code></pre></div></details></div><div class="project"><div class="prhead">🏆 Module 3 project</div><h3>Mini quiz engine</h3><p>Store 5 questions as a list of maps ({q, options, answer}). Write a task to ask/check one question against a given answer, score a list of answers, and print a friendly result summary.</p><div class="prtip">Tip: build it in the Runner, save the files, and test with <code>assert</code> before moving on.</div></div><div class="modtest" id="m3-test" data-test="m3"><div class="mt-head"><div class="mt-title">🧪 Module 3 test <span class="mt-badge" data-test-badge="m3">Must pass</span></div><span class="mt-attempts" data-test-attempts="m3"></span></div><p class="mt-desc">This is a must-pass test: 5 random questions drawn from a bank of 8, with answer options shuffled on every attempt. Score <b>4/5 (80%) or higher</b> to complete Module 3. Passing all 11 module tests unlocks your official certificate signed by founder Purav Raj. A failed attempt starts a 20-second cooldown. No skipping — the module only counts as complete when you pass.</p><div class="mt-actions"><button class="btn primary mt-start" type="button" data-start="m3">Start test</button><span class="quiz-status" data-test-status="m3">Not passed yet — pass this test to complete Module 3.</span></div><div class="mt-result" data-test-result="m3" style="display:none"></div><div class="quiz" data-quiz="m3" style="display:none"></div></div></section><section class="module" id="m4"><div class="modhead"><div class="modicon">📦</div><div class="modtitles"><div class="modkicker">Module 4 · Beginner · 45 min</div><h2>Lists &amp; Maps</h2><p class="modtag">Master the two collections you will use every single day.</p></div><div class="modactions"><span class="modstatus" data-status="m4">Test pending</span><button class="testbtn" type="button" data-module="m4">🧪 Take module test</button><button class="expandbtn" type="button" data-target="m4">Expand all</button></div></div><div class="meta"><span>📚 6 lessons</span><span>🧪 1 module test · must pass</span><span>🎯 1 exercise with solution</span><span>🏆 1 project</span></div><div class="video-slot" data-video="m4"><div class="video-empty"><span class="ve-ico">🎬</span><b>Video lesson coming soon</b><span>Text lessons and runnable code below work right now. Recorded videos will appear here automatically.</span></div></div><div class="lessons"><details class="lesson" id="m4-l1"><summary><span class="lnum">4.1</span><span class="ltitle">Lists in depth</span><span class="chev">▾</span></summary><div class="lbody"><div class="prose"><p>Lists hold ordered values. Access by index (starting at 0), update with <code>xs[0] = value</code>, slice with <code>xs[1:4]</code> (start included, end excluded).</p>
 <p>Common methods: <code>push</code>, <code>pop</code>, <code>sort</code>, <code>reverse</code>, <code>join</code>, <code>contains</code>, <code>indexOf</code>, <code>unique</code>, <code>flatten</code>, <code>map</code>, <code>filter</code>, <code>reduce</code>.</p></div><div class="codewrap"><div class="codebar"><span class="codefile">main.vj <em>vajra</em></span><div class="codeactions"><a class="codebtn run" href="runner.html#p=eyJ2IjogNSwgImZpbGVzIjogW3sibmFtZSI6ICJtYWluLnZqIiwgImNvZGUiOiAic2V0IHhzID0gWzMwLCAxMCwgNTAsIDIwLCA0MF1cbnhzLnB1c2goNjApXG5zYXkgXCJsaXN0OiAgICAgIFwiICsgc3RyKHhzKVxuc2F5IFwiZmlyc3Q6ICAgICBcIiArIHN0cih4c1swXSlcbnNheSBcImxhc3Q6ICAgICAgXCIgKyBzdHIoeHNbeHMubGVuZ3RoIC0gMV0pXG5zYXkgXCJzbGljZSAxLTM6IFwiICsgc3RyKHhzWzE6NF0pXG54cy5zb3J0KClcbnNheSBcInNvcnRlZDogICAgXCIgKyBzdHIoeHMpXG5zYXkgXCJyZXZlcnNlZDogIFwiICsgc3RyKHhzLnJldmVyc2UoKSlcbnNheSBcInBvcHBlZDogICAgXCIgKyBzdHIoeHMucG9wKCkpXG5zYXkgXCJub3c6ICAgICAgIFwiICsgc3RyKHhzKSJ9XSwgImEiOiAwfQ" target="_blank" rel="noopener">▶ Run in Runner</a><button class="codebtn copy" type="button">⧉ Copy</button></div></div><pre><code>set xs = [30, 10, 50, 20, 40]
 xs.push(60)
 say &quot;list:      &quot; + str(xs)
@@ -633,7 +706,7 @@ for item in cart
 end
 say &quot;Grand total: ₹&quot; + str(grand)
 set top = sortBy(cart, with i =&gt; i.price * i.qty)[len(cart) - 1]
-say &quot;Biggest item: &quot; + top.name</code></pre></div></details></div><div class="project"><div class="prhead">🏆 Module 4 project</div><h3>Contacts manager</h3><p>Manage a list of contacts (list of maps with name, phone, email). Add search by name, add a contact, delete one, and export/import the whole list as JSON text.</p><div class="prtip">Tip: build it in the Runner, save the files, and test with <code>assert</code> before moving on.</div></div></section><section class="module" id="m5"><div class="modhead"><div class="modicon">🏗️</div><div class="modtitles"><div class="modkicker">Module 5 · Intermediate · 55 min</div><h2>Classes, Inheritance &amp; Modules</h2><p class="modtag">Model real-world things with classes and split big programs into files.</p></div><div class="modactions"><button class="donebtn" type="button" data-module="m5">Mark complete</button><button class="expandbtn" type="button" data-target="m5">Expand all</button></div></div><div class="meta"><span>📚 6 lessons</span><span>🎯 1 exercise with solution</span><span>🏆 1 project</span></div><div class="video-slot" data-video="m5"><div class="video-empty"><span class="ve-ico">🎬</span><b>Video lesson coming soon</b><span>Text lessons and runnable code below work right now. Recorded videos will appear here automatically.</span></div></div><div class="lessons"><details class="lesson" id="m5-l1"><summary><span class="lnum">5.1</span><span class="ltitle">Classes &amp; objects</span><span class="chev">▾</span></summary><div class="lbody"><div class="prose"><p>A class is a blueprint. Create an object with <code>new ClassName(args)</code>. Inside the class, <code>me</code> means “this object”.</p>
+say &quot;Biggest item: &quot; + top.name</code></pre></div></details></div><div class="project"><div class="prhead">🏆 Module 4 project</div><h3>Contacts manager</h3><p>Manage a list of contacts (list of maps with name, phone, email). Add search by name, add a contact, delete one, and export/import the whole list as JSON text.</p><div class="prtip">Tip: build it in the Runner, save the files, and test with <code>assert</code> before moving on.</div></div><div class="modtest" id="m4-test" data-test="m4"><div class="mt-head"><div class="mt-title">🧪 Module 4 test <span class="mt-badge" data-test-badge="m4">Must pass</span></div><span class="mt-attempts" data-test-attempts="m4"></span></div><p class="mt-desc">This is a must-pass test: 5 random questions drawn from a bank of 8, with answer options shuffled on every attempt. Score <b>4/5 (80%) or higher</b> to complete Module 4. Passing all 11 module tests unlocks your official certificate signed by founder Purav Raj. A failed attempt starts a 20-second cooldown. No skipping — the module only counts as complete when you pass.</p><div class="mt-actions"><button class="btn primary mt-start" type="button" data-start="m4">Start test</button><span class="quiz-status" data-test-status="m4">Not passed yet — pass this test to complete Module 4.</span></div><div class="mt-result" data-test-result="m4" style="display:none"></div><div class="quiz" data-quiz="m4" style="display:none"></div></div></section><section class="module" id="m5"><div class="modhead"><div class="modicon">🏗️</div><div class="modtitles"><div class="modkicker">Module 5 · Intermediate · 55 min</div><h2>Classes, Inheritance &amp; Modules</h2><p class="modtag">Model real-world things with classes and split big programs into files.</p></div><div class="modactions"><span class="modstatus" data-status="m5">Test pending</span><button class="testbtn" type="button" data-module="m5">🧪 Take module test</button><button class="expandbtn" type="button" data-target="m5">Expand all</button></div></div><div class="meta"><span>📚 6 lessons</span><span>🧪 1 module test · must pass</span><span>🎯 1 exercise with solution</span><span>🏆 1 project</span></div><div class="video-slot" data-video="m5"><div class="video-empty"><span class="ve-ico">🎬</span><b>Video lesson coming soon</b><span>Text lessons and runnable code below work right now. Recorded videos will appear here automatically.</span></div></div><div class="lessons"><details class="lesson" id="m5-l1"><summary><span class="lnum">5.1</span><span class="ltitle">Classes &amp; objects</span><span class="chev">▾</span></summary><div class="lbody"><div class="prose"><p>A class is a blueprint. Create an object with <code>new ClassName(args)</code>. Inside the class, <code>me</code> means “this object”.</p>
 <p>The constructor is a task named <code>init</code>. Fields declared in the class body (like <code>set count = 0</code>) are defaults for every object.</p></div><div class="codewrap"><div class="codebar"><span class="codefile">main.vj <em>vajra</em></span><div class="codeactions"><a class="codebtn run" href="runner.html#p=eyJ2IjogNSwgImZpbGVzIjogW3sibmFtZSI6ICJtYWluLnZqIiwgImNvZGUiOiAiY2xhc3MgQm9va1xuICBzZXQgcGFnZXMgPSAwXG4gIHNldCByZWFkID0gZmFsc2VcblxuICB0YXNrIGluaXQgd2l0aCB0aXRsZSwgYXV0aG9yLCBwYWdlc1xuICAgIG1lLnRpdGxlID0gdGl0bGVcbiAgICBtZS5hdXRob3IgPSBhdXRob3JcbiAgICBtZS5wYWdlcyA9IHBhZ2VzXG4gIGVuZFxuXG4gIHRhc2sgbWFya1JlYWRcbiAgICBtZS5yZWFkID0gdHJ1ZVxuICAgIGdpdmUgbWVcbiAgZW5kXG5cbiAgdGFzayBpbmZvXG4gICAgZ2l2ZSBtZS50aXRsZSArIFwiIGJ5IFwiICsgbWUuYXV0aG9yICsgXCIgKFwiICsgc3RyKG1lLnBhZ2VzKSArIFwiIHBhZ2VzKVwiXG4gIGVuZFxuZW5kXG5cbnNldCBiID0gbmV3IEJvb2soXCJWYWpyYSBHdWlkZVwiLCBcIlB1cmF2XCIsIDI0MClcbmIubWFya1JlYWQoKVxuc2F5IGIuaW5mbygpXG5zYXkgXCJyZWFkPyBcIiArIHN0cihiLnJlYWQpXG5zYXkgXCJ0eXBlOiBcIiArIHR5cGUoYikifV0sICJhIjogMH0" target="_blank" rel="noopener">▶ Run in Runner</a><button class="codebtn copy" type="button">⧉ Copy</button></div></div><pre><code>class Book
   set pages = 0
   set read = false
@@ -813,7 +886,7 @@ try
   acc.withdraw(999999)
 catch e
   say &quot;blocked: &quot; + e
-end</code></pre></div></details></div><div class="project"><div class="prhead">🏆 Module 5 project</div><h3>Library system</h3><p>Create Book and Library classes. Library keeps a list of books, supports addBook, findBook(title), borrowBook(title) (marks unavailable, refuses if already borrowed) and a summary report. Split the classes into a lib/ module and test them.</p><div class="prtip">Tip: build it in the Runner, save the files, and test with <code>assert</code> before moving on.</div></div></section><section class="module" id="m6"><div class="modhead"><div class="modicon">🧪</div><div class="modtitles"><div class="modkicker">Module 6 · Intermediate · 45 min</div><h2>Errors, Tests &amp; the CLI</h2><p class="modtag">Handle failure gracefully, prove your code works, and use the command line like a developer.</p></div><div class="modactions"><button class="donebtn" type="button" data-module="m6">Mark complete</button><button class="expandbtn" type="button" data-target="m6">Expand all</button></div></div><div class="meta"><span>📚 6 lessons</span><span>🎯 1 exercise with solution</span><span>🏆 1 project</span></div><div class="video-slot" data-video="m6"><div class="video-empty"><span class="ve-ico">🎬</span><b>Video lesson coming soon</b><span>Text lessons and runnable code below work right now. Recorded videos will appear here automatically.</span></div></div><div class="lessons"><details class="lesson" id="m6-l1"><summary><span class="lnum">6.1</span><span class="ltitle">Errors without fear: try / catch / finally</span><span class="chev">▾</span></summary><div class="lbody"><div class="prose"><p>When something can fail, wrap it in <code>try ... catch e ... end</code>. The <code>finally</code> block always runs (great for cleanup).</p>
+end</code></pre></div></details></div><div class="project"><div class="prhead">🏆 Module 5 project</div><h3>Library system</h3><p>Create Book and Library classes. Library keeps a list of books, supports addBook, findBook(title), borrowBook(title) (marks unavailable, refuses if already borrowed) and a summary report. Split the classes into a lib/ module and test them.</p><div class="prtip">Tip: build it in the Runner, save the files, and test with <code>assert</code> before moving on.</div></div><div class="modtest" id="m5-test" data-test="m5"><div class="mt-head"><div class="mt-title">🧪 Module 5 test <span class="mt-badge" data-test-badge="m5">Must pass</span></div><span class="mt-attempts" data-test-attempts="m5"></span></div><p class="mt-desc">This is a must-pass test: 5 random questions drawn from a bank of 8, with answer options shuffled on every attempt. Score <b>4/5 (80%) or higher</b> to complete Module 5. Passing all 11 module tests unlocks your official certificate signed by founder Purav Raj. A failed attempt starts a 20-second cooldown. No skipping — the module only counts as complete when you pass.</p><div class="mt-actions"><button class="btn primary mt-start" type="button" data-start="m5">Start test</button><span class="quiz-status" data-test-status="m5">Not passed yet — pass this test to complete Module 5.</span></div><div class="mt-result" data-test-result="m5" style="display:none"></div><div class="quiz" data-quiz="m5" style="display:none"></div></div></section><section class="module" id="m6"><div class="modhead"><div class="modicon">🧪</div><div class="modtitles"><div class="modkicker">Module 6 · Intermediate · 45 min</div><h2>Errors, Tests &amp; the CLI</h2><p class="modtag">Handle failure gracefully, prove your code works, and use the command line like a developer.</p></div><div class="modactions"><span class="modstatus" data-status="m6">Test pending</span><button class="testbtn" type="button" data-module="m6">🧪 Take module test</button><button class="expandbtn" type="button" data-target="m6">Expand all</button></div></div><div class="meta"><span>📚 6 lessons</span><span>🧪 1 module test · must pass</span><span>🎯 1 exercise with solution</span><span>🏆 1 project</span></div><div class="video-slot" data-video="m6"><div class="video-empty"><span class="ve-ico">🎬</span><b>Video lesson coming soon</b><span>Text lessons and runnable code below work right now. Recorded videos will appear here automatically.</span></div></div><div class="lessons"><details class="lesson" id="m6-l1"><summary><span class="lnum">6.1</span><span class="ltitle">Errors without fear: try / catch / finally</span><span class="chev">▾</span></summary><div class="lbody"><div class="prose"><p>When something can fail, wrap it in <code>try ... catch e ... end</code>. The <code>finally</code> block always runs (great for cleanup).</p>
 <p>Raise your own error with <code>throw "message"</code>. Caught errors are available in the <code>catch e</code> variable.</p></div><div class="codewrap"><div class="codebar"><span class="codefile">main.vj <em>vajra</em></span><div class="codeactions"><a class="codebtn run" href="runner.html#p=eyJ2IjogNSwgImZpbGVzIjogW3sibmFtZSI6ICJtYWluLnZqIiwgImNvZGUiOiAidGFzayBkaXZpZGUgd2l0aCBhLCBiXG4gIGlmIGIgaXMgMFxuICAgIHRocm93IFwiY2Fubm90IGRpdmlkZSBieSB6ZXJvXCJcbiAgZW5kXG4gIGdpdmUgYSAvIGJcbmVuZFxuXG50cnlcbiAgc2F5IFwiMTAgLyAyID0gXCIgKyBzdHIoZGl2aWRlKDEwLCAyKSlcbiAgc2F5IFwiMTAgLyAwID0gXCIgKyBzdHIoZGl2aWRlKDEwLCAwKSlcbmNhdGNoIGVcbiAgc2F5IFwiY2F1Z2h0IOKGkiBcIiArIGVcbmZpbmFsbHlcbiAgc2F5IFwiZG9uZSAoY2xlYW51cCBydW5zIGVpdGhlciB3YXkpXCJcbmVuZFxuXG50cnlcbiAgc2V0IGRhdGEgPSBqc29uLnBhcnNlKFwie2Jyb2tlblwiKVxuY2F0Y2ggZXJyXG4gIHNheSBcImJhZCBKU09OIGhhbmRsZWQgc2FmZWx5XCJcbmVuZCJ9XSwgImEiOiAwfQ" target="_blank" rel="noopener">▶ Run in Runner</a><button class="codebtn copy" type="button">⧉ Copy</button></div></div><pre><code>task divide with a, b
   if b is 0
     throw &quot;cannot divide by zero&quot;
@@ -917,7 +990,7 @@ catch e
   assert(e.contains(&quot;zero&quot;), &quot;error should mention zero&quot;)
 end
 assert(threw, &quot;dividing by zero must throw&quot;)
-say &quot;all tests passed ✅&quot;</code></pre></div></details></div><div class="project"><div class="prhead">🏆 Module 6 project</div><h3>Tested todo app</h3><p>Create a todo manager with tasks to add, complete, list and remove items, keeping a list of maps in memory. Write a separate *.test.vj file covering every function and run `node vajra.js test .`.</p><div class="prtip">Tip: build it in the Runner, save the files, and test with <code>assert</code> before moving on.</div></div></section><section class="module" id="m7"><div class="modhead"><div class="modicon">📊</div><div class="modtitles"><div class="modkicker">Module 7 · Intermediate · 60 min</div><h2>Data: table, stats &amp; charts</h2><p class="modtag">Load CSV data, filter and group it like a spreadsheet, then turn it into animated charts.</p></div><div class="modactions"><button class="donebtn" type="button" data-module="m7">Mark complete</button><button class="expandbtn" type="button" data-target="m7">Expand all</button></div></div><div class="meta"><span>📚 7 lessons</span><span>🎯 1 exercise with solution</span><span>🏆 1 project</span></div><div class="video-slot" data-video="m7"><div class="video-empty"><span class="ve-ico">🎬</span><b>Video lesson coming soon</b><span>Text lessons and runnable code below work right now. Recorded videos will appear here automatically.</span></div></div><div class="lessons"><details class="lesson" id="m7-l1"><summary><span class="lnum">7.1</span><span class="ltitle">Tables &amp; CSV</span><span class="chev">▾</span></summary><div class="lbody"><div class="prose"><p>The built-in <code>table</code> module gives you a DataFrame-lite. Build a table from a list of maps, from CSV text, or from a file (CLI):</p>
+say &quot;all tests passed ✅&quot;</code></pre></div></details></div><div class="project"><div class="prhead">🏆 Module 6 project</div><h3>Tested todo app</h3><p>Create a todo manager with tasks to add, complete, list and remove items, keeping a list of maps in memory. Write a separate *.test.vj file covering every function and run `node vajra.js test .`.</p><div class="prtip">Tip: build it in the Runner, save the files, and test with <code>assert</code> before moving on.</div></div><div class="modtest" id="m6-test" data-test="m6"><div class="mt-head"><div class="mt-title">🧪 Module 6 test <span class="mt-badge" data-test-badge="m6">Must pass</span></div><span class="mt-attempts" data-test-attempts="m6"></span></div><p class="mt-desc">This is a must-pass test: 5 random questions drawn from a bank of 8, with answer options shuffled on every attempt. Score <b>4/5 (80%) or higher</b> to complete Module 6. Passing all 11 module tests unlocks your official certificate signed by founder Purav Raj. A failed attempt starts a 20-second cooldown. No skipping — the module only counts as complete when you pass.</p><div class="mt-actions"><button class="btn primary mt-start" type="button" data-start="m6">Start test</button><span class="quiz-status" data-test-status="m6">Not passed yet — pass this test to complete Module 6.</span></div><div class="mt-result" data-test-result="m6" style="display:none"></div><div class="quiz" data-quiz="m6" style="display:none"></div></div></section><section class="module" id="m7"><div class="modhead"><div class="modicon">📊</div><div class="modtitles"><div class="modkicker">Module 7 · Intermediate · 60 min</div><h2>Data: table, stats &amp; charts</h2><p class="modtag">Load CSV data, filter and group it like a spreadsheet, then turn it into animated charts.</p></div><div class="modactions"><span class="modstatus" data-status="m7">Test pending</span><button class="testbtn" type="button" data-module="m7">🧪 Take module test</button><button class="expandbtn" type="button" data-target="m7">Expand all</button></div></div><div class="meta"><span>📚 7 lessons</span><span>🧪 1 module test · must pass</span><span>🎯 1 exercise with solution</span><span>🏆 1 project</span></div><div class="video-slot" data-video="m7"><div class="video-empty"><span class="ve-ico">🎬</span><b>Video lesson coming soon</b><span>Text lessons and runnable code below work right now. Recorded videos will appear here automatically.</span></div></div><div class="lessons"><details class="lesson" id="m7-l1"><summary><span class="lnum">7.1</span><span class="ltitle">Tables &amp; CSV</span><span class="chev">▾</span></summary><div class="lbody"><div class="prose"><p>The built-in <code>table</code> module gives you a DataFrame-lite. Build a table from a list of maps, from CSV text, or from a file (CLI):</p>
 <ul><li><code>table.from(rows)</code> — rows are maps <code>{name: "Asha", score: 90}</code></li>
 <li><code>table.csv(text)</code> — first line is the header; numeric cells are converted to numbers automatically</li>
 <li><code>table.read("data.csv")</code> — read a CSV file (CLI only)</li></ul>
@@ -1060,7 +1133,7 @@ for r in table.rows(teams)
   say r.team + &quot; avg: &quot; + str(round(r.score, 1))
 end
 
-show plot.bar(table.rows(teams), {labelKey: &quot;team&quot;, valueKey: &quot;score&quot;, title: &quot;Average by team&quot;, width: 680, height: 360})</code></pre></div></details></div><div class="project"><div class="prhead">🏆 Module 7 project</div><h3>Sales dashboard</h3><p>Turn a CSV of monthly sales (month, region, product, units, price) into a revenue column, group revenue by region and by month, compute totals/KPIs, and render a complete dashboard page with bar, line and donut charts.</p><div class="prtip">Tip: build it in the Runner, save the files, and test with <code>assert</code> before moving on.</div></div></section><section class="module" id="m8"><div class="modhead"><div class="modicon">🎬</div><div class="modtitles"><div class="modkicker">Module 8 · Intermediate · 70 min</div><h2>Animation, Cartoon &amp; 3D</h2><p class="modtag">Create real motion graphics: 2D scenes, cartoon characters and 3D worlds — then record them as WebM videos.</p></div><div class="modactions"><button class="donebtn" type="button" data-module="m8">Mark complete</button><button class="expandbtn" type="button" data-target="m8">Expand all</button></div></div><div class="meta"><span>📚 7 lessons</span><span>🎯 1 exercise with solution</span><span>🏆 1 project</span></div><div class="video-slot" data-video="m8"><div class="video-empty"><span class="ve-ico">🎬</span><b>Video lesson coming soon</b><span>Text lessons and runnable code below work right now. Recorded videos will appear here automatically.</span></div></div><div class="lessons"><details class="lesson" id="m8-l1"><summary><span class="lnum">8.1</span><span class="ltitle">Your first 2D animation</span><span class="chev">▾</span></summary><div class="lbody"><div class="prose"><p>Animation in Vajra is a timeline made of <b>elements</b> and <b>tracks</b>:</p>
+show plot.bar(table.rows(teams), {labelKey: &quot;team&quot;, valueKey: &quot;score&quot;, title: &quot;Average by team&quot;, width: 680, height: 360})</code></pre></div></details></div><div class="project"><div class="prhead">🏆 Module 7 project</div><h3>Sales dashboard</h3><p>Turn a CSV of monthly sales (month, region, product, units, price) into a revenue column, group revenue by region and by month, compute totals/KPIs, and render a complete dashboard page with bar, line and donut charts.</p><div class="prtip">Tip: build it in the Runner, save the files, and test with <code>assert</code> before moving on.</div></div><div class="modtest" id="m7-test" data-test="m7"><div class="mt-head"><div class="mt-title">🧪 Module 7 test <span class="mt-badge" data-test-badge="m7">Must pass</span></div><span class="mt-attempts" data-test-attempts="m7"></span></div><p class="mt-desc">This is a must-pass test: 5 random questions drawn from a bank of 8, with answer options shuffled on every attempt. Score <b>4/5 (80%) or higher</b> to complete Module 7. Passing all 11 module tests unlocks your official certificate signed by founder Purav Raj. A failed attempt starts a 20-second cooldown. No skipping — the module only counts as complete when you pass.</p><div class="mt-actions"><button class="btn primary mt-start" type="button" data-start="m7">Start test</button><span class="quiz-status" data-test-status="m7">Not passed yet — pass this test to complete Module 7.</span></div><div class="mt-result" data-test-result="m7" style="display:none"></div><div class="quiz" data-quiz="m7" style="display:none"></div></div></section><section class="module" id="m8"><div class="modhead"><div class="modicon">🎬</div><div class="modtitles"><div class="modkicker">Module 8 · Intermediate · 70 min</div><h2>Animation, Cartoon &amp; 3D</h2><p class="modtag">Create real motion graphics: 2D scenes, cartoon characters and 3D worlds — then record them as WebM videos.</p></div><div class="modactions"><span class="modstatus" data-status="m8">Test pending</span><button class="testbtn" type="button" data-module="m8">🧪 Take module test</button><button class="expandbtn" type="button" data-target="m8">Expand all</button></div></div><div class="meta"><span>📚 7 lessons</span><span>🧪 1 module test · must pass</span><span>🎯 1 exercise with solution</span><span>🏆 1 project</span></div><div class="video-slot" data-video="m8"><div class="video-empty"><span class="ve-ico">🎬</span><b>Video lesson coming soon</b><span>Text lessons and runnable code below work right now. Recorded videos will appear here automatically.</span></div></div><div class="lessons"><details class="lesson" id="m8-l1"><summary><span class="lnum">8.1</span><span class="ltitle">Your first 2D animation</span><span class="chev">▾</span></summary><div class="lbody"><div class="prose"><p>Animation in Vajra is a timeline made of <b>elements</b> and <b>tracks</b>:</p>
 <ol><li><code>anim.scene({w, h, duration, fps, gradient, title})</code> creates the stage.</li>
 <li>Shapes (<code>anim.rect</code>, <code>anim.circle</code>, <code>anim.text</code>, ...) are added with <code>s.add(el)</code>.</li>
 <li><code>s.animate(el, props, options)</code> moves/rotates/fades the element over time.</li>
@@ -1211,7 +1284,7 @@ set w anim3d.scene({w: 640, h: 360, duration: 3, grid: true, title: &quot;3D bon
 set b w.add(anim3d.box({x: 0, y: 0, z: 0, w: 110, h: 110, d: 110, color: &quot;#7c5cff&quot;}))
 w.animate(b, {ry: [0, 360]}, {duration: 3, ease: &quot;linear&quot;})
 w.animateCamera({zoom: 1.15}, {duration: 1.5, ease: &quot;inOutSine&quot;, yoyo: true, repeat: 1})
-show w</code></pre></div></details></div><div class="project"><div class="prhead">🏆 Module 8 project</div><h3>Animated logo + cartoon + 3D intro</h3><p>Produce three short videos with Vajra: (1) an animated title/logo card, (2) a cartoon scene with a character or mascot built from shapes, (3) a 3D product-style scene with boxes, spheres and camera motion. Record each as WebM and save the PNG posters.</p><div class="prtip">Tip: build it in the Runner, save the files, and test with <code>assert</code> before moving on.</div></div></section><section class="module" id="m9"><div class="modhead"><div class="modicon">🌐</div><div class="modtitles"><div class="modkicker">Module 9 · Intermediate · 75 min</div><h2>Full-Stack Websites</h2><p class="modtag">Build the frontend, the API and the database — all in Vajra.</p></div><div class="modactions"><button class="donebtn" type="button" data-module="m9">Mark complete</button><button class="expandbtn" type="button" data-target="m9">Expand all</button></div></div><div class="meta"><span>📚 7 lessons</span><span>🎯 1 exercise with solution</span><span>🏆 1 project</span></div><div class="video-slot" data-video="m9"><div class="video-empty"><span class="ve-ico">🎬</span><b>Video lesson coming soon</b><span>Text lessons and runnable code below work right now. Recorded videos will appear here automatically.</span></div></div><div class="lessons"><details class="lesson" id="m9-l1"><summary><span class="lnum">9.1</span><span class="ltitle">How full-stack works in Vajra</span><span class="chev">▾</span></summary><div class="lbody"><div class="prose"><p>A full-stack app has three layers, and Vajra handles all of them:</p>
+show w</code></pre></div></details></div><div class="project"><div class="prhead">🏆 Module 8 project</div><h3>Animated logo + cartoon + 3D intro</h3><p>Produce three short videos with Vajra: (1) an animated title/logo card, (2) a cartoon scene with a character or mascot built from shapes, (3) a 3D product-style scene with boxes, spheres and camera motion. Record each as WebM and save the PNG posters.</p><div class="prtip">Tip: build it in the Runner, save the files, and test with <code>assert</code> before moving on.</div></div><div class="modtest" id="m8-test" data-test="m8"><div class="mt-head"><div class="mt-title">🧪 Module 8 test <span class="mt-badge" data-test-badge="m8">Must pass</span></div><span class="mt-attempts" data-test-attempts="m8"></span></div><p class="mt-desc">This is a must-pass test: 5 random questions drawn from a bank of 8, with answer options shuffled on every attempt. Score <b>4/5 (80%) or higher</b> to complete Module 8. Passing all 11 module tests unlocks your official certificate signed by founder Purav Raj. A failed attempt starts a 20-second cooldown. No skipping — the module only counts as complete when you pass.</p><div class="mt-actions"><button class="btn primary mt-start" type="button" data-start="m8">Start test</button><span class="quiz-status" data-test-status="m8">Not passed yet — pass this test to complete Module 8.</span></div><div class="mt-result" data-test-result="m8" style="display:none"></div><div class="quiz" data-quiz="m8" style="display:none"></div></div></section><section class="module" id="m9"><div class="modhead"><div class="modicon">🌐</div><div class="modtitles"><div class="modkicker">Module 9 · Intermediate · 75 min</div><h2>Full-Stack Websites</h2><p class="modtag">Build the frontend, the API and the database — all in Vajra.</p></div><div class="modactions"><span class="modstatus" data-status="m9">Test pending</span><button class="testbtn" type="button" data-module="m9">🧪 Take module test</button><button class="expandbtn" type="button" data-target="m9">Expand all</button></div></div><div class="meta"><span>📚 7 lessons</span><span>🧪 1 module test · must pass</span><span>🎯 1 exercise with solution</span><span>🏆 1 project</span></div><div class="video-slot" data-video="m9"><div class="video-empty"><span class="ve-ico">🎬</span><b>Video lesson coming soon</b><span>Text lessons and runnable code below work right now. Recorded videos will appear here automatically.</span></div></div><div class="lessons"><details class="lesson" id="m9-l1"><summary><span class="lnum">9.1</span><span class="ltitle">How full-stack works in Vajra</span><span class="chev">▾</span></summary><div class="lbody"><div class="prose"><p>A full-stack app has three layers, and Vajra handles all of them:</p>
 <ol><li><b>Frontend</b> — HTML/CSS/JS pages the browser shows (built with <code>web.*</code> builders or static files).</li>
 <li><b>Backend</b> — a JSON API created with <code>server.create()</code> and routes like <code>app.get("/api/items", ...)</code>.</li>
 <li><b>Database</b> — SQLite through the <code>db</code> module (CLI), or in-memory lists for prototypes.</li></ol>
@@ -1431,7 +1504,7 @@ assert(r.status is 200, &quot;update should succeed&quot;)
 assert(json.parse(r.body).title is &quot;Vajra 5.1 Guide&quot;, &quot;title should change&quot;)
 assert(app.handle({method: &quot;PUT&quot;, path: &quot;/api/books/9&quot;, body: {title: &quot;x&quot;}}).status is 404, &quot;missing id → 404&quot;)
 assert(app.handle({method: &quot;PUT&quot;, path: &quot;/api/books/1&quot;, body: {}}).status is 400, &quot;missing title → 400&quot;)
-say &quot;PUT tests passed ✅&quot;</code></pre></div></details></div><div class="project"><div class="prhead">🏆 Module 9 project</div><h3>Shop API + frontend</h3><p>Build a complete product shop: SQLite (or in-memory) products table, REST API (list, get, create, update, delete, search), a frontend page that lists products and adds new ones with fetch(), plus a full API test suite run with `node vajra.js test .`.</p><div class="prtip">Tip: build it in the Runner, save the files, and test with <code>assert</code> before moving on.</div></div></section><section class="module" id="m10"><div class="modhead"><div class="modicon">🛡️</div><div class="modtitles"><div class="modkicker">Module 10 · Intermediate · 50 min</div><h2>Authorized Security Labs</h2><p class="modtag">Learn how security tooling works — safely, on your own systems and CTF labs only.</p></div><div class="modactions"><button class="donebtn" type="button" data-module="m10">Mark complete</button><button class="expandbtn" type="button" data-target="m10">Expand all</button></div></div><div class="meta"><span>📚 6 lessons</span><span>🎯 1 exercise with solution</span><span>🏆 1 project</span></div><div class="video-slot" data-video="m10"><div class="video-empty"><span class="ve-ico">🎬</span><b>Video lesson coming soon</b><span>Text lessons and runnable code below work right now. Recorded videos will appear here automatically.</span></div></div><div class="lessons"><details class="lesson" id="m10-l1"><summary><span class="lnum">10.1</span><span class="ltitle">Ethics first: the scope guard</span><span class="chev">▾</span></summary><div class="lbody"><div class="prose"><p>Vajra is built for <b>authorized</b> security learning: your own machines, localhost, home labs, CTF challenges and bug-bounty programs (within their rules).</p>
+say &quot;PUT tests passed ✅&quot;</code></pre></div></details></div><div class="project"><div class="prhead">🏆 Module 9 project</div><h3>Shop API + frontend</h3><p>Build a complete product shop: SQLite (or in-memory) products table, REST API (list, get, create, update, delete, search), a frontend page that lists products and adds new ones with fetch(), plus a full API test suite run with `node vajra.js test .`.</p><div class="prtip">Tip: build it in the Runner, save the files, and test with <code>assert</code> before moving on.</div></div><div class="modtest" id="m9-test" data-test="m9"><div class="mt-head"><div class="mt-title">🧪 Module 9 test <span class="mt-badge" data-test-badge="m9">Must pass</span></div><span class="mt-attempts" data-test-attempts="m9"></span></div><p class="mt-desc">This is a must-pass test: 5 random questions drawn from a bank of 8, with answer options shuffled on every attempt. Score <b>4/5 (80%) or higher</b> to complete Module 9. Passing all 11 module tests unlocks your official certificate signed by founder Purav Raj. A failed attempt starts a 20-second cooldown. No skipping — the module only counts as complete when you pass.</p><div class="mt-actions"><button class="btn primary mt-start" type="button" data-start="m9">Start test</button><span class="quiz-status" data-test-status="m9">Not passed yet — pass this test to complete Module 9.</span></div><div class="mt-result" data-test-result="m9" style="display:none"></div><div class="quiz" data-quiz="m9" style="display:none"></div></div></section><section class="module" id="m10"><div class="modhead"><div class="modicon">🛡️</div><div class="modtitles"><div class="modkicker">Module 10 · Intermediate · 50 min</div><h2>Authorized Security Labs</h2><p class="modtag">Learn how security tooling works — safely, on your own systems and CTF labs only.</p></div><div class="modactions"><span class="modstatus" data-status="m10">Test pending</span><button class="testbtn" type="button" data-module="m10">🧪 Take module test</button><button class="expandbtn" type="button" data-target="m10">Expand all</button></div></div><div class="meta"><span>📚 6 lessons</span><span>🧪 1 module test · must pass</span><span>🎯 1 exercise with solution</span><span>🏆 1 project</span></div><div class="video-slot" data-video="m10"><div class="video-empty"><span class="ve-ico">🎬</span><b>Video lesson coming soon</b><span>Text lessons and runnable code below work right now. Recorded videos will appear here automatically.</span></div></div><div class="lessons"><details class="lesson" id="m10-l1"><summary><span class="lnum">10.1</span><span class="ltitle">Ethics first: the scope guard</span><span class="chev">▾</span></summary><div class="lbody"><div class="prose"><p>Vajra is built for <b>authorized</b> security learning: your own machines, localhost, home labs, CTF challenges and bug-bounty programs (within their rules).</p>
 <p>Before any network call, Vajra requires a scope statement:</p>
 <pre class="mini">scope "localhost"
 scope "api.example.com"</pre>
@@ -1542,7 +1615,7 @@ say &quot;rot13: &quot; + sec.rot13(&quot;Gur erny frperg vf ibyq&quot;)
 
 set enc = sec.xorHex(&quot;My lab note&quot;, &quot;key123&quot;)
 say &quot;encrypted: &quot; + enc
-say &quot;decrypted: &quot; + sec.unxorHex(enc, &quot;key123&quot;)</code></pre></div></details></div><div class="project"><div class="prhead">🏆 Module 10 project</div><h3>Security lab report</h3><p>Write an authorized lab report page for your own localhost lab/app: scope statement, method checklist, hash/encoding challenge results with evidence, header audit summary and a findings table with severities and fixes. Render it to a shareable HTML page.</p><div class="prtip">Tip: build it in the Runner, save the files, and test with <code>assert</code> before moving on.</div></div></section>
+say &quot;decrypted: &quot; + sec.unxorHex(enc, &quot;key123&quot;)</code></pre></div></details></div><div class="project"><div class="prhead">🏆 Module 10 project</div><h3>Security lab report</h3><p>Write an authorized lab report page for your own localhost lab/app: scope statement, method checklist, hash/encoding challenge results with evidence, header audit summary and a findings table with severities and fixes. Render it to a shareable HTML page.</p><div class="prtip">Tip: build it in the Runner, save the files, and test with <code>assert</code> before moving on.</div></div><div class="modtest" id="m10-test" data-test="m10"><div class="mt-head"><div class="mt-title">🧪 Module 10 test <span class="mt-badge" data-test-badge="m10">Must pass</span></div><span class="mt-attempts" data-test-attempts="m10"></span></div><p class="mt-desc">This is a must-pass test: 5 random questions drawn from a bank of 8, with answer options shuffled on every attempt. Score <b>4/5 (80%) or higher</b> to complete Module 10. Passing all 11 module tests unlocks your official certificate signed by founder Purav Raj. A failed attempt starts a 20-second cooldown. No skipping — the module only counts as complete when you pass.</p><div class="mt-actions"><button class="btn primary mt-start" type="button" data-start="m10">Start test</button><span class="quiz-status" data-test-status="m10">Not passed yet — pass this test to complete Module 10.</span></div><div class="mt-result" data-test-result="m10" style="display:none"></div><div class="quiz" data-quiz="m10" style="display:none"></div></div></section>
 </section>
 <section class="wrap section" id="videos">
 <div class="sec-head"><div class="kicker">Video Lessons</div><h2>🎬 Video lessons</h2><p>4 code-generated video lessons with particle motion graphics and voiceover are live now — they also appear inside their modules automatically (m0, m1, m4, m7). New videos can be dropped in and will show up here too. Prefer a cinema-style view? Open the <a href="videos.html" style="color:#a5b4fc;font-weight:650">particle video gallery</a>.</p></div>
@@ -1551,6 +1624,47 @@ say &quot;decrypted: &quot; + sec.unxorHex(enc, &quot;key123&quot;)</code></pre>
 <section class="wrap section" id="projects">
 <div class="sec-head"><div class="kicker">Portfolio</div><h2>🏆 11 projects to build</h2><p>One project per module — by the end you will have a profile card, calculator, guessing game, quiz engine, contacts app, library system, tested todo app, sales dashboard, animated logo + cartoon + 3D intro, full-stack shop and a security lab report.</p></div>
 <div class="projects-grid"><a class="prcard" href="#m0"><span class="prmod">Module 0</span><h3>🏆 Hello, Vajra! Profile card</h3><p>Write a program that stores a name, age, city and hobby in variables and prints a small profile card with lines, using string templates.</p><span class="prlink">Go to module →</span></a><a class="prcard" href="#m1"><span class="prmod">Module 1</span><h3>🏆 Tip &amp; bill calculator</h3><p>Build a bill splitter: given a bill amount, tip percentage and number of people, print the tip, total and each person&#x27;s share rounded to 2 decimals.</p><span class="prlink">Go to module →</span></a><a class="prcard" href="#m2"><span class="prmod">Module 2</span><h3>🏆 Number guessing game</h3><p>Pick a secret number with random.int(1, 50), let the player guess in a while loop with “higher” / “lower” hints, count attempts, and stop when correct. (In the Runner, loop over a list of guesses to make it repeatable.)</p><span class="prlink">Go to module →</span></a><a class="prcard" href="#m3"><span class="prmod">Module 3</span><h3>🏆 Mini quiz engine</h3><p>Store 5 questions as a list of maps ({q, options, answer}). Write a task to ask/check one question against a given answer, score a list of answers, and print a friendly result summary.</p><span class="prlink">Go to module →</span></a><a class="prcard" href="#m4"><span class="prmod">Module 4</span><h3>🏆 Contacts manager</h3><p>Manage a list of contacts (list of maps with name, phone, email). Add search by name, add a contact, delete one, and export/import the whole list as JSON text.</p><span class="prlink">Go to module →</span></a><a class="prcard" href="#m5"><span class="prmod">Module 5</span><h3>🏆 Library system</h3><p>Create Book and Library classes. Library keeps a list of books, supports addBook, findBook(title), borrowBook(title) (marks unavailable, refuses if already borrowed) and a summary report. Split the classes into a lib/ module and test them.</p><span class="prlink">Go to module →</span></a><a class="prcard" href="#m6"><span class="prmod">Module 6</span><h3>🏆 Tested todo app</h3><p>Create a todo manager with tasks to add, complete, list and remove items, keeping a list of maps in memory. Write a separate *.test.vj file covering every function and run `node vajra.js test .`.</p><span class="prlink">Go to module →</span></a><a class="prcard" href="#m7"><span class="prmod">Module 7</span><h3>🏆 Sales dashboard</h3><p>Turn a CSV of monthly sales (month, region, product, units, price) into a revenue column, group revenue by region and by month, compute totals/KPIs, and render a complete dashboard page with bar, line and donut charts.</p><span class="prlink">Go to module →</span></a><a class="prcard" href="#m8"><span class="prmod">Module 8</span><h3>🏆 Animated logo + cartoon + 3D intro</h3><p>Produce three short videos with Vajra: (1) an animated title/logo card, (2) a cartoon scene with a character or mascot built from shapes, (3) a 3D product-style scene with boxes, spheres and camera motion. Record each as WebM and save the PNG posters.</p><span class="prlink">Go to module →</span></a><a class="prcard" href="#m9"><span class="prmod">Module 9</span><h3>🏆 Shop API + frontend</h3><p>Build a complete product shop: SQLite (or in-memory) products table, REST API (list, get, create, update, delete, search), a frontend page that lists products and adds new ones with fetch(), plus a full API test suite run with `node vajra.js test .`.</p><span class="prlink">Go to module →</span></a><a class="prcard" href="#m10"><span class="prmod">Module 10</span><h3>🏆 Security lab report</h3><p>Write an authorized lab report page for your own localhost lab/app: scope statement, method checklist, hash/encoding challenge results with evidence, header audit summary and a findings table with severities and fixes. Render it to a shareable HTML page.</p><span class="prlink">Go to module →</span></a></div>
+</section>
+<section class="wrap section" id="certificate">
+<div class="sec-head"><div class="kicker">Official Certificate</div><h2>🏅 Certificate of Completion — signed by founder Purav Raj</h2><p>Pass all 11 module tests and earn the official Vajra 5.1 certificate. It shows your name, course details, issue date, a unique certificate ID, the Vajra gold seal and the founder's signature — free, with no hidden fees.</p></div>
+<div class="allpass" id="allDoneBanner" style="display:none">🎉 You passed all 11 module tests — your official certificate is unlocked below! <a href="certificate.html">Open the certificate page ↗</a></div>
+<div class="cert-grid">
+<div>
+<div class="cert-frame">
+<img id="certSample" src="course/certificate/sample-certificate.png" alt="Sample Vajra certificate of completion with the signature of founder Purav Raj" loading="lazy">
+<canvas id="certCanvas" width="1600" height="1132" style="display:none" aria-label="Your personalised Vajra certificate of completion"></canvas>
+</div>
+<p class="cert-previewnote" id="certPreviewNote">Sample certificate — your name, issue date and unique certificate ID are added when you unlock it. Signed by founder Purav Raj.</p>
+</div>
+<aside class="cert-side">
+<h3>🏅 Your certificate</h3>
+<p class="cert-desc">This is what the official certificate looks like: a deep navy and gold design with a particle-network background, the Vajra seal, your name, course details, date issued, unique ID and the <b>signature of founder Purav Raj</b>.</p>
+<ul class="cert-list">
+<li><span class="ck">✓</span> 11 modules · 67 lessons · 11 projects included</li>
+<li><span class="ck">✓</span> Pass mark: 4/5 (80%) on every module test</li>
+<li><span class="ck">✓</span> Download as PNG or print / save as PDF</li>
+<li><span class="ck">✓</span> 100% free — no signup, no payment</li>
+</ul>
+<div class="cert-progress"><div class="progress-track"><div class="progress-fill" id="certBar"></div></div><div class="cert-status" id="certStatus">0 / 11 module tests passed</div></div>
+<div id="certLocked" class="cert-locked">
+🔒 <b>Locked.</b> Pass all 11 module tests to unlock your certificate. <a href="#modules" style="color:#a5b4fc;font-weight:650">Go to the module tests ↑</a>
+<ul class="cert-list" id="certChecklist" style="margin-top:10px"></ul>
+</div>
+<div id="certUnlocked" class="cert-unlocked" style="display:none">
+<div class="cert-form">
+<label for="certNameInput">Name on certificate</label>
+<input id="certNameInput" type="text" maxlength="48" placeholder="Type your full name" autocomplete="name">
+<div class="cert-actions">
+<button class="btn primary" type="button" id="certDownload">⬇ Download PNG</button>
+<button class="btn ghost" type="button" id="certPrint">🖨 Print / Save PDF</button>
+</div>
+<div class="cert-id">Certificate ID: <b id="certIdText">—</b></div>
+<div class="cert-msg" id="certMsg" role="status"></div>
+<p class="cert-note">Your progress and certificate details stay in this browser (localStorage). Open the <a href="certificate.html">certificate page</a> anytime to view or download it again.</p>
+</div>
+</div>
+</aside>
+</div>
 </section>
 <section class="wrap section" id="cheatsheet">
 <div class="sec-head"><div class="kicker">Quick Reference</div><h2>⚡ One-page cheat sheet</h2><p>Keep this nearby while you code.</p></div>
@@ -1598,57 +1712,336 @@ say &quot;decrypted: &quot; + sec.unxorHex(enc, &quot;key123&quot;)</code></pre>
 <div class="note">🛡️ <b>Use Vajra responsibly:</b> security features are for your own systems, CTF labs and programs you are authorized to test. Network calls require <code>scope</code> first, and data stays on your machine. <a href="index.html#security">Read more</a>.</div>
 </section>
 </main>
-<footer class="foot"><div class="wrap foot-in"><div>⚡ <b>Vajra</b> 5.1 “Tagra” — free complete course.</div><div><a href="index.html">Home</a> · <a href="runner.html">Runner</a> · <a href="index.html#docs">Docs</a> · <a href="index.html#playground">Playground</a> · <a href="download/vajra-lang-5.1.0.vsix" download>VS Code extension</a> · <a href="https://github.com/ramdularpandit516-sudo/vajra" target="_blank" rel="noopener">GitHub</a></div></div></footer>
+<footer class="foot"><div class="wrap foot-in"><div>⚡ <b>Vajra</b> 5.1 “Tagra” — free complete course.</div><div><a href="index.html">Home</a> · <a href="certificate.html">🏅 Certificate</a> · <a href="videos.html">🎬 Videos</a> · <a href="runner.html">Runner</a> · <a href="index.html#docs">Docs</a> · <a href="index.html#playground">Playground</a> · <a href="download/vajra-lang-5.1.0.vsix" download>VS Code extension</a> · <a href="https://github.com/ramdularpandit516-sudo/vajra" target="_blank" rel="noopener">GitHub</a></div></div></footer>
+<script src="course/tests.js"></script>
 <script src="course/videos.js"></script>
+<script src="course/certificate.js"></script>
+<script src="course/cert-flow.js"></script>
 <script>
 
 (function () {
-  var KEY = 'vajraCourseProgress_v1';
+  var KEY = 'vajraCourseProgress_v2';
+  var COOLDOWN_MS = 20000;
+  var PASS_MARK = 4;
+  var TEST_KEY = 'vajra-5.1-tagra';
+  var BANK = null;
   var modules = Array.prototype.slice.call(document.querySelectorAll('.module'));
   var total = modules.length;
   var prog = {};
   try { prog = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { prog = {}; }
+  if (!prog || typeof prog !== 'object' || Array.isArray(prog)) prog = {};
+  var active = {};
+  var timers = {};
+  var certFlow = null;
 
   function save() { try { localStorage.setItem(KEY, JSON.stringify(prog)); } catch (e) {} }
+  function isPassed(id) { return !!(prog[id] && typeof prog[id] === 'object' && prog[id].passed === true); }
+  function attemptsOf(id) { var p = prog[id]; return (p && typeof p === 'object' && p.attempts) ? p.attempts : 0; }
+  function cooldownLeft(id) {
+    var p = prog[id];
+    var until = (p && typeof p === 'object' && p.cooldownUntil) ? p.cooldownUntil : 0;
+    return Math.max(0, until - Date.now());
+  }
+  function decodeBank() {
+    if (BANK) return BANK;
+    try {
+      var bin = atob(window.VAJRA_TESTS_ENC || '');
+      var key = TEST_KEY;
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i) ^ key.charCodeAt(i % key.length);
+      BANK = JSON.parse(new TextDecoder('utf-8').decode(bytes));
+    } catch (e) { BANK = {}; }
+    return BANK;
+  }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function shuffle(arr) {
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
+  function fmtDate(iso) {
+    try {
+      var d = new Date(iso);
+      return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    } catch (e) { return ''; }
+  }
+
+  function updateTestChrome(mid) {
+    var sec = document.getElementById(mid);
+    if (!sec) return;
+    var passed = isPassed(mid);
+    var status = sec.querySelector('[data-status="' + mid + '"]');
+    if (status) {
+      status.classList.toggle('ok', passed);
+      status.textContent = passed ? '✓ Test passed' : 'Test pending';
+    }
+    var tbtn = sec.querySelector('.testbtn');
+    if (tbtn) {
+      tbtn.classList.toggle('passed', passed);
+      tbtn.textContent = passed ? '✓ Test passed · retake' : '🧪 Take module test';
+    }
+    var block = sec.querySelector('.modtest');
+    if (!block) return;
+    var startBtn = block.querySelector('.mt-start');
+    var qstatus = block.querySelector('[data-test-status]');
+    var badge = block.querySelector('[data-test-badge]');
+    var attemptsEl = block.querySelector('[data-test-attempts]');
+    if (badge) {
+      badge.textContent = passed ? 'Passed' : 'Must pass';
+      badge.classList.toggle('ok', passed);
+    }
+    if (attemptsEl) {
+      var at = attemptsOf(mid);
+      attemptsEl.textContent = at ? ('Attempts: ' + at) : '';
+    }
+    if (!startBtn || !qstatus) return;
+    var st = active[mid];
+    if (st && !st.submitted) {
+      startBtn.style.display = 'none';
+      qstatus.textContent = 'Test in progress — answer all 5 questions and submit.';
+      return;
+    }
+    var cd = cooldownLeft(mid);
+    startBtn.style.display = '';
+    if (passed) {
+      startBtn.disabled = false;
+      startBtn.textContent = 'Practice again';
+      var p = prog[mid];
+      qstatus.textContent = 'Passed with ' + p.score + '/' + p.total + (p.date ? ' on ' + fmtDate(p.date) : '') + '. Module complete — counts toward your certificate.';
+    } else if (cd > 0) {
+      startBtn.disabled = true;
+      startBtn.textContent = 'Try again in ' + Math.ceil(cd / 1000) + 's';
+      qstatus.textContent = 'Not passed yet' + (prog[mid] && prog[mid].lastScore !== undefined ? ' — last score ' + prog[mid].lastScore + '/5' : '') + '. Need 4/5 to pass.';
+      var cdel = block.querySelector('[data-cd]');
+      if (cdel) cdel.textContent = Math.ceil(cd / 1000);
+    } else {
+      startBtn.disabled = false;
+      startBtn.textContent = attemptsOf(mid) ? 'Try again · new questions' : 'Start test';
+      qstatus.textContent = 'Not passed yet' + (prog[mid] && prog[mid].lastScore !== undefined ? ' — last score ' + prog[mid].lastScore + '/5' : '') + ' — get 4/5 to complete Module ' + mid.slice(1) + '.';
+    }
+  }
+
+  function clearTimer(mid) {
+    if (timers[mid]) { clearInterval(timers[mid]); delete timers[mid]; }
+  }
+  function beginCooldown(mid) {
+    clearTimer(mid);
+    updateTestChrome(mid);
+    timers[mid] = setInterval(function () {
+      if (cooldownLeft(mid) <= 0) clearTimer(mid);
+      updateTestChrome(mid);
+    }, 500);
+  }
 
   function refresh() {
     var done = 0;
     modules.forEach(function (sec) {
       var id = sec.id;
-      var isDone = !!prog[id];
-      if (isDone) done++;
-      var btn = sec.querySelector('.donebtn');
-      if (btn) { btn.classList.toggle('done', isDone); btn.textContent = isDone ? '✓ Completed' : 'Mark complete'; }
+      var ok = isPassed(id);
+      if (ok) done++;
       var chip = document.querySelector('[data-chip="' + id + '"]');
-      if (chip) { chip.classList.toggle('done', isDone); var c = chip.querySelector('.chipcheck'); if (c) c.textContent = isDone ? '✓' : '○'; }
+      if (chip) {
+        chip.classList.toggle('done', ok);
+        var c = chip.querySelector('.chipcheck');
+        if (c) c.textContent = ok ? '✓' : '○';
+      }
+      updateTestChrome(id);
     });
     var pct = total ? Math.round(done / total * 100) : 0;
     var fill = document.getElementById('progFill');
     var txt = document.getElementById('progText');
     if (fill) fill.style.width = pct + '%';
-    if (txt) txt.textContent = done + ' / ' + total + ' modules · ' + pct + '%';
+    if (txt) txt.textContent = done + ' / ' + total + ' module tests passed · ' + pct + '%' + (done === total && total > 0 ? ' 🎉' : '');
+    var banner = document.getElementById('allDoneBanner');
+    if (banner) banner.style.display = (done === total && total > 0) ? '' : 'none';
+    if (certFlow && certFlow.refresh) certFlow.refresh();
+  }
+
+  function startTest(mid, scroll) {
+    var sec = document.getElementById(mid);
+    if (!sec) return;
+    var block = sec.querySelector('.modtest');
+    if (!block) return;
+    if (active[mid] && !active[mid].submitted) return;
+    if (cooldownLeft(mid) > 0) { updateTestChrome(mid); return; }
+    var bank = decodeBank();
+    var pool = (bank && bank[mid]) ? bank[mid].slice() : [];
+    if (pool.length < 5) return;
+    var picked = shuffle(pool).slice(0, 5);
+    var qs = picked.map(function (q, i) {
+      var opts = q.opts.map(function (t, k) { return { text: t, correct: k === q.a }; });
+      shuffle(opts);
+      return { q: q.q, code: q.code || '', why: q.why || '', opts: opts, pick: -1, n: i + 1 };
+    });
+    active[mid] = { qs: qs, submitted: false, practice: isPassed(mid), startedAt: Date.now() };
+    var quiz = block.querySelector('.quiz');
+    var res = block.querySelector('.mt-result');
+    if (res) { res.style.display = 'none'; res.className = 'mt-result'; res.innerHTML = ''; }
+    quiz.style.display = '';
+    quiz.innerHTML = qs.map(function (q, i) {
+      return '<div class="qitem" data-q="' + i + '">' +
+        '<div class="qtext"><span class="qnum">Q' + (i + 1) + '</span>' + esc(q.q) + '</div>' +
+        (q.code ? '<pre class="qcode">' + esc(q.code) + '</pre>' : '') +
+        '<div class="qopts">' + q.opts.map(function (o, j) {
+          return '<button type="button" class="qopt" data-q="' + i + '" data-opt="' + j + '"><span class="letter">' + 'ABCD'[j] + '</span><span>' + esc(o.text) + '</span></button>';
+        }).join('') + '</div>' +
+        '<div class="qfb" style="display:none"></div>' +
+      '</div>';
+    }).join('') +
+    '<div class="mt-actions" style="margin-top:14px"><button class="btn primary mt-submit" type="button" data-submit="' + mid + '">Submit answers</button><span class="quiz-status" data-quiz-note="' + mid + '">0 / 5 answered</span></div>';
+    updateTestChrome(mid);
+    if (scroll) block.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function pickOption(mid, qi, oi) {
+    var st = active[mid];
+    if (!st || st.submitted) return;
+    st.qs[qi].pick = oi;
+    var quiz = document.querySelector('.quiz[data-quiz="' + mid + '"]');
+    if (!quiz) return;
+    var item = quiz.querySelector('.qitem[data-q="' + qi + '"]');
+    if (item) {
+      Array.prototype.forEach.call(item.querySelectorAll('.qopt'), function (btn) {
+        btn.classList.toggle('sel', Number(btn.getAttribute('data-opt')) === oi);
+      });
+    }
+    var answered = st.qs.filter(function (q) { return q.pick >= 0; }).length;
+    var note = quiz.querySelector('[data-quiz-note="' + mid + '"]');
+    if (note) { note.textContent = answered + ' / 5 answered'; note.style.color = ''; }
+  }
+
+  function submitTest(mid) {
+    var st = active[mid];
+    if (!st || st.submitted) return;
+    var block = document.querySelector('.modtest[data-test="' + mid + '"]');
+    var quiz = block ? block.querySelector('.quiz') : null;
+    var note = block ? block.querySelector('[data-quiz-note="' + mid + '"]') : null;
+    var unanswered = st.qs.filter(function (q) { return q.pick < 0; }).length;
+    if (unanswered > 0) {
+      if (note) {
+        note.textContent = 'Answer all 5 questions first (' + unanswered + ' left).';
+        note.style.color = '#fcd34d';
+      }
+      return;
+    }
+    var score = 0;
+    st.qs.forEach(function (q) { if (q.opts[q.pick] && q.opts[q.pick].correct) score++; });
+    st.submitted = true;
+    st.score = score;
+    var pass = score >= PASS_MARK;
+    var attempts = attemptsOf(mid) + 1;
+    if (st.practice) {
+      var p0 = prog[mid] || {};
+      p0.attempts = attempts;
+      prog[mid] = p0;
+      save();
+    } else if (pass) {
+      prog[mid] = { passed: true, score: score, total: 5, date: new Date().toISOString(), attempts: attempts };
+      save();
+    } else {
+      prog[mid] = { passed: false, lastScore: score, total: 5, attempts: attempts, cooldownUntil: Date.now() + COOLDOWN_MS };
+      save();
+    }
+    if (quiz) {
+      st.qs.forEach(function (q, i) {
+        var item = quiz.querySelector('.qitem[data-q="' + i + '"]');
+        if (!item) return;
+        var correctIdx = -1;
+        q.opts.forEach(function (o, j) { if (o.correct) correctIdx = j; });
+        Array.prototype.forEach.call(item.querySelectorAll('.qopt'), function (btn) {
+          var j = Number(btn.getAttribute('data-opt'));
+          btn.disabled = true;
+          btn.classList.remove('sel');
+          if (j === correctIdx) btn.classList.add('correct');
+          if (j === q.pick && !q.opts[j].correct) btn.classList.add('wrong');
+        });
+        var fb = item.querySelector('.qfb');
+        if (fb) {
+          var ok = q.opts[q.pick].correct;
+          fb.style.display = '';
+          fb.className = 'qfb ' + (ok ? 'ok' : 'bad');
+          fb.textContent = (ok ? '✓ Correct. ' : '✗ Correct answer: ' + q.opts[correctIdx].text + '. ') + q.why;
+        }
+      });
+      var foot = quiz.querySelector('.mt-actions');
+      if (foot) foot.style.display = 'none';
+    }
+    var res = block ? block.querySelector('.mt-result') : null;
+    if (res) {
+      res.style.display = '';
+      res.className = 'mt-result ' + (pass ? 'pass' : 'fail');
+      if (pass) {
+        res.innerHTML = '<b>🎉 Passed — ' + score + '/5!</b> ' + (st.practice
+          ? 'Practice attempt complete; your module stays completed.'
+          : 'Module ' + mid.slice(1) + ' is now complete and counts toward your certificate.');
+      } else {
+        res.innerHTML = '<b>Not passed yet — ' + score + '/5.</b> You need 4/5 (80%) to pass. A new random test unlocks in <span data-cd="' + mid + '">20</span> seconds.';
+      }
+    }
+    refresh();
+    if (!pass && !st.practice) beginCooldown(mid);
+  }
+
+  function resetAll() {
+    prog = {};
+    save();
+    Object.keys(active).forEach(function (k) { delete active[k]; });
+    Object.keys(timers).forEach(clearTimer);
+    modules.forEach(function (sec) {
+      var block = sec.querySelector('.modtest');
+      if (!block) return;
+      var quiz = block.querySelector('.quiz');
+      if (quiz) { quiz.style.display = 'none'; quiz.innerHTML = ''; }
+      var res = block.querySelector('.mt-result');
+      if (res) { res.style.display = 'none'; res.className = 'mt-result'; res.innerHTML = ''; }
+    });
+    if (certFlow && certFlow.clearRecord) certFlow.clearRecord();
+    refresh();
   }
 
   document.addEventListener('click', function (e) {
-    var el = e.target.closest ? e.target.closest('.donebtn') : null;
-    if (el) {
-      var id = el.getAttribute('data-module');
-      if (prog[id]) delete prog[id]; else prog[id] = true;
-      save(); refresh(); return;
+    var t = e.target;
+    var qopt = t.closest ? t.closest('.qopt') : null;
+    if (qopt) {
+      var quiz = qopt.closest('.quiz');
+      if (quiz) pickOption(quiz.getAttribute('data-quiz'), Number(qopt.getAttribute('data-q')), Number(qopt.getAttribute('data-opt')));
+      return;
     }
-    var copy = e.target.closest ? e.target.closest('.copy') : null;
+    var submit = t.closest ? t.closest('.mt-submit') : null;
+    if (submit) { submitTest(submit.getAttribute('data-submit')); return; }
+    var testBtn = t.closest ? t.closest('.testbtn') : null;
+    if (testBtn) {
+      var mid = testBtn.getAttribute('data-module');
+      var st = active[mid];
+      var blk = document.querySelector('.modtest[data-test="' + mid + '"]');
+      if (st && !st.submitted) {
+        if (blk) blk.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      startTest(mid, true);
+      return;
+    }
+    var start = t.closest ? t.closest('.mt-start') : null;
+    if (start) { startTest(start.getAttribute('data-start'), false); return; }
+    var copy = t.closest ? t.closest('.copy') : null;
     if (copy) {
       var wrap = copy.closest('.codewrap');
       var code = wrap ? wrap.querySelector('code') : null;
       if (!code) return;
       var text = code.textContent;
-      var done = function () { copy.classList.add('copied'); copy.textContent = '✓ Copied'; setTimeout(function () { copy.classList.remove('copied'); copy.textContent = '⧉ Copy'; }, 1400); };
+      var done = function () {
+        copy.classList.add('copied');
+        copy.textContent = '✓ Copied';
+        setTimeout(function () { copy.classList.remove('copied'); copy.textContent = '⧉ Copy'; }, 1400);
+      };
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(done, function () { fallback(text); done(); });
       } else { fallback(text); done(); }
       return;
     }
-    var ex = e.target.closest ? e.target.closest('.expandbtn') : null;
+    var ex = t.closest ? t.closest('.expandbtn') : null;
     if (ex) {
       var sec = document.getElementById(ex.getAttribute('data-target'));
       if (!sec) return;
@@ -1667,8 +2060,28 @@ say &quot;decrypted: &quot; + sec.unxorHex(enc, &quot;key123&quot;)</code></pre>
     } catch (e) {}
   }
 
+  // Keep answers and quiz text out of copy/paste and the context menu while a test is open.
+  document.addEventListener('contextmenu', function (e) {
+    if (e.target && e.target.closest && e.target.closest('.quiz')) e.preventDefault();
+  });
+  document.addEventListener('copy', function (e) {
+    if (e.target && e.target.closest && e.target.closest('.quiz')) e.preventDefault();
+  });
+
   var reset = document.getElementById('resetProg');
-  if (reset) reset.addEventListener('click', function () { prog = {}; save(); refresh(); });
+  if (reset) reset.addEventListener('click', function () {
+    if (!window.confirm('Reset all module test results and your certificate record? This cannot be undone.')) return;
+    var nameInp = document.getElementById('certNameInput');
+    if (nameInp) nameInp.value = '';
+    resetAll();
+  });
+
+  window.addEventListener('storage', function (e) {
+    if (e.key !== KEY) return;
+    try { prog = JSON.parse(e.newValue || '{}') || {}; } catch (err) { prog = {}; }
+    if (!prog || typeof prog !== 'object' || Array.isArray(prog)) prog = {};
+    refresh();
+  });
 
   // ---- video lessons (from course/videos.js)
   var vids = (window.VAJRA_COURSE_VIDEOS || []).filter(function (v) { return v && v.id; });
@@ -1698,8 +2111,10 @@ say &quot;decrypted: &quot; + sec.unxorHex(enc, &quot;key123&quot;)</code></pre>
     }
   }
 
+  certFlow = window.VajraCertFlow ? window.VajraCertFlow.mount() : null;
   refresh();
 })();
+
 
 </script>
 </body>

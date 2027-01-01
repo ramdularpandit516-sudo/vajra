@@ -21,6 +21,12 @@ Video lessons can be added at any time without touching the page markup:
 
 The page renders **every** video for a module inside its module section (multiple videos per module are supported) and all videos in the “Video lessons” wall. Modules with no videos yet show a “video coming soon” slot. The same manifest also powers the particle gallery at **https://ramdularpandit516-sudo.github.io/vajra/videos.html**.
 
+## Module tests and the official certificate
+
+- Every module on `course.html` ends with a **must-pass test**: 5 random questions drawn from that module's 8-question bank, with shuffled options. **4/5 (80%) passes**; a failed attempt starts a **20-second cooldown** before a fresh random test can be taken. There is no manual completion button — passing the test is the only way a module is marked complete.
+- Anti-cheat measures: the bank is encoded in `course/tests.js`, correct answers are never present in the page markup, quiz text cannot be selected or copied while a test is open, and explanations are shown only after you submit.
+- Passing all 11 module tests unlocks the **official Certificate of Completion** in `course.html#certificate` and on [`certificate.html`](../certificate.html). It is rendered in the browser with a 1600×1132 canvas (`course/certificate.js` + `course/cert-flow.js`), carries the learner's name, course details, issue date, a unique certificate ID, the Vajra gold seal and the **signature of founder Purav Raj** (`course/certificate/signature.png`), and can be downloaded as PNG or printed / saved as PDF. A sample is at `course/certificate/sample-certificate.png`. Progress and the certificate record are stored in `localStorage` (`vajraCourseProgress_v2`, `vajraCert_v1`).
+
 ## Videos already included (code-generated)
 
 | id | module | file | duration |
