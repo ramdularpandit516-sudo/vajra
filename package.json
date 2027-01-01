@@ -1,7 +1,7 @@
 {
   "name": "vajra-lang",
-  "version": "5.1.0",
-  "description": "Vajra 5.0 - English-first, sentence-simple, powerhouse scripting, API, data and web language (.vj) for authorized security testing, CTF, learning and premium websites.",
+  "version": "5.2.0",
+  "description": "Vajra 5.2 Cyber Badshah - English-first, sentence-simple, powerhouse scripting, API, data, web and authorized security/forensics language (.vj) with exact big integers.",
   "main": "vajra.js",
   "bin": {
     "vajra": "./bin/vajra.js"

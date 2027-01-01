@@ -1520,11 +1520,12 @@ test('v5.1: sec module (authorized toolkit + scope guard)', async () => {
     'say sec.identify("not-a-hash")',
     'say sec.crack("5d41402abc4b2a76b9719d911017c592", ["apple", "hello", "world"])',
     'set h sec.xorHex("secret", "k3y")',
-    'say sec.unxorHex(h, "k3y")',
+    'say sec.unxorText(h, "k3y")',
+    'say sec.unxorHex(h, "6b3379")',
     'say sec.rot13("Vajra")',
     'say sec.rot13(sec.rot13("Vajra"))'
   ].join('\n'));
-  assert.deepStrictEqual(r.output, ['md5', 'unknown', 'hello', 'secret', 'Inwen', 'Vajra']);
+  assert.deepStrictEqual(r.output, ['md5', 'unknown', 'hello', 'secret', 'secret', 'Inwen', 'Vajra']);
   const bad = await run('say sec.ports("127.0.0.1", [80, 443])');
   assert.ok(/Scope guard: declare an authorized target first/.test(bad.error.message), bad.error && bad.error.message);
 });
@@ -1608,6 +1609,321 @@ test('v5.1: CLI render + fullstack scaffold', async () => {
   assert.ok(/1 passed, 0 failed/.test(testOut), testOut);
   const appRes = await run('use "lib/api.vj" as api\nset app api.buildApp()\nset r app.handle({method: "GET", path: "/api/health"})\nsay r.status\nsay json.parse(r.body).ok', { baseDir: path.join(dir, 'shop') });
   assert.deepStrictEqual(appRes.output, ['200', 'true']);
+});
+
+
+test('v5.2: rot13 keeps symbols and unxorHex parses hex keys', async () => {
+  const r = await ok([
+    'say sec.rot13("{[abcXYZ]}")',
+    'say sec.rot13(sec.rot13("Hello, World! 123"))',
+    'set h sec.xorHex("secret", "k3y")',
+    'say sec.unxorHex(h, "6b3379")',
+    'say sec.unxorText(h, "k3y")'
+  ].join('\n'));
+  assert.deepStrictEqual(r.output, ['{[nopKLM]}', 'Hello, World! 123', 'secret', 'secret']);
+  const bad = await run('say sec.unxorHex("2a2a", "key")');
+  assert.ok(/needs a hex key/.test(bad.error.message) && /unxorText/.test(bad.error.message), bad.error && bad.error.message);
+});
+
+test('v5.2: BigInt exact numbers past 2^53 (100!, sum of squares, 2**2048, json)', async () => {
+  const r = await ok([
+    'say 123456789012345678901234567890',
+    'say 2 ** 64',
+    'say str(2 ** 2048).length',
+    'say str(2 ** 2048).slice(0, 12)',
+    'say math.factorial(100)',
+    'let s = 0',
+    'for i from 1 to 500000',
+    '  s += i * i',
+    'end',
+    'say s',
+    'say sum([5000000000, 5000000000, 5000000000])',
+    'say math.sum([9007199254740993, 9007199254740993])',
+    'say json.build({big: 2 ** 64, list: [9007199254740993]})',
+    'say json.pretty({big: 2 ** 64}).includes("18446744073709551616")',
+    'say (2 ** 64) > 2 ** 63',
+    'say (2 ** 64) == 2 ** 64',
+    'say math.factorial(20)',
+    'say abs(-(2 ** 64))'
+  ].join('\n'));
+  assert.strictEqual(r.output[0], '123456789012345678901234567890');
+  assert.strictEqual(r.output[1], '18446744073709551616');
+  assert.strictEqual(r.output[2], '617');
+  assert.strictEqual(r.output[3], '323170060713');
+  assert.strictEqual(r.output[4], '93326215443944152681699238856266700490715968264381621468592963895217599993229915608941463976156518286253697920827223758251185210916864000000000000000000000000');
+  assert.strictEqual(r.output[5], '41666791666750000');
+  assert.strictEqual(r.output[6], '15000000000');
+  assert.strictEqual(r.output[7], '18014398509481986');
+  assert.strictEqual(r.output[8], '{"big":18446744073709551616,"list":[9007199254740993]}');
+  assert.strictEqual(r.output[9], 'true');
+  assert.deepStrictEqual(r.output.slice(10), ['true', 'true', '2432902008176640000', '18446744073709551616']);
+});
+
+test('v5.2: end and done work as normal variables and block closers', async () => {
+  const r = await ok([
+    'let end = 5',
+    'say end',
+    'end = end + 1',
+    'say end',
+    'set done 9',
+    'while done > 0',
+    '  done -= 1',
+    'end',
+    'say done',
+    'if end is 6',
+    '  say "yes"',
+    'end',
+    'for end in [1, 2]',
+    '  say end',
+    'end'
+  ].join('\n'));
+  assert.deepStrictEqual(r.output, ['5', '6', '0', 'yes', '1', '2']);
+});
+
+test('v5.2: regex.groups returns [] when nothing matches', async () => {
+  const r = await ok([
+    'set g regex.groups("(\\\\d+)", "abc")',
+    'say g',
+    'say len(g)',
+    'say json.build(g)',
+    'say regex.groups("(\\\\w+)-(\\\\d+)", "ab-42")',
+    'say regex.groups("(\\\\w+)-(\\\\d+)", "no")'
+  ].join('\n'));
+  assert.deepStrictEqual(r.output, ['[]', '0', '[]', '[ab-42, ab, 42]', '[]']);
+});
+
+test('v5.2: block lambdas with multiline bodies and inline bodies', async () => {
+  const r = await ok([
+    'set add with a, b => {',
+    '  set c = a + b',
+    '  give c * 2',
+    '}',
+    'say add(2, 3)',
+    'set double with x => { give x * 2 }',
+    'say double(21)',
+    'set route with req => {',
+    '  if req.path is "/"',
+    '    give {status: 200, body: "home"}',
+    '  end',
+    '  give {status: 404, body: "missing"}',
+    '}',
+    'set a route({path: "/"})',
+    'set b route({path: "/x"})',
+    'say a.status + " " + a.body',
+    'say b.status + " " + b.body',
+    'say map([1, 2, 3], with n => {',
+    '  give n * n',
+    '}).join(",")',
+    'set app server.create()',
+    'app.get("/hi", with req => {',
+    '  give server.json({ok: true})',
+    '})',
+    'say app.handle({method: "GET", path: "/hi"}).status'
+  ].join('\n'));
+  assert.deepStrictEqual(r.output, ['10', '42', '200 home', '404 missing', '1,4,9', '200']);
+});
+
+test('v5.2: resource guards for matrix multiply and huge strings', async () => {
+  const m = await run('set a matrix.identity(200)\nsay matrix.multiply(a, a)');
+  assert.ok(/resource guard/.test(m.error.message), m.error && m.error.message);
+  const s = await run('set s "x" * 60000000');
+  assert.ok(/resource guard|too long|limit/.test(s.error.message), s.error && s.error.message);
+});
+
+test('v5.2: crypto hashes (sha1/sha384/sha512/ntlm), crack, jwt, encode, RSA', async () => {
+  const r = await ok([
+    'say crypto.sha1("hello")',
+    'say crypto.sha384("hello")',
+    'say crypto.sha512("hello")',
+    'say crypto.ntlm("password")',
+    'say sec.identify(crypto.sha512("x"))',
+    'say sec.crack(crypto.sha1("hello"), ["a", "hello", "b"])',
+    'say sec.crack(crypto.sha512("hello"), ["a", "hello", "b"])',
+    'say sec.crack(crypto.ntlm("hello"), ["x", "hello"], {algo: "ntlm"})',
+    'say sec.crack(crypto.sha256("abc"), ["zzz", "abc"])',
+    'set t jwt.forge({name: "Purav", admin: true}, "secret123", "HS256")',
+    'say jwt.decode(t).payload.name',
+    'say jwt.decode(t).header.alg',
+    'say jwt.crack(t, ["nope", "secret123"])',
+    'set nt jwt.forge({x: 1}, "", "none")',
+    'say sec.jwtDecode(nt).header.alg',
+    'say sec.jwtCrack(nt, ["x"])',
+    'say sec.jwtDecode(sec.jwtForge({a: 1}, "k", "HS512")).payload.a',
+    'for m in ["base64", "hex", "url", "doubleUrl", "html", "unicode", "rot13", "binary"]',
+    '  set e sec.encode("Hi{[a]} <x>", m)',
+    '  say sec.decode(e, m)',
+    'end',
+    'say sec.decode("01001000 01101001", "binary")',
+    'say sec.encode("Hi", "rot13")',
+    'set k crypto.rsaGen(512)',
+    'set c crypto.rsaEncrypt(k, "hello rsa")',
+    'say crypto.rsaDecrypt(k, c)',
+    'say crypto.modPow(2, 10, 1000)',
+    'say crypto.modPow(2, 100, 1000000007)'
+  ].join('\n'));
+  assert.strictEqual(r.output[0], 'aaf4c61ddcc5e8a2dabede0f3b482cd9aea9434d');
+  assert.strictEqual(r.output[1], '59e1748777448c69de6b800d7a33bbfb9ff1b463e44354c3553bcdb9c666fa90125a3c79f90397bdf5f6a13de828684f');
+  assert.strictEqual(r.output[2], '9b71d224bd62f3785d96d46ad3ea3d73319bfbc2890caadae2dff72519673ca72323c3d99ba5c11d7c7acc6e14b8c5da0c4663475c2e5c3adef46f73bcdec043');
+  assert.strictEqual(r.output[3], '8846f7eaee8fb117ad06bdd830b7586c');
+  assert.deepStrictEqual(r.output.slice(4, 12), ['sha512', 'hello', 'hello', 'hello', 'abc', 'Purav', 'HS256', 'secret123']);
+  assert.strictEqual(r.output[12], 'none');
+  assert.strictEqual(r.output[13], '');
+  assert.strictEqual(r.output[14], '1');
+  assert.deepStrictEqual(r.output.slice(15, 23), ['Hi{[a]} <x>', 'Hi{[a]} <x>', 'Hi{[a]} <x>', 'Hi{[a]} <x>', 'Hi{[a]} <x>', 'Hi{[a]} <x>', 'Hi{[a]} <x>', 'Hi{[a]} <x>']);
+  assert.deepStrictEqual(r.output.slice(23), ['Hi', 'Uv', 'hello rsa', '24', '976371285']);
+  const bad = await run('say sec.crack("not-a-hash", ["a"])');
+  assert.ok(/hex hash/.test(bad.error.message), bad.error && bad.error.message);
+});
+
+test('v5.2: net helpers, forensics, rate limit, honeypot and exif', async () => {
+  const http = require('http');
+  const srv = http.createServer((req, res) => {
+    if (req.url === '/admin') { res.writeHead(403, { 'content-type': 'text/plain', 'x-frame-options': 'DENY' }); res.end('no'); return; }
+    res.writeHead(200, { 'content-type': 'text/html', server: 'nginx/1.25', 'x-powered-by': 'PHP/8.2', 'x-frame-options': 'SAMEORIGIN', 'content-security-policy': "default-src 'self'" });
+    res.end('<html><head><meta name="generator" content="WordPress 6.4"></head><body><div id="wp-content">hi</div></body></html>');
+  });
+  await new Promise(r => srv.listen(0, '127.0.0.1', r));
+  const port = srv.address().port;
+  try {
+    const r = await ok([
+      `scope "127.0.0.1"`,
+      `set a sec.headerAudit("http://127.0.0.1:${port}/")`,
+      `say a.status + " " + a.risk`,
+      `say a.missing.includes("x-frame-options")`,
+      `set t sec.techDetect("http://127.0.0.1:${port}/")`,
+      `say t.technologies.includes("Nginx")`,
+      `say t.technologies.includes("PHP")`,
+      `say t.technologies.includes("WordPress")`,
+      `set d sec.dirb("http://127.0.0.1:${port}/", ["admin", "missing-page"], {status: [403]})`,
+      `say len(d)`,
+      `say d[0].path`,
+      `set n net.dirb("http://127.0.0.1:${port}/", ["admin"], {status: [403]})`,
+      `say len(n)`,
+      `set p sec.ports("127.0.0.1", [${port}, 65533], {timeout: 250})`,
+      `say p.open[0]`,
+      `say p.banners[str(${port})].includes("nginx")`,
+      'say json.parse(json.build({big: 2 ** 64, ok: true})).big + 1',
+      'say json.clone({big: 2 ** 64, arr: [1, 2]}).big + 2',
+      'say forensics.entropy("aaaa")',
+      'say forensics.entropy("abcd")',
+      `set log "10.0.0.5 - GET /?id=' OR 1=1 --\\n10.0.0.5 - GET /<script>alert(1)</script>\\n10.0.0.5 - GET /../../etc/passwd\\nFailed password for root from 10.0.0.5\\nFailed password for root from 10.0.0.5\\nFailed password for root from 10.0.0.5\\n192.168.1.9 ok"`,
+      'set la forensics.logAudit(log)',
+      'say la.threats.sqli + " " + la.threats.xss + " " + la.threats.traversal',
+      'say len(la.bruteForce)',
+      'say la.bruteForce[0].ip + " " + la.bruteForce[0].count',
+      'say la.barData[0].label + "=" + la.barData[0].value',
+      'say forensics.logChart(log).includes("vjBar")',
+      'set lim sec.rateLimit(2, 60)',
+      'say lim.check({ip: "1.2.3.4"})',
+      'say lim.check({ip: "1.2.3.4"})',
+      'say lim.check({ip: "1.2.3.4"})',
+      'say lim.guard({ip: "1.2.3.4"}).status',
+      'say lim.remaining({ip: "5.6.7.8"})'
+    ].join('\n'));
+    assert.strictEqual(r.output[0], '200 high');
+    assert.strictEqual(r.output[1], 'false');
+    assert.deepStrictEqual(r.output.slice(2, 5), ['true', 'true', 'true']);
+    assert.deepStrictEqual(r.output.slice(5, 9), ['1', '/admin', '1', String(port)]);
+    assert.deepStrictEqual(r.output.slice(9, 12), ['true', '18446744073709551617', '18446744073709551618']);
+    assert.deepStrictEqual(r.output.slice(12, 14), ['0', '2']);
+    assert.deepStrictEqual(r.output.slice(14, 18), ['1 1 1', '1', '10.0.0.5 3', '10.0.0.5=3']);
+    assert.deepStrictEqual(r.output.slice(18, 22), ['true', 'true', 'true', 'false']);
+    assert.deepStrictEqual(r.output.slice(22), ['429', '2']);
+    const bad = await run('say sec.honeypot(0)');
+    assert.ok(/port from 1 to 65535/.test(bad.error.message), bad.error && bad.error.message);
+    // Honeypot end-to-end + forensics.strings/exif on temp files
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vajra52-'));
+    const binFile = path.join(dir, 'sample.bin');
+    fs.writeFileSync(binFile, Buffer.from('xxxxhello-world-secret-1234xxxx'));
+    // tiny JPEG with APP1 EXIF Make="VajraCam"
+    const make = Buffer.from('VajraCam\0', 'latin1');
+    const tiff = Buffer.alloc(8 + 2 + 12 + 4 + make.length);
+    tiff.write('II', 0, 'latin1');
+    tiff.writeUInt16LE(42, 2);
+    tiff.writeUInt32LE(8, 4);
+    tiff.writeUInt16LE(1, 8);
+    tiff.writeUInt16LE(0x010f, 10);
+    tiff.writeUInt16LE(2, 12);
+    tiff.writeUInt32LE(make.length, 14);
+    tiff.writeUInt32LE(8 + 2 + 12 + 4, 18);
+    tiff.writeUInt32LE(0, 22);
+    tiff.set(make, 26);
+    const app1Body = Buffer.concat([Buffer.from('Exif\0\0', 'latin1'), tiff]);
+    const app1 = Buffer.alloc(4);
+    app1[0] = 0xFF; app1[1] = 0xE1; app1.writeUInt16BE(app1Body.length + 2, 2);
+    const jpeg = Buffer.concat([Buffer.from([0xFF, 0xD8]), app1, app1Body, Buffer.from([0xFF, 0xD9])]);
+    const jpgFile = path.join(dir, 'photo.jpg');
+    const stripped = path.join(dir, 'clean.jpg');
+    fs.writeFileSync(jpgFile, jpeg);
+    const rr = await ok([
+      `say forensics.strings("${binFile.replace(/\\/g, '\\\\')}")[0]`,
+      `set e forensics.exif("${jpgFile.replace(/\\/g, '\\\\')}", "${stripped.replace(/\\/g, '\\\\')}")`,
+      'say e.format',
+      'say e.metadata.make',
+      'say e.hasExif',
+      'say e.removedBytes > 0',
+      `set e2 forensics.exif("${stripped.replace(/\\/g, '\\\\')}")`,
+      'say e2.hasExif',
+      'say json.build(e2.metadata)'
+    ].join('\n'));
+    assert.deepStrictEqual(rr.output, ['xxxxhello-world-secret-1234xxxx', 'jpeg', 'VajraCam', 'true', 'true', 'false', '{}']);
+    assert.ok(fs.statSync(stripped).size < fs.statSync(jpgFile).size);
+    const hpRes = await ok([
+      'scope "127.0.0.1"',
+      'set hp sec.honeypot(19977)',
+      'sleep(150)',
+      'set dash1 http.get(hp.dash)',
+      'set post http.post(hp.url + "/login", "username=admin&password=test", {"user-agent": "VajraTestBot/1.0", "content-type": "application/x-www-form-urlencoded"})',
+      'sleep(100)',
+      'set dash2 http.get(hp.dash)',
+      'say post.status',
+      'say dash2.body.includes("VajraTestBot/1.0")',
+      'say hp.logs.length >= 2',
+      'say hp.stop()'
+    ].join('\n'));
+    assert.deepStrictEqual(hpRes.output, ['200', 'true', 'true', 'true']);
+  } finally {
+    await new Promise(r => srv.close(r));
+  }
+});
+
+test('v5.2: server request ip + rateLimit guard integration', async () => {
+  const r = await ok([
+    'set lim sec.rateLimit(2, 60)',
+    'set app server.create()',
+    'app.get("/ip", with req => { give {status: 200, body: req.ip} })',
+    'app.get("/api/data", with req => {',
+    '  set b lim.guard(req)',
+    '  if b is not null then',
+    '    give {status: b.status, headers: b.headers, body: b.body}',
+    '  end',
+    '  give {status: 200, body: "ok:" + str(lim.remaining(req))}',
+    '})',
+    'say app.handle({method: "GET", path: "/ip", headers: {"x-forwarded-for": "9.9.9.9, 10.0.0.1"}}).body',
+    'say app.handle({method: "GET", path: "/ip", headers: {"x-real-ip": "203.0.113.5"}}).body',
+    'say app.handle({method: "GET", path: "/ip"}).body',
+    'say app.handle({method: "GET", path: "/ip", ip: "198.51.100.7", headers: {"x-forwarded-for": "9.9.9.9"}}).body',
+    'set r1 app.handle({method: "GET", path: "/api/data", ip: "203.0.113.7"})',
+    'set r2 app.handle({method: "GET", path: "/api/data", ip: "203.0.113.7"})',
+    'set r3 app.handle({method: "GET", path: "/api/data", ip: "203.0.113.7"})',
+    'set r4 app.handle({method: "GET", path: "/api/data", headers: {"x-forwarded-for": "198.51.100.9"}})',
+    'set r5 app.handle({method: "GET", path: "/api/data", headers: {"x-forwarded-for": "198.51.100.9"}})',
+    'set r6 app.handle({method: "GET", path: "/api/data", headers: {"x-forwarded-for": "198.51.100.9"}})',
+    'say r1.status',
+    'say r2.status',
+    'say r3.status',
+    'say r4.status',
+    'say r6.status',
+    'say len(r3.headers["retry-after"]) > 0',
+    'say r3.body.includes("Too Many")'
+  ].join('\n'));
+  assert.deepStrictEqual(r.output.slice(0, 4), ['9.9.9.9', '203.0.113.5', 'local', '198.51.100.7']);
+  assert.deepStrictEqual(r.output.slice(4, 6), ['200', '200']);
+  assert.strictEqual(r.output[6], '429');
+  assert.strictEqual(r.output[7], '200');
+  assert.strictEqual(r.output[8], '429');
+  assert.strictEqual(r.output[9], 'true');
+  assert.strictEqual(r.output[10], 'true');
 });
 
 (async () => {

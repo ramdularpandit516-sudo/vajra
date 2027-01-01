@@ -1,0 +1,77 @@
+// cyber-toolkit.vj — Vajra 5.2 "Cyber Badshah" offline cyber toolbox tour
+// Everything here runs locally (browser Runner or CLI). Network recon helpers
+// such as sec.ports, sec.dirb and sec.headerAudit need a scope statement first
+// and work only against systems you own or are authorized to test.
+
+say "Vajra " + version + " — Cyber Badshah toolkit"
+
+// ---- 1. Hashes & identification -------------------------------------------------
+set secret "vajra-5.2"
+set md5h crypto.md5(secret)
+set sha256h crypto.sha256(secret)
+set ntlmh crypto.ntlm("password")
+
+say "md5(" + secret + ")    = " + md5h
+say "sha256(" + secret + ") = " + sha256h
+say "ntlm(password)  = " + ntlmh
+say "identify md5  -> " + sec.identify(md5h)
+say "identify sha256 -> " + sec.identify(sha256h)
+
+// Wordlist cracking (parallel worker threads in Node.js, sequential in browser)
+set words ["admin", "letmein", "password", "vajra-5.2", "qwerty"]
+say "cracked md5  -> " + sec.crack(md5h, words)
+say "cracked ntlm -> " + sec.crack(ntlmh, words, {algo: "ntlm"})
+
+// ---- 2. Encoders & decoders -----------------------------------------------------
+set text "Hack <the> planet? yes=true&lang=en"
+say "base64    -> " + sec.encode(text, "base64")
+say "hex       -> " + sec.encode("VJ", "hex")
+say "url       -> " + sec.encode("a b/c", "url")
+say "doubleUrl -> " + sec.encode("a b", "doubleUrl")
+say "html      -> " + sec.encode("<b>", "html")
+say "unicode   -> " + sec.encode("A", "unicode")
+say "rot13     -> " + sec.rot13("Vajra 5.2!")
+say "binary    -> " + sec.encode("Hi", "binary")
+say "roundtrip -> " + sec.decode(sec.encode(text, "base64"), "base64")
+
+// XOR with plain-text key (unxorText) and hex key (unxorHex)
+set cipher "Top secret"
+set enc sec.xorHex(cipher, "k3y")
+say "xor hex       -> " + enc
+say "unxorText     -> " + sec.unxorText(enc, "k3y")
+set hexkey sec.encode("k3y", "hex")
+say "unxorHex      -> " + sec.unxorHex(sec.xorHex(cipher, "k3y"), hexkey)
+
+// ---- 3. JWT toolkit -------------------------------------------------------------
+set token sec.jwtForge({sub: "42", user: "purav", role: "admin"}, "secret")
+say "jwt           -> " + token
+say "jwt.forge none-> " + sec.jwtForge({sub: "42", admin: true}, null, "none")
+set dec sec.jwtDecode(token)
+say "jwt user      -> " + dec.payload.user
+say "jwt crack     -> " + sec.jwtCrack(token, ["123456", "secret", "password"])
+
+// ---- 4. Big number & RSA demo (toy-size key for speed) --------------------------
+say "2 ** 128     -> " + str(2 ** 128)
+say "modPow       -> " + str(crypto.modPow(4, 13, 497))
+set keys crypto.rsaGen(512)
+set ct crypto.rsaEncrypt(keys, "Vajra!")
+say "rsa decrypt   -> " + crypto.rsaDecrypt(keys, ct)
+
+// ---- 5. Forensics (offline) -----------------------------------------------------
+set logs "10.0.0.9 - GET /?id=1' OR 1=1 --\n10.0.0.9 - GET /<script>alert(1)</script>\nFailed password for admin from 10.0.0.9\nFailed password for admin from 10.0.0.9\nFailed password for admin from 10.0.0.9\n10.0.0.7 - GET /index.html"
+set report forensics.logAudit(logs)
+say "threats       -> sqli=" + str(report.threats.sqli) + " xss=" + str(report.threats.xss)
+say "brute force   -> " + report.bruteForce[0].ip + " x" + str(report.bruteForce[0].count)
+say "entropy aaaa  -> " + str(forensics.entropy("aaaa"))
+say "entropy abc16 -> " + str(forensics.entropy("0123456789abcdef"))
+
+// ---- 6. Rate limiter (used by servers & honeypots) ------------------------------
+set limiter sec.rateLimit(2, 60)
+set fakeReq {ip: "203.0.113.7"}
+say "request 1 ok  -> " + str(limiter.guard(fakeReq) is null)
+say "request 2 ok  -> " + str(limiter.guard(fakeReq) is null)
+set blocked limiter.guard(fakeReq)
+say "request 3     -> " + str(blocked.status) + " retryAfter=" + str(blocked.retryAfter)
+say "remaining     -> " + str(limiter.remaining(fakeReq))
+
+say "Done. Authorized testing only — scope your targets first."

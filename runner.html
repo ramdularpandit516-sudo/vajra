@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vajra Runner ⚡ — multi-file .vj project runner in your browser (zero install)</title>
-<meta name="description" content="Vajra 5.1 Runner — a self-contained browser IDE for single or multi-file Vajra .vj projects: animation player, 3D, charts, data, modules, share links, standalone HTML. Nothing to install.">
+<meta name="description" content="Vajra 5.2 Runner — a self-contained browser IDE for single or multi-file Vajra .vj projects: Web Worker execution with Stop, security & forensics toolkit, animation player, 3D, charts, data, modules, share links, standalone HTML. Nothing to install.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
 <style>
 :root{--bg:#05070f;--panel:#0c1224;--text:#e9eefc;--muted:#94a3bd;--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.16);--brand:#7c5cff;--brand2:#22d3ee;--ok:#34d399;--err:#f87171;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Cascadia Code",monospace;--sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -34,6 +34,7 @@ select:focus{border-color:var(--brand)}
 .tb-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .mini{font:inherit;font-size:12.5px;color:var(--muted);background:transparent;border:1px solid var(--line2);border-radius:10px;padding:7px 11px;cursor:pointer}
 .mini:hover{color:var(--text);border-color:rgba(255,255,255,.3)}
+.mini:disabled{opacity:.42;cursor:not-allowed}
 .fname{font:600 12.5px var(--mono);color:#c7d2fe;background:rgba(255,255,255,.05);border:1px solid var(--line2);border-radius:9px;padding:6px 10px;outline:none;width:150px;min-width:90px}
 .fname:focus{border-color:var(--brand2)}
 .editor-body{display:flex;flex:1;min-height:0}
@@ -95,6 +96,7 @@ select:focus{border-color:var(--brand)}
         <div class="tb-right">
           <input id="fileNameInput" class="fname" value="main.vj" title="Name of the active file (click to rename). The active file is the entry point." spellcheck="false" autocomplete="off">
           <button class="mini" id="clearBtn" title="Clear the active file">Clear</button>
+          <button class="mini" id="stopBtn" type="button" title="Stop the running script" disabled>⏹ Stop</button>
           <button class="btn primary" id="runBtn">▶ Run <kbd>Ctrl+Enter</kbd></button>
         </div>
       </div>
@@ -567,6 +569,44 @@ say "det = " + str(matrix.det(m)) + ", inverse = " + json.build(matrix.toList(ma
 say "hash type: " + sec.identify("5d41402abc4b2a76b9719d911017c592")
 say "rot13: " + sec.rot13("Vajra")
 </script>
+<script type="text/vajra" id="ex-cyber" data-label="🛡️ v5.2 Cyber Badshah — hashes, JWT, forensics & big ints">
+// cyber.vj — Vajra 5.2 "Cyber Badshah" quick tour (offline, authorized learning only)
+set words ["admin", "password", "vajra123", "qwerty"]
+
+// Hashes & wordlist audit
+set target crypto.sha256("password")
+say "type: " + sec.identify(target)
+say "cracked: " + str(sec.crack(target, words))
+say "ntlm: " + crypto.ntlm("password")
+
+// XOR + ROT13 (letters only)
+set enc sec.xorHex("Authorized lab note", "key123")
+say "xor round-trip: " + sec.unxorText(enc, "key123")
+say "rot13: " + sec.rot13("Vajra 5.2!")
+
+// JWT forge / decode / crack / alg none
+set tok sec.jwtForge({sub: "42", role: "admin"}, "weakpass")
+say "jwt role: " + sec.jwtDecode(tok).payload.role
+say "jwt secret: " + str(sec.jwtCrack(tok, ["123", "weakpass"]))
+set noneTok sec.jwtForge({sub: "42"}, null, "none")
+say "alg none sig length: " + str(len(sec.jwtDecode(noneTok).signature))
+
+// Exact big integers above 9007199254740991
+say "2 ** 100 = " + str(2 ** 100)
+say "factorial(30) = " + str(math.factorial(30))
+
+// Forensics log audit + entropy
+set log "10.0.0.9 - GET /?id=1' OR 1=1 --\n10.0.0.9 - GET /?q=<img src=x onerror=alert(1)>\nFailed password for root from 10.0.0.9\nFailed password for root from 10.0.0.9\nFailed password for root from 10.0.0.9"
+set audit forensics.logAudit(log)
+say "sqli: " + str(audit.threats.sqli) + " · xss: " + str(audit.threats.xss) + " · top brute-force IP: " + audit.bruteForce[0].ip
+say "entropy(0123456789abcdef): " + str(forensics.entropy("0123456789abcdef"))
+
+// Rate limiter: 2 requests / 60s per IP
+set lim sec.rateLimit(2, 60)
+say lim.check({ip: "203.0.113.9"})
+say lim.check({ip: "203.0.113.9"})
+say "3rd request: " + str(lim.guard({ip: "203.0.113.9"}).status)
+</script>
 <script id="vajra-engine">/*! Vajra v4.0.0 — English-first, sentence-simple, huge & hacker-grade scripting language.
  *  Works in the browser (window.Vajra) and in Node.js (node vajra.js run app.vj).
  *  For authorized security testing, CTF and learning only.
@@ -587,7 +627,7 @@ say "rot13: " + sec.rot13("Vajra")
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  const VERSION = '5.1.0';
+  const VERSION = '5.2.0';
   const isNode = typeof process !== 'undefined' && !!(process.versions && process.versions.node);
 
   // ---------------------------------------------------------------- errors
@@ -624,11 +664,109 @@ say "rot13: " + sec.rot13("Vajra")
   }
 
   // ---------------------------------------------------------------- helpers
-  function truthy(v) { return !(v === null || v === undefined || v === false || v === 0 || v === ''); }
+  // Exact integer math: JavaScript numbers lose precision past 2^53-1, so Vajra
+  // automatically promotes whole numbers to BigInt (zero digit loss for 100!, RSA, 2**2048).
+  function isBigInt(v) { return typeof v === 'bigint'; }
+  function isIntNum(v) { return typeof v === 'number' && Number.isInteger(v) && Number.isFinite(v); }
+  function bigOf(v) {
+    if (typeof v === 'bigint') return v;
+    if (isIntNum(v)) return BigInt(v);
+    return null;
+  }
+  function demoteInt(b) {
+    if (typeof b !== 'bigint') return b;
+    if (b >= -9007199254740991n && b <= 9007199254740991n) return Number(b);
+    return b;
+  }
+  function numBigCmp(a, b) {
+    const ba = bigOf(a), bb = bigOf(b);
+    if (ba !== null && bb !== null) return ba < bb ? -1 : ba > bb ? 1 : 0;
+    if (typeof a === 'bigint') { const n = Number(a); return n < b ? -1 : n > b ? 1 : 0; }
+    if (typeof b === 'bigint') { const n = Number(b); return a < n ? -1 : a > n ? 1 : 0; }
+    return a < b ? -1 : a > b ? 1 : 0;
+  }
+  function numeric(v) { return typeof v === 'number' || typeof v === 'bigint'; }
+  const MAX_STR_LEN = 50000000;
+  const MAX_LIST_LEN = 5000000;
+  function repeatValue(s, count, line) {
+    if (typeof count !== 'number' || !Number.isFinite(count) || count < 0) throw new VajraError(`'repeat' needs a non-negative number.`, line);
+    const k = Math.floor(count);
+    if (typeof s === 'string') {
+      if (s.length && k > Math.floor(MAX_STR_LEN / s.length)) throw new VajraError(`String is too long (resource guard: max ${MAX_STR_LEN} characters). Did you mean a smaller repeat count?`, line);
+      return s.repeat(k);
+    }
+    if (Array.isArray(s)) {
+      if (s.length && k > Math.floor(MAX_LIST_LEN / s.length)) throw new VajraError(`List is too long (resource guard: max ${MAX_LIST_LEN} items). Did you mean a smaller repeat count?`, line);
+      const out = [];
+      for (let j = 0; j < k; j++) for (const x of s) out.push(x);
+      return out;
+    }
+    return s;
+  }
+  function bigBitLength(b) { if (b < 0n) b = -b; return b === 0n ? 0 : b.toString(2).length; }
+  function arithValues(a, b, op, line) {
+    const aBig = typeof a === 'bigint', bBig = typeof b === 'bigint';
+    const aInt = isIntNum(a), bInt = isIntNum(b);
+    const anyBig = aBig || bBig;
+    if (op === '/' || op === '%') {
+      if (b === 0 || b === 0n) throw new VajraError(`Cannot ${op === '/' ? 'divide' : 'take modulo'} by zero. Did you mean to check that the divisor is not 0?`, line);
+      if (anyBig) {
+        const A = bigOf(a), B = bigOf(b);
+        if (A !== null && B !== null) return demoteInt(op === '/' ? A / B : A % B);
+        return op === '/' ? Number(a) / Number(b) : Number(a) % Number(b);
+      }
+      return op === '/' ? a / b : a % b;
+    }
+    if (op === '**') {
+      if ((aInt || aBig) && (bInt || bBig) && Number(b) >= 0) {
+        const B = typeof b === 'bigint' ? b : BigInt(Math.trunc(b));
+        if (B > 100000n) throw new VajraError(`Exponent is too large (resource guard: max 100000).`, line);
+        const A = bigOf(a);
+        if (A !== null) {
+          if (B === 0n) return 1;
+          const est = bigBitLength(A) * Number(B);
+          if (bigBitLength(A) > 1 && est > 5000000) throw new VajraError(`Number is too large to compute (resource guard: ~5,000,000 bits max).`, line);
+          let base = A, e = B, r = 1n;
+          while (e > 0n) { if (e & 1n) r *= base; e >>= 1n; if (e > 0n) base *= base; }
+          return demoteInt(r);
+        }
+      }
+      return Math.pow(Number(a), Number(b));
+    }
+    // + - *
+    if (anyBig || (aInt && bInt)) {
+      const A = bigOf(a), B = bigOf(b);
+      if (A !== null && B !== null) {
+        const r = op === '+' ? A + B : op === '-' ? A - B : A * B;
+        return demoteInt(r);
+      }
+    }
+    if (op === '+') return Number(a) + Number(b);
+    if (op === '-') return Number(a) - Number(b);
+    return Number(a) * Number(b);
+  }
+  function sumValues(arr, name, op) {
+    let allInt = true;
+    for (const x of arr) {
+      if (typeof x === 'bigint') continue;
+      if (typeof x !== 'number' || !Number.isFinite(x)) throw new VajraError(`'${name}' list must contain only numbers. Did you mean: ${name}([1, 2, 3])?`, null);
+      if (!Number.isInteger(x)) allInt = false;
+    }
+    if (allInt) {
+      let r = op === '+' ? 0n : 1n;
+      for (const x of arr) { const b = typeof x === 'bigint' ? x : BigInt(x); r = op === '+' ? r + b : r * b; }
+      return demoteInt(r);
+    }
+    let t = op === '+' ? 0 : 1;
+    for (const x of arr) t = op === '+' ? t + Number(x) : t * Number(x);
+    return t;
+  }
+  function truthy(v) { return !(v === null || v === undefined || v === false || v === 0 || v === 0n || v === ''); }
   function formatValue(v) {
     if (v === null || v === undefined) return 'null';
     if (typeof v === 'string') return v;
     if (typeof v === 'number' || typeof v === 'boolean') return String(v);
+    if (typeof v === 'bigint') return v.toString();
     if (Array.isArray(v)) return '[' + v.map(formatValue).join(', ') + ']';
     if (v && v.__task) return '<task ' + v.name + '>';
     if (v && v.__native) return '<built-in ' + v.name + '>';
@@ -637,11 +775,20 @@ say "rot13: " + sec.rot13("Vajra")
       const cls = INSTANCE_CLASS.get(v);
       return cls.name + ' ' + JSON.stringify(v);
     }
-    if (typeof v === 'object') { try { return JSON.stringify(v); } catch (e) { return '[map]'; } }
+    if (typeof v === 'object') { try { return jsonStringifySafe(v); } catch (e) { return '[map]'; } }
     return String(v);
   }
+  const JSON_BIG_MARK = '\u0001VJ_BIGINT:';
+  function jsonStringifySafe(v, space) {
+    const s = JSON.stringify(v, function (k, val) {
+      if (typeof val === 'bigint') return JSON_BIG_MARK + val.toString();
+      return val;
+    }, space);
+    if (typeof s !== 'string') return s;
+    return s.replace(/"\\u0001VJ_BIGINT:(-?\d+)"/g, '$1');
+  }
   function cmpValues(x, y) {
-    if (typeof x === 'number' && typeof y === 'number') return x - y;
+    if (numeric(x) && numeric(y)) return numBigCmp(x, y);
     if (typeof x === 'string' && typeof y === 'string') return x < y ? -1 : x > y ? 1 : 0;
     if (typeof x === 'boolean' && typeof y === 'boolean') return (x ? 1 : 0) - (y ? 1 : 0);
     return 0;
@@ -655,6 +802,11 @@ say "rot13: " + sec.rot13("Vajra")
   function asText(v) { return (v === null || v === undefined) ? '' : formatValue(v); }
   function deepEqual(a, b) {
     if (a === b) return true;
+    if (numeric(a) && numeric(b)) {
+      const ba = bigOf(a), bb = bigOf(b);
+      if (ba !== null && bb !== null) return ba === bb;
+      return false;
+    }
     if (typeof a !== typeof b || a === null || b === null) return false;
     if (Array.isArray(a) || Array.isArray(b)) {
       if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
@@ -845,30 +997,204 @@ say "rot13: " + sec.rot13("Vajra")
     const hexLE = w => { let s = ''; for (let i = 0; i < 4; i++) s += ((w >>> (i * 8)) & 0xff).toString(16).padStart(2, '0'); return s; };
     return hexLE(a0) + hexLE(b0) + hexLE(c0) + hexLE(d0);
   }
+  // SHA-1 (pure JS, browser + Node)
+  function sha1Bytes(bytes) {
+    const l = bytes.length;
+    const total = (((l + 8) >> 6) + 1) << 6;
+    const data = new Uint8Array(total);
+    data.set(bytes); data[l] = 0x80;
+    const dv = new DataView(data.buffer);
+    const bitLen = l * 8;
+    dv.setUint32(total - 8, Math.floor(bitLen / 4294967296), false);
+    dv.setUint32(total - 4, bitLen >>> 0, false);
+    let h0 = 0x67452301, h1 = 0xEFCDAB89, h2 = 0x98BADCFE, h3 = 0x10325476, h4 = 0xC3D2E1F0;
+    const w = new Uint32Array(80);
+    for (let off = 0; off < total; off += 64) {
+      for (let i = 0; i < 16; i++) w[i] = dv.getUint32(off + i * 4, false);
+      for (let i = 16; i < 80; i++) w[i] = rotl(w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16], 1);
+      let a = h0, b = h1, c = h2, d = h3, e = h4;
+      for (let i = 0; i < 80; i++) {
+        let f, k;
+        if (i < 20) { f = (b & c) | (~b & d); k = 0x5A827999; }
+        else if (i < 40) { f = b ^ c ^ d; k = 0x6ED9EBA1; }
+        else if (i < 60) { f = (b & c) | (b & d) | (c & d); k = 0x8F1BBCDC; }
+        else { f = b ^ c ^ d; k = 0xCA62C1D6; }
+        const t = (rotl(a, 5) + f + e + k + w[i]) >>> 0;
+        e = d; d = c; c = rotl(b, 30); b = a; a = t;
+      }
+      h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0; h4 = (h4 + e) >>> 0;
+    }
+    const out = new Uint8Array(20);
+    const hs = [h0, h1, h2, h3, h4];
+    for (let i = 0; i < 5; i++) {
+      out[i * 4] = (hs[i] >>> 24) & 255; out[i * 4 + 1] = (hs[i] >>> 16) & 255;
+      out[i * 4 + 2] = (hs[i] >>> 8) & 255; out[i * 4 + 3] = hs[i] & 255;
+    }
+    return out;
+  }
+  function sha1(str) { return bytesToHex(sha1Bytes(utf8Bytes(str))); }
+  // MD4 (used for NTLM password hashes: MD4 of UTF-16LE)
+  function md4Bytes(bytes) {
+    const l = bytes.length;
+    const total = (((l + 8) >> 6) + 1) << 6;
+    const data = new Uint8Array(total);
+    data.set(bytes); data[l] = 0x80;
+    const dv = new DataView(data.buffer);
+    const bitLen = l * 8;
+    dv.setUint32(total - 8, bitLen >>> 0, true);
+    dv.setUint32(total - 4, Math.floor(bitLen / 4294967296), true);
+    let a0 = 0x67452301, b0 = 0xEFCDAB89, c0 = 0x98BADCFE, d0 = 0x10325476;
+    const M = new Uint32Array(16);
+    for (let off = 0; off < total; off += 64) {
+      for (let i = 0; i < 16; i++) M[i] = dv.getUint32(off + i * 4, true);
+      let A = a0, B = b0, C = c0, D = d0;
+      const r1 = (a, b, c, d, k, s) => { const f = (b & c) | (~b & d); a = rotl((a + f + M[k]) >>> 0, s); return a; };
+      const r2 = (a, b, c, d, k, s) => { const g = (b & c) | (b & d) | (c & d); a = rotl((a + g + M[k] + 0x5a827999) >>> 0, s); return a; };
+      const r3 = (a, b, c, d, k, s) => { const h = b ^ c ^ d; a = rotl((a + h + M[k] + 0x6ed9eba1) >>> 0, s); return a; };
+      // Round 1
+      for (let i = 0; i < 4; i++) {
+        A = r1(A, B, C, D, 4 * i, 3); D = r1(D, A, B, C, 4 * i + 1, 7); C = r1(C, D, A, B, 4 * i + 2, 11); B = r1(B, C, D, A, 4 * i + 3, 19);
+      }
+      // Round 2
+      for (let i = 0; i < 4; i++) {
+        A = r2(A, B, C, D, i, 3); D = r2(D, A, B, C, 4 + i, 5); C = r2(C, D, A, B, 8 + i, 9); B = r2(B, C, D, A, 12 + i, 13);
+      }
+      // Round 3 (order 0,8,4,12,2,10,6,14,1,9,5,13,3,11,7,15)
+      const ord = [0, 8, 4, 12, 2, 10, 6, 14, 1, 9, 5, 13, 3, 11, 7, 15];
+      A = r3(A, B, C, D, ord[0], 3); D = r3(D, A, B, C, ord[1], 9); C = r3(C, D, A, B, ord[2], 11); B = r3(B, C, D, A, ord[3], 15);
+      A = r3(A, B, C, D, ord[4], 3); D = r3(D, A, B, C, ord[5], 9); C = r3(C, D, A, B, ord[6], 11); B = r3(B, C, D, A, ord[7], 15);
+      A = r3(A, B, C, D, ord[8], 3); D = r3(D, A, B, C, ord[9], 9); C = r3(C, D, A, B, ord[10], 11); B = r3(B, C, D, A, ord[11], 15);
+      A = r3(A, B, C, D, ord[12], 3); D = r3(D, A, B, C, ord[13], 9); C = r3(C, D, A, B, ord[14], 11); B = r3(B, C, D, A, ord[15], 15);
+      a0 = (a0 + A) >>> 0; b0 = (b0 + B) >>> 0; c0 = (c0 + C) >>> 0; d0 = (d0 + D) >>> 0;
+    }
+    const hexLE = w => { let s = ''; for (let i = 0; i < 4; i++) s += ((w >>> (i * 8)) & 0xff).toString(16).padStart(2, '0'); return s; };
+    const hex = hexLE(a0) + hexLE(b0) + hexLE(c0) + hexLE(d0);
+    const out = new Uint8Array(16);
+    for (let i = 0; i < 16; i++) out[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+    return out;
+  }
+  function ntlmHash(str) {
+    const s = String(str);
+    const bytes = new Uint8Array(s.length * 2);
+    for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); bytes[i * 2] = c & 255; bytes[i * 2 + 1] = (c >> 8) & 255; }
+    return bytesToHex(md4Bytes(bytes));
+  }
+  // SHA-512 / SHA-384 (64-bit BigInt words; constants derived from prime roots)
+  const MASK64 = (1n << 64n) - 1n;
+  function rotr64(x, n) { return ((x >> n) | (x << (64n - n))) & MASK64; }
+  function isqrtBig(n) {
+    if (n < 2n) return n;
+    let x = 1n << BigInt((n.toString(2).length + 1) >> 1);
+    for (;;) { const y = (x + n / x) >> 1n; if (y >= x) return x; x = y; }
+  }
+  function icbrtBig(n) {
+    if (n < 2n) return n;
+    let x = 1n << BigInt(Math.ceil(n.toString(2).length / 3) + 1);
+    for (;;) { const y = (2n * x + n / (x * x)) / 3n; if (y >= x) break; x = y; }
+    while ((x + 1n) * (x + 1n) * (x + 1n) <= n) x++;
+    while (x * x * x > n) x--;
+    return x;
+  }
+  const SHA512_K = (() => {
+    const ks = [];
+    const isP = n => { if (n < 2) return false; for (let d = 2; d * d <= n; d++) if (n % d === 0) return false; return true; };
+    let p = 2;
+    while (ks.length < 80) { if (isP(p)) ks.push(icbrtBig(BigInt(p) << 192n) & MASK64); p++; }
+    return ks;
+  })();
+  const SHA512_H = [
+    0x6a09e667f3bcc908n, 0xbb67ae8584caa73bn, 0x3c6ef372fe94f82bn, 0xa54ff53a5f1d36f1n,
+    0x510e527fade682d1n, 0x9b05688c2b3e6c1fn, 0x1f83d9abfb41bd6bn, 0x5be0cd19137e2179n
+  ];
+  const SHA384_H = [
+    0xcbbb9d5dc1059ed8n, 0x629a292a367cd507n, 0x9159015a3070dd17n, 0x152fecd8f70e5939n,
+    0x67332667ffc00b31n, 0x8eb44a8768581511n, 0xdb0c2e0d64f98fa7n, 0x47b5481dbefa4fa4n
+  ];
+  function sha512Core(bytes, is384) {
+    const l = bytes.length;
+    const total = (((l + 16) >> 7) + 1) << 7;
+    const data = new Uint8Array(total);
+    data.set(bytes); data[l] = 0x80;
+    const bitLen = BigInt(l) * 8n;
+    for (let i = 0; i < 16; i++) data[total - 1 - i] = Number((bitLen >> BigInt(8 * i)) & 255n);
+    const dv = new DataView(data.buffer);
+    const H = (is384 ? SHA384_H : SHA512_H).slice();
+    const w = new Array(80);
+    for (let off = 0; off < total; off += 128) {
+      for (let i = 0; i < 16; i++) w[i] = dv.getBigUint64(off + i * 8, false);
+      for (let i = 16; i < 80; i++) {
+        const x = w[i - 15], y = w[i - 2];
+        const s0 = rotr64(x, 1n) ^ rotr64(x, 8n) ^ (x >> 7n);
+        const s1 = rotr64(y, 19n) ^ rotr64(y, 61n) ^ (y >> 6n);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) & MASK64;
+      }
+      let a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+      for (let i = 0; i < 80; i++) {
+        const S1 = rotr64(e, 14n) ^ rotr64(e, 18n) ^ rotr64(e, 41n);
+        const ch = (e & f) ^ ((~e & MASK64) & g);
+        const t1 = (h + S1 + ch + SHA512_K[i] + w[i]) & MASK64;
+        const S0 = rotr64(a, 28n) ^ rotr64(a, 34n) ^ rotr64(a, 39n);
+        const maj = (a & b) ^ (a & c) ^ (b & c);
+        const t2 = (S0 + maj) & MASK64;
+        h = g; g = f; f = e; e = (d + t1) & MASK64; d = c; c = b; b = a; a = (t1 + t2) & MASK64;
+      }
+      H[0] = (H[0] + a) & MASK64; H[1] = (H[1] + b) & MASK64; H[2] = (H[2] + c) & MASK64; H[3] = (H[3] + d) & MASK64;
+      H[4] = (H[4] + e) & MASK64; H[5] = (H[5] + f) & MASK64; H[6] = (H[6] + g) & MASK64; H[7] = (H[7] + h) & MASK64;
+    }
+    const words = is384 ? 6 : 8;
+    const out = new Uint8Array(words * 8);
+    for (let i = 0; i < words; i++) for (let j = 0; j < 8; j++) out[i * 8 + j] = Number((H[i] >> BigInt(56 - j * 8)) & 255n);
+    return out;
+  }
+  function sha512(str) { return bytesToHex(sha512Core(utf8Bytes(str), false)); }
+  function sha384(str) { return bytesToHex(sha512Core(utf8Bytes(str), true)); }
+  function hmacGeneric(hashBytesFn, blockSize, key, msg) {
+    let k = utf8Bytes(key);
+    if (k.length > blockSize) k = hashBytesFn(k);
+    const kb = new Uint8Array(blockSize); kb.set(k);
+    const msgBytes = utf8Bytes(msg);
+    const inner = new Uint8Array(blockSize + msgBytes.length);
+    for (let i = 0; i < blockSize; i++) inner[i] = kb[i] ^ 0x36;
+    inner.set(msgBytes, blockSize);
+    const ih = hashBytesFn(inner);
+    const outer = new Uint8Array(blockSize + ih.length);
+    for (let i = 0; i < blockSize; i++) outer[i] = kb[i] ^ 0x5c;
+    outer.set(ih, blockSize);
+    return bytesToHex(hashBytesFn(outer));
+  }
 
   // ---------------------------------------------------------------- lexer
-  const KEYWORDS = new Set(['set', 'to', 'say', 'when', 'then', 'otherwise', 'else', 'if', 'end', 'done', 'while', 'repeat', 'times', 'for', 'in', 'from', 'task', 'with', 'give', 'return', 'try', 'catch', 'finally', 'class', 'new', 'extends', 'super', 'throw', 'use', 'as', 'stop', 'scope', 'show', 'and', 'or', 'not', 'is', 'above', 'below', 'true', 'false', 'yes', 'no', 'null', 'nothing']);
+  const KEYWORDS = new Set(['set', 'to', 'say', 'when', 'then', 'otherwise', 'else', 'if', 'while', 'repeat', 'times', 'for', 'in', 'from', 'task', 'with', 'give', 'return', 'try', 'catch', 'finally', 'class', 'new', 'extends', 'super', 'throw', 'use', 'as', 'stop', 'scope', 'show', 'and', 'or', 'not', 'is', 'above', 'below', 'true', 'false', 'yes', 'no', 'null', 'nothing']);
   const OPS = '+-*/%=<>!(){},:[]';
-  const TWO_CHAR_OPS = ['==', '!=', '<=', '>=', '&&', '||', '+=', '-=', '*=', '/=', '%=', '=>', '**'];
+  const TWO_CHAR_OPS = ['==', '!=', '<=', '>=', '&&', '||', '+=', '-=', '*=', '/=', '%=', '=>', '**', '..'];
 
   function tokenize(src) {
     if (src.charCodeAt(0) === 0xFEFF) src = src.slice(1); // ignore UTF-8 BOM (Windows Notepad)
     const tokens = [];
-    let i = 0, line = 1, depth = 0;
+    let i = 0, line = 1;
+    const brackets = []; // true = suppress newlines (call/list/map), false = block-lambda body
     const n = src.length;
+    const emitNl = () => !brackets.length || brackets[brackets.length - 1] === false;
     const push = (type, value, ln) => tokens.push({ type, value, line: ln });
     while (i < n) {
       const c = src[i];
       if (c === ' ' || c === '\t' || c === '\r') { i++; continue; }
-      if (c === '\n') { if (depth === 0) push('nl', '\n', line); line++; i++; continue; }
+      if (c === '\n') { if (emitNl()) push('nl', '\n', line); line++; i++; continue; }
       if (c === '/' && src[i + 1] === '/') { while (i < n && src[i] !== '\n') i++; continue; }
       if (c === '#') { while (i < n && src[i] !== '\n') i++; continue; }
-      if (c === ';') { if (depth === 0) push('nl', '\n', line); i++; continue; }
+      if (c === ';') { if (emitNl()) push('nl', '\n', line); i++; continue; }
       if (c >= '0' && c <= '9') {
         const start = i;
         while (i < n && src[i] >= '0' && src[i] <= '9') i++;
-        if (src[i] === '.' && src[i + 1] >= '0' && src[i + 1] <= '9') { i++; while (i < n && src[i] >= '0' && src[i] <= '9') i++; }
-        push('num', Number(src.slice(start, i)), line); continue;
+        let isFloat = false;
+        if (src[i] === '.' && src[i + 1] >= '0' && src[i + 1] <= '9') { isFloat = true; i++; while (i < n && src[i] >= '0' && src[i] <= '9') i++; }
+        const raw = src.slice(start, i);
+        if (isFloat) push('num', Number(raw), line);
+        else {
+          const nv = Number(raw);
+          push('num', Number.isSafeInteger(nv) ? nv : BigInt(raw), line);
+        }
+        continue;
       }
       if (c === '"' || c === "'") {
         const q = c, startLine = line;
@@ -918,8 +1244,12 @@ say "rot13: " + sec.rot13("Vajra")
         push('op', two, line); i += 2; continue;
       }
       if (OPS.includes(c) || c === '.') {
-        if (c === '(' || c === '[' || c === '{') depth++;
-        if (c === ')' || c === ']' || c === '}') depth = Math.max(0, depth - 1);
+        if (c === '{') {
+          const prev = tokens.length ? tokens[tokens.length - 1] : null;
+          const isBlockLambdaBody = !!(prev && prev.type === 'op' && prev.value === '=>');
+          brackets.push(!isBlockLambdaBody);
+        } else if (c === '(' || c === '[') brackets.push(true);
+        else if (c === ')' || c === ']' || c === '}') brackets.pop();
         push('op', c, line); i++; continue;
       }
       throw new VajraError(`Unexpected character '${c}'. Did you mean to put it inside a string, like "${c}"?`, line);
@@ -948,7 +1278,16 @@ say "rot13: " + sec.rot13("Vajra")
       throw new VajraError(msg || `Expected ${want} here, but found ${describeTok(t)}. Did you mean to check the syntax?`, t.line);
     }
     skipNl() { while (this.at('nl')) this.next(); }
-    atEndWord() { return this.at('kw', 'end') || this.at('kw', 'done'); }
+    // 'end' and 'done' are ordinary identifiers everywhere EXCEPT as a block closer:
+    // a block closer stands alone on its line (followed by newline, EOF or the closing '}' of a lambda).
+    atEndWord() {
+      const t = this.peek();
+      if (!t || t.type !== 'ident' || (t.value !== 'end' && t.value !== 'done')) return false;
+      const nx = this.tokens[this.i + 1];
+      if (!nx || nx.type === 'nl' || nx.type === 'eof') return true;
+      if (nx.type === 'op' && nx.value === '}') return true;
+      return false;
+    }
     expectEnd(kind) {
       if (this.atEndWord()) return this.next();
       const t = this.peek();
@@ -957,6 +1296,7 @@ say "rot13: " + sec.rot13("Vajra")
     expectNl() {
       if (this.at('nl')) { this.skipNl(); return; }
       if (this.at('eof')) return;
+      if (this.at('op', '}')) return; // end of a one-line block lambda
       const t = this.peek();
       throw new VajraError(`Unexpected ${describeTok(t)} after a complete statement. Put each statement on its own line (or wrap long expressions in parentheses).`, t.line);
     }
@@ -970,7 +1310,9 @@ say "rot13: " + sec.rot13("Vajra")
       const body = [];
       this.skipNl();
       while (!this.at('eof')) {
+        if (this.at('op', '}') && stopWords.includes('}')) break;
         if (this.peek().type === 'kw' && stopWords.includes(this.peek().value)) break;
+        if ((stopWords.includes('end') || stopWords.includes('done')) && this.atEndWord()) break;
         body.push(this.parseStatement());
         this.skipNl();
       }
@@ -1484,6 +1826,13 @@ say "rot13: " + sec.rot13("Vajra")
           }
           this.expect('op', '=>', `Expected '=>' in lambda. Did you mean: with x => x * 2?`);
           this.skipNl();
+          if (this.at('op', '{')) {
+            // Multi-line block lambda: with req => { ... statements ... }
+            this.next();
+            const bodyBlock = this.parseBlock(['}']);
+            this.expect('op', '}', `Missing '}' to close the lambda block. Did you mean: with x => { give x * 2 }?`);
+            return { type: 'Lambda', params, block: true, bodyBlock, body: null, line };
+          }
           const bodyExpr = this.parseExpr();
           return { type: 'Lambda', params, body: bodyExpr, line };
         }
@@ -1501,6 +1850,13 @@ say "rot13: " + sec.rot13("Vajra")
         this.skipNl();
         if (!this.at('op', ']') && !this.at('eof')) {
           const first = this.parseExpr();
+          if (this.at('op', '..')) {
+            this.next();
+            const hi = this.parseExpr();
+            this.skipNl();
+            this.expect('op', ']', `Missing ']' to close the range. Did you mean: [1..100]?`);
+            return { type: 'Call', callee: { type: 'Ident', name: 'range', line }, args: [first, { type: 'Binary', op: '+', left: hi, right: { type: 'Literal', value: 1, line }, line }], line };
+          }
           if (this.at('kw', 'for')) {
             this.next();
             const names = [this.expect('ident', undefined, `Expected a variable name after 'for' in the list comprehension. Did you mean: [n * 2 for n in numbers]?`).value];
@@ -2041,7 +2397,7 @@ say "rot13: " + sec.rot13("Vajra")
         }
         case 'Ident': return env.get(node.name, node.line);
         case 'IfExpr': return truthy(await this.evalExpr(node.test, env)) ? await this.evalExpr(node.yes, env) : await this.evalExpr(node.no, env);
-        case 'Lambda': return { __task: true, name: '<task>', params: node.params, body: [{ type: 'Give', value: node.body, line: node.line }], closure: env, line: node.line };
+        case 'Lambda': return { __task: true, name: '<task>', params: node.params, body: node.block ? node.bodyBlock : [{ type: 'Give', value: node.body, line: node.line }], closure: env, line: node.line };
         case 'New': {
           const cls = env.get(node.name, node.line);
           if (!cls || !cls.__class) throw new VajraError(`'${node.name}' is not a class. Did you mean: class ${node.name} ... end, then new ${node.name}()?`, node.line);
@@ -2062,7 +2418,7 @@ say "rot13: " + sec.rot13("Vajra")
         case 'Unary': {
           const v = await this.evalExpr(node.expr, env);
           if (node.op === 'not') return !truthy(v);
-          if (typeof v !== 'number') throw new VajraError(`Unary '-' only works on numbers. Did you mean: -(1 + 2)?`, node.line);
+          if (typeof v !== 'number' && typeof v !== 'bigint') throw new VajraError(`Unary '-' only works on numbers. Did you mean: -(1 + 2)?`, node.line);
           return -v;
         }
         case 'Logical': {
@@ -2089,39 +2445,42 @@ say "rot13: " + sec.rot13("Vajra")
     }
     applyBinary(a, b, op, line) {
       switch (op) {
-        case '+':
-          if (typeof a === 'number' && typeof b === 'number') return a + b;
-          if (typeof a === 'string' || typeof b === 'string') return formatValue(a) + formatValue(b);
-          if (Array.isArray(a) && Array.isArray(b)) return a.concat(b);
+        case '+': {
+          if (numeric(a) && numeric(b)) return arithValues(a, b, '+', line);
+          if (typeof a === 'string' || typeof b === 'string') {
+            const sa = formatValue(a), sb = formatValue(b);
+            if (sa.length + sb.length > MAX_STR_LEN) throw new VajraError(`String is too long (resource guard: max ${MAX_STR_LEN} characters).`, line);
+            return sa + sb;
+          }
+          if (Array.isArray(a) && Array.isArray(b)) {
+            if (a.length + b.length > MAX_LIST_LEN) throw new VajraError(`List is too long (resource guard: max ${MAX_LIST_LEN} items).`, line);
+            return a.concat(b);
+          }
           throw new VajraError(`'+' needs two numbers, two strings, or two lists. Did you mean: "Hello " + name?`, line);
+        }
         case '-': case '*': case '/': case '%': case '**': {
           if (op === '*') {
-            if (typeof a === 'string' && typeof b === 'number') return a.repeat(Math.max(0, Math.floor(b)));
-            if (typeof b === 'string' && typeof a === 'number') return b.repeat(Math.max(0, Math.floor(a)));
-            if (Array.isArray(a) && typeof b === 'number') { const out = []; for (let k = 0; k < Math.max(0, Math.floor(b)); k++) for (const x of a) out.push(x); return out; }
-            if (Array.isArray(b) && typeof a === 'number') { const out = []; for (let k = 0; k < Math.max(0, Math.floor(a)); k++) for (const x of b) out.push(x); return out; }
+            if (typeof a === 'string' && typeof b === 'number') return repeatValue(a, b, line);
+            if (typeof b === 'string' && typeof a === 'number') return repeatValue(b, a, line);
+            if (Array.isArray(a) && typeof b === 'number') return repeatValue(a, b, line);
+            if (Array.isArray(b) && typeof a === 'number') return repeatValue(b, a, line);
           }
-          if (op === '+') return a + b;
-          if (typeof a !== 'number' || typeof b !== 'number') throw new VajraError(`'${op}' only works on numbers. Did you mean to convert with num(...)?`, line);
-          if ((op === '/' || op === '%') && b === 0) throw new VajraError(`Cannot ${op === '/' ? 'divide' : 'take modulo'} by zero. Did you mean to check that the divisor is not 0?`, line);
-          if (op === '-') return a - b;
-          if (op === '*') return a * b;
-          if (op === '/') return a / b;
-          if (op === '**') return Math.pow(a, b);
-          return a % b;
+          if (!numeric(a) || !numeric(b)) throw new VajraError(`'${op}' only works on numbers. Did you mean to convert with num(...)?`, line);
+          return arithValues(a, b, op, line);
         }
         case 'in': return containsVal(b, a, line);
         case 'not in': return !containsVal(b, a, line);
         case '==': return deepEqual(a, b);
         case '!=': return !deepEqual(a, b);
         case '<': case '<=': case '>': case '>=': {
-          const nums = typeof a === 'number' && typeof b === 'number';
+          const nums = numeric(a) && numeric(b);
           const strs = typeof a === 'string' && typeof b === 'string';
           if (!nums && !strs) throw new VajraError(`'${op}' needs two numbers or two strings. Did you mean to compare values of the same type?`, line);
-          if (op === '<') return a < b;
-          if (op === '<=') return a <= b;
-          if (op === '>') return a > b;
-          return a >= b;
+          const c = nums ? numBigCmp(a, b) : (a < b ? -1 : a > b ? 1 : 0);
+          if (op === '<') return c < 0;
+          if (op === '<=') return c <= 0;
+          if (op === '>') return c > 0;
+          return c >= 0;
         }
       }
       throw new VajraError(`Internal: unknown operator ${op}`, line);
@@ -2243,7 +2602,8 @@ say "rot13: " + sec.rot13("Vajra")
     const exprSync = n => {
       if (!n) return true;
       switch (n.type) {
-        case 'Literal': case 'Ident': case 'Lambda': return true;
+        case 'Literal': case 'Ident': return true;
+        case 'Lambda': return !n.block;
         case 'List': return n.items.every(exprSync);
         case 'Map': return n.entries.every(e => exprSync(e[1]));
         case 'Comp': return exprSync(n.iter) && (!n.cond || exprSync(n.cond)) && exprSync(n.expr);
@@ -2526,7 +2886,7 @@ say "rot13: " + sec.rot13("Vajra")
         }
         case 'Ident': return env.get(node.name, node.line);
         case 'IfExpr': return truthy(this.evalExpr(node.test, env)) ? this.evalExpr(node.yes, env) : this.evalExpr(node.no, env);
-        case 'Lambda': return { __task: true, name: '<task>', params: node.params, body: [{ type: 'Give', value: node.body, line: node.line }], closure: env, line: node.line };
+        case 'Lambda': return { __task: true, name: '<task>', params: node.params, body: node.block ? node.bodyBlock : [{ type: 'Give', value: node.body, line: node.line }], closure: env, line: node.line };
         case 'New': {
           const cls = env.get(node.name, node.line);
           if (!cls || !cls.__class) throw new VajraError(`'${node.name}' is not a class. Did you mean: class ${node.name} ... end, then new ${node.name}()?`, node.line);
@@ -2547,7 +2907,7 @@ say "rot13: " + sec.rot13("Vajra")
         case 'Unary': {
           const v = this.evalExpr(node.expr, env);
           if (node.op === 'not') return !truthy(v);
-          if (typeof v !== 'number') throw new VajraError(`Unary '-' only works on numbers. Did you mean: -(1 + 2)?`, node.line);
+          if (typeof v !== 'number' && typeof v !== 'bigint') throw new VajraError(`Unary '-' only works on numbers. Did you mean: -(1 + 2)?`, node.line);
           return -v;
         }
         case 'Logical': {
@@ -2756,13 +3116,75 @@ say "rot13: " + sec.rot13("Vajra")
       unbase64url: makeNative('encode.unbase64url', 1, 1, a => b64urlDecode(asText(a[0])))
     };
   }
+  function jsonParseExact(text) {
+    let i = 0;
+    const src = String(text);
+    const ws = () => { while (i < src.length && /\s/.test(src[i])) i++; };
+    const fail = msg => { throw new Error(msg || 'Unexpected JSON'); };
+    const parseValue = () => {
+      ws();
+      const ch = src[i];
+      if (ch === '{') {
+        i++; const out = {}; ws();
+        if (src[i] === '}') { i++; return out; }
+        for (;;) {
+          ws(); if (src[i] !== '"') fail('Expected string key');
+          const key = parseString(); ws(); if (src[i] !== ':') fail("Expected ':'"); i++;
+          out[key] = parseValue(); ws();
+          if (src[i] === ',') { i++; continue; }
+          if (src[i] === '}') { i++; return out; }
+          fail("Expected ',' or '}'");
+        }
+      }
+      if (ch === '[') {
+        i++; const out = []; ws();
+        if (src[i] === ']') { i++; return out; }
+        for (;;) {
+          out.push(parseValue()); ws();
+          if (src[i] === ',') { i++; continue; }
+          if (src[i] === ']') { i++; return out; }
+          fail("Expected ',' or ']'");
+        }
+      }
+      if (ch === '"') return parseString();
+      if (src.startsWith('true', i)) { i += 4; return true; }
+      if (src.startsWith('false', i)) { i += 5; return false; }
+      if (src.startsWith('null', i)) { i += 4; return null; }
+      const m = /^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/.exec(src.slice(i));
+      if (!m) fail('Unexpected token');
+      i += m[0].length;
+      if (/[.eE]/.test(m[0])) return Number(m[0]);
+      const big = BigInt(m[0]);
+      if (big > 9007199254740991n || big < -9007199254740991n) return big;
+      return Number(m[0]);
+    };
+    const parseString = () => {
+      const start = i; i++;
+      while (i < src.length) {
+        if (src[i] === '\\') { i += 2; continue; }
+        if (src[i] === '"') { i++; return JSON.parse(src.slice(start, i)); }
+        i++;
+      }
+      fail('Unterminated string');
+    };
+    const val = parseValue(); ws();
+    if (i < src.length) fail('Unexpected trailing data');
+    return val;
+  }
+  function jsonCloneValue(v) {
+    if (v === null || typeof v !== 'object') return v;
+    if (Array.isArray(v)) return v.map(jsonCloneValue);
+    const out = {};
+    for (const k of Object.keys(v)) out[k] = jsonCloneValue(v[k]);
+    return out;
+  }
   function makeJsonModule() {
-    const pretty = v => JSON.stringify(v, null, 2);
+    const pretty = v => jsonStringifySafe(v, 2);
     return {
-      parse: makeNative('json.parse', 1, 1, a => { try { return JSON.parse(reqStr(a[0], 'json.parse', null)); } catch (e) { if (e instanceof VajraError) throw e; throw new VajraError(`Invalid JSON: ${e.message}. Did you mean to check the quotes and commas?`, null); } }),
-      build: makeNative('json.build', 1, 2, a => JSON.stringify(a[0], null, a[1] ? 2 : 0)),
+      parse: makeNative('json.parse', 1, 1, a => { try { const t = reqStr(a[0], 'json.parse', null); try { return jsonParseExact(t); } catch (e) { if (e instanceof VajraError) throw e; return JSON.parse(t); } } catch (e) { if (e instanceof VajraError) throw e; throw new VajraError(`Invalid JSON: ${e.message}. Did you mean to check the quotes and commas?`, null); } }),
+      build: makeNative('json.build', 1, 2, a => jsonStringifySafe(a[0], a[1] ? 2 : 0)),
       pretty: makeNative('json.pretty', 1, 1, a => pretty(a[0])),
-      clone: makeNative('json.clone', 1, 1, a => JSON.parse(JSON.stringify(a[0] === undefined ? null : a[0])))
+      clone: makeNative('json.clone', 1, 1, a => jsonCloneValue(a[0] === undefined ? null : a[0]))
     };
   }
   function makeRegexModule() {
@@ -2772,7 +3194,7 @@ say "rot13: " + sec.rot13("Vajra")
       find: makeNative('regex.find', 2, 2, a => { const m = asText(a[1]).match(compile(a[0], '')); return m ? m[0] : null; }),
       all: makeNative('regex.all', 2, 2, a => { const m = asText(a[1]).match(compile(a[0], 'g')); return m || []; }),
       replace: makeNative('regex.replace', 3, 3, a => asText(a[1]).replace(compile(a[0], 'g'), asText(a[2]))),
-      groups: makeNative('regex.groups', 2, 2, a => { const m = asText(a[1]).match(compile(a[0], '')); return m ? Array.from(m).map(x => x === undefined ? null : x) : null; }),
+      groups: makeNative('regex.groups', 2, 2, a => { const m = asText(a[1]).match(compile(a[0], '')); return m ? Array.from(m).map(x => x === undefined ? null : x) : []; }),
       split: makeNative('regex.split', 2, 2, a => asText(a[1]).split(compile(a[0], '')))
     };
   }
@@ -2797,9 +3219,15 @@ say "rot13: " + sec.rot13("Vajra")
       log: num('log', Math.log, 1), log10: num('log10', Math.log10, 1), log2: num('log2', Math.log2, 1), exp: num('exp', Math.exp, 1),
       clamp: makeNative('math.clamp', 3, 3, a => Math.min(reqNum(a[2], 'math.clamp', null), Math.max(reqNum(a[1], 'math.clamp', null), reqNum(a[0], 'math.clamp', null)))),
       average: makeNative('math.average', 1, 1, a => avg(a[0])),
-      sum: makeNative('math.sum', 1, 1, a => { if (!Array.isArray(a[0])) throw new VajraError(`math.sum needs a list of numbers. Did you mean: math.sum([1, 2, 3])?`, null); let t = 0; for (const x of a[0]) t += reqNum(x, 'math.sum', null); return t; }),
-      prod: makeNative('math.prod', 1, 1, a => { if (!Array.isArray(a[0])) throw new VajraError(`math.prod needs a list of numbers. Did you mean: math.prod([1, 2, 3])?`, null); let t = 1; for (const x of a[0]) t *= reqNum(x, 'math.prod', null); return t; }),
-      factorial: makeNative('math.factorial', 1, 1, a => { const n = Math.floor(reqNum(a[0], 'math.factorial', null)); if (n < 0 || n > 170) throw new VajraError(`math.factorial needs a whole number from 0 to 170. Did you mean: math.factorial(5)?`, null); let r = 1; for (let i = 2; i <= n; i++) r *= i; return r; }),
+      sum: makeNative('math.sum', 1, 1, a => { if (!Array.isArray(a[0])) throw new VajraError(`math.sum needs a list of numbers. Did you mean: math.sum([1, 2, 3])?`, null); return sumValues(a[0], 'math.sum', '+'); }),
+      prod: makeNative('math.prod', 1, 1, a => { if (!Array.isArray(a[0])) throw new VajraError(`math.prod needs a list of numbers. Did you mean: math.prod([1, 2, 3])?`, null); return sumValues(a[0], 'math.prod', '*'); }),
+      factorial: makeNative('math.factorial', 1, 1, a => {
+        const x = a[0];
+        const n = typeof x === 'bigint' ? Number(x) : Math.floor(reqNum(x, 'math.factorial', null));
+        if (!Number.isFinite(n) || n < 0 || n > 2000) throw new VajraError(`math.factorial needs a whole number from 0 to 2000. Did you mean: math.factorial(5)?`, null);
+        let r = 1n; for (let i = 2n; i <= BigInt(n); i++) r *= i;
+        return demoteInt(r);
+      }),
       gcd: makeNative('math.gcd', 2, 2, a => gcd2(reqNum(a[0], 'math.gcd', null), reqNum(a[1], 'math.gcd', null))),
       lcm: makeNative('math.lcm', 2, 2, a => { const x = Math.abs(Math.trunc(reqNum(a[0], 'math.lcm', null))), y = Math.abs(Math.trunc(reqNum(a[1], 'math.lcm', null))); if (!x || !y) return 0; return x / gcd2(x, y) * y; }),
       isPrime: makeNative('math.isPrime', 1, 1, a => { const n = Math.floor(reqNum(a[0], 'math.isPrime', null)); if (n < 2) return false; if (n % 2 === 0) return n === 2; for (let i = 3; i * i <= n; i += 2) if (n % i === 0) return false; return true; }),
@@ -3096,24 +3524,215 @@ say "rot13: " + sec.rot13("Vajra")
       })
     };
   }
+  function hexToBytes(hex) {
+    const s = String(hex).trim();
+    if (!/^[0-9a-fA-F]*$/.test(s) || s.length % 2) throw new VajraError(`Invalid hex text '${s}'.`, null);
+    const out = new Uint8Array(s.length / 2);
+    for (let i = 0; i < out.length; i++) out[i] = parseInt(s.slice(i * 2, i * 2 + 2), 16);
+    return out;
+  }
+  function bytesToB64Url(bytes) {
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function b64UrlEncodeText(str) { return bytesToB64Url(utf8Bytes(str)); }
+  function bytesToBigInt(bytes) {
+    let n = 0n;
+    for (let i = 0; i < bytes.length; i++) n = (n << 8n) | BigInt(bytes[i]);
+    return n;
+  }
+  function bigIntToBytes(n) {
+    if (n < 0n) throw new VajraError(`Cannot convert a negative number to bytes.`, null);
+    let hex = n.toString(16);
+    if (hex.length % 2) hex = '0' + hex;
+    if (n === 0n) hex = '00';
+    return hexToBytes(hex);
+  }
+  function bigModPow(base, exp, mod) {
+    let b = BigInt(base) % BigInt(mod), e = BigInt(exp), m = BigInt(mod), r = 1n;
+    if (m === 1n) return 0n;
+    if (e < 0n) throw new VajraError(`modPow needs a non-negative exponent.`, null);
+    while (e > 0n) {
+      if (e & 1n) r = (r * b) % m;
+      e >>= 1n;
+      if (e > 0n) b = (b * b) % m;
+    }
+    return r;
+  }
+  function bigGcd(a, b) { a = a < 0n ? -a : a; b = b < 0n ? -b : b; while (b) { const t = a % b; a = b; b = t; } return a; }
+  function bigModInverse(a, m) {
+    let t = 0n, newT = 1n, r = m, newR = a % m;
+    while (newR !== 0n) {
+      const q = r / newR;
+      [t, newT] = [newT, t - q * newT];
+      [r, newR] = [newR, r - q * newR];
+    }
+    if (r > 1n) throw new VajraError(`No modular inverse exists (numbers are not coprime).`, null);
+    return t < 0n ? t + m : t;
+  }
+  function randomBig(bits) {
+    if (bits < 2) throw new VajraError(`bits must be at least 2.`, null);
+    const bytes = randomBytes(Math.ceil(bits / 8));
+    let n = bytesToBigInt(bytes) & ((1n << BigInt(bits)) - 1n);
+    n |= (1n << BigInt(bits - 1)) | 1n;
+    return n;
+  }
+  function isProbablePrimeBig(n, rounds) {
+    if (n < 2n) return false;
+    const small = [2n, 3n, 5n, 7n, 11n, 13n, 17n, 19n, 23n, 29n, 31n, 37n, 41n, 43n, 47n];
+    for (const p of small) { if (n === p) return true; if (n % p === 0n) return false; }
+    let d = n - 1n, s = 0;
+    while ((d & 1n) === 0n) { d >>= 1n; s++; }
+    for (let i = 0; i < (rounds || 20); i++) {
+      const a = 2n + (bytesToBigInt(randomBytes(Math.ceil(n.toString(2).length / 8) + 1)) % (n - 3n));
+      let x = bigModPow(a, d, n);
+      if (x === 1n || x === n - 1n) continue;
+      let composite = true;
+      for (let r = 1; r < s; r++) { x = (x * x) % n; if (x === n - 1n) { composite = false; break; } }
+      if (composite) return false;
+    }
+    return true;
+  }
+  function randomPrime(bits) {
+    if (bits < 64) throw new VajraError(`Prime size must be at least 64 bits.`, null);
+    for (;;) {
+      const n = randomBig(bits);
+      if (isProbablePrimeBig(n, 24)) return n;
+    }
+  }
+  function rsaGenerate(bits) {
+    bits = Math.floor(bits || 1024);
+    if (bits < 512 || bits > 4096) throw new VajraError(`crypto.rsaGen supports key sizes from 512 to 4096 bits. Did you mean: crypto.rsaGen(1024)?`, null);
+    const e = 65537n;
+    for (;;) {
+      const p = randomPrime(Math.floor(bits / 2));
+      const q = randomPrime(bits - Math.floor(bits / 2));
+      if (p === q) continue;
+      const n = p * q;
+      const phi = (p - 1n) * (q - 1n);
+      if (bigGcd(e, phi) !== 1n) continue;
+      const d = bigModInverse(e, phi);
+      return { n, e, d, p, q, bits: n.toString(2).length };
+    }
+  }
+  function rsaKeyParts(key, wantPrivate) {
+    if (key && typeof key === 'object' && !Array.isArray(key)) {
+      const n = key.n === undefined ? null : BigInt(key.n);
+      const exp = wantPrivate ? (key.d === undefined ? null : BigInt(key.d)) : (key.e === undefined ? null : BigInt(key.e));
+      if (n === null || exp === null) throw new VajraError(`RSA key map needs ${wantPrivate ? '{n, d}' : '{n, e}'}. Did you mean: crypto.rsaGen(1024)?`, null);
+      return { n, exp };
+    }
+    throw new VajraError(`RSA key must be a map from crypto.rsaGen(bits).`, null);
+  }
+  function jwtAlgOf(alg) {
+    const a = String(alg || 'HS256').toUpperCase();
+    if (a === 'HS256') return { name: 'HS256', hash: 'sha256' };
+    if (a === 'HS384') return { name: 'HS384', hash: 'sha384' };
+    if (a === 'HS512') return { name: 'HS512', hash: 'sha512' };
+    if (a === 'NONE') return { name: 'none', hash: null };
+    throw new VajraError(`Unsupported JWT algorithm '${alg}'. Use HS256, HS384, HS512 or none.`, null);
+  }
+  function jwtHmac(hashName, secret, data) {
+    if (hashName === 'sha256') return hmacGeneric(sha256Bytes, 64, secret, data);
+    if (hashName === 'sha384') return hmacGeneric(b => sha512Core(b, true), 128, secret, data);
+    if (hashName === 'sha512') return hmacGeneric(b => sha512Core(b, false), 128, secret, data);
+    throw new VajraError(`Unsupported JWT hash '${hashName}'.`, null);
+  }
+  function jwtSignToken(alg, secret, signingInput) {
+    const a = jwtAlgOf(alg);
+    if (a.name === 'none') return '';
+    const hex = jwtHmac(a.hash, secret, signingInput);
+    return bytesToB64Url(hexToBytes(hex));
+  }
+  function jwtDecodeImpl(token) {
+    const parts = asText(token).trim().split('.');
+    if (parts.length < 2) throw new VajraError(`Invalid JWT — expected header.payload.signature format. Did you mean: jwt.decode(token)?`, null);
+    let header, payload;
+    try { header = JSON.parse(b64urlDecode(parts[0])); payload = JSON.parse(b64urlDecode(parts[1])); }
+    catch (e) { throw new VajraError(`Could not decode JWT: ${e.message}. Did you mean: jwt.decode(token)?`, null); }
+    return { header, payload, signature: parts[2] || '' };
+  }
+  function jwtForgeImpl(payload, secret, alg) {
+    const a = jwtAlgOf(alg === undefined ? 'HS256' : alg);
+    const header = { alg: a.name, typ: 'JWT' };
+    const payloadJson = typeof payload === 'string' ? payload : jsonStringifySafe(payload);
+    const input = b64UrlEncodeText(jsonStringifySafe(header)) + '.' + b64UrlEncodeText(payloadJson);
+    if (a.name === 'none') return input + '.';
+    const s = asText(secret);
+    return input + '.' + jwtSignToken(a.name, s, input);
+  }
+  function jwtCrackImpl(token, wordlist) {
+    if (!Array.isArray(wordlist)) throw new VajraError(`jwt.crack needs a word list. Did you mean: jwt.crack(token, ["secret", "password"])?`, null);
+    const parts = asText(token).trim().split('.');
+    if (parts.length < 3) throw new VajraError(`Invalid JWT — expected header.payload.signature format.`, null);
+    let header;
+    try { header = JSON.parse(b64urlDecode(parts[0])); } catch (e) { throw new VajraError(`Could not decode JWT header.`, null); }
+    const a = jwtAlgOf(header.alg);
+    if (a.name === 'none') return parts[2] === '' ? '' : null;
+    const input = parts[0] + '.' + parts[1];
+    for (const w of wordlist) {
+      const s = asText(w);
+      if (jwtSignToken(a.name, s, input) === parts[2]) return s;
+    }
+    return null;
+  }
   function makeCryptoModule() {
+    const C = (name, min, max, fn) => makeNative('crypto.' + name, min, max, fn);
     return {
-      uuid: makeNative('crypto.uuid', 0, 0, () => uuidv4()),
-      randomHex: makeNative('crypto.randomHex', 0, 1, a => bytesToHex(randomBytes(a[0] === undefined ? 16 : reqNum(a[0], 'crypto.randomHex', null)))),
-      hmacSha256: makeNative('crypto.hmacSha256', 2, 2, a => hmacSha256(asText(a[0]), asText(a[1]))),
-      base64UrlDecode: makeNative('crypto.base64UrlDecode', 1, 1, a => b64urlDecode(asText(a[0])))
+      uuid: C('uuid', 0, 0, () => uuidv4()),
+      randomHex: C('randomHex', 0, 1, a => bytesToHex(randomBytes(a[0] === undefined ? 16 : reqNum(a[0], 'crypto.randomHex', null)))),
+      randomBytes: C('randomBytes', 0, 1, a => Array.from(randomBytes(a[0] === undefined ? 16 : Math.min(65536, reqNum(a[0], 'crypto.randomBytes', null))))),
+      hmacSha256: C('hmacSha256', 2, 2, a => hmacSha256(asText(a[0]), asText(a[1]))),
+      hmacSha1: C('hmacSha1', 2, 2, a => hmacGeneric(sha1Bytes, 64, asText(a[0]), asText(a[1]))),
+      hmacSha384: C('hmacSha384', 2, 2, a => hmacGeneric(b => sha512Core(b, true), 128, asText(a[0]), asText(a[1]))),
+      hmacSha512: C('hmacSha512', 2, 2, a => hmacGeneric(b => sha512Core(b, false), 128, asText(a[0]), asText(a[1]))),
+      base64UrlDecode: C('base64UrlDecode', 1, 1, a => b64urlDecode(asText(a[0]))),
+      sha1: C('sha1', 1, 1, a => sha1(asText(a[0]))),
+      sha256: C('sha256', 1, 1, a => sha256(asText(a[0]))),
+      sha384: C('sha384', 1, 1, a => sha384(asText(a[0]))),
+      sha512: C('sha512', 1, 1, a => sha512(asText(a[0]))),
+      md5: C('md5', 1, 1, a => md5(asText(a[0]))),
+      ntlm: C('ntlm', 1, 1, a => ntlmHash(asText(a[0]))),
+      hash: C('hash', 2, 2, a => {
+        const alg = asText(a[0]).toLowerCase(), s = asText(a[1]);
+        if (alg === 'md5') return md5(s);
+        if (alg === 'sha1') return sha1(s);
+        if (alg === 'sha256') return sha256(s);
+        if (alg === 'sha384') return sha384(s);
+        if (alg === 'sha512') return sha512(s);
+        if (alg === 'ntlm') return ntlmHash(s);
+        throw new VajraError(`Unknown hash algorithm '${alg}'. Use md5, sha1, sha256, sha384, sha512 or ntlm.`, null);
+      }),
+      modPow: C('modPow', 3, 3, a => {
+        try { return bigModPow(a[0], a[1], a[2]); }
+        catch (e) { if (e instanceof VajraError) throw e; throw new VajraError(`crypto.modPow needs whole numbers (base, exponent, modulus). Did you mean: crypto.modPow(2, 10, 1000)?`, null); }
+      }),
+      rsaGen: C('rsaGen', 0, 1, a => rsaGenerate(a[0] === undefined ? 1024 : reqNum(a[0], 'crypto.rsaGen', null))),
+      rsaEncrypt: C('rsaEncrypt', 2, 2, a => {
+        const { n, exp } = rsaKeyParts(a[0], false);
+        const bytes = utf8Bytes(asText(a[1]));
+        if (!bytes.length) throw new VajraError(`crypto.rsaEncrypt needs a non-empty message.`, null);
+        const m = bytesToBigInt(bytes);
+        if (m >= n) throw new VajraError(`Message is too long for this RSA key (${n.toString(2).length} bits). Use a shorter message or a bigger key.`, null);
+        return bigModPow(m, exp, n);
+      }),
+      rsaDecrypt: C('rsaDecrypt', 2, 2, a => {
+        const { n, exp } = rsaKeyParts(a[0], true);
+        let c;
+        try { c = BigInt(a[1]); } catch (e) { throw new VajraError(`crypto.rsaDecrypt needs the encrypted number from crypto.rsaEncrypt.`, null); }
+        if (c < 0n || c >= n) throw new VajraError(`Ciphertext is out of range for this RSA key.`, null);
+        const m = bigModPow(c, exp, n);
+        return new TextDecoder().decode(bigIntToBytes(m));
+      })
     };
   }
   function makeJwtModule() {
     return {
-      decode: makeNative('jwt.decode', 1, 1, a => {
-        const parts = asText(a[0]).trim().split('.');
-        if (parts.length < 2) throw new VajraError(`Invalid JWT — expected header.payload.signature format. Did you mean: jwt.decode(token)?`, null);
-        let header, payload;
-        try { header = JSON.parse(b64urlDecode(parts[0])); payload = JSON.parse(b64urlDecode(parts[1])); }
-        catch (e) { throw new VajraError(`Could not decode JWT: ${e.message}. Did you mean: jwt.decode(token)?`, null); }
-        return { header, payload, signature: parts[2] || '' };
-      })
+      decode: makeNative('jwt.decode', 1, 1, a => jwtDecodeImpl(a[0])),
+      crack: makeNative('jwt.crack', 2, 2, a => jwtCrackImpl(a[0], a[1])),
+      forge: makeNative('jwt.forge', 2, 3, a => jwtForgeImpl(a[0], a[1], a[2])),
+      encode: makeNative('jwt.encode', 2, 3, a => jwtForgeImpl(a[0], a[1], a[2]))
     };
   }
 
@@ -3732,7 +4351,9 @@ textarea.vj-input{resize:vertical;min-height:96px}
       const parsed = parseUrl(fromUrl);
       const query = nullMap(Object.assign({}, parsed.query, (reqIn.query && typeof reqIn.query === 'object' && !Array.isArray(reqIn.query)) ? reqIn.query : {}));
       const headers = nullMap((reqIn.headers && typeof reqIn.headers === 'object') ? Object.assign({}, reqIn.headers) : {});
-      const req = { method, path: parsed.path, query, params: nullMap({}), headers, body: reqIn.body === undefined ? '' : reqIn.body };
+      const fwd = headers['x-forwarded-for'] || headers['x-real-ip'] || '';
+      const reqIp = reqIn.ip !== undefined && reqIn.ip !== null ? String(reqIn.ip) : (fwd ? String(fwd).split(',')[0].trim() : 'local');
+      const req = { method, path: parsed.path, query, params: nullMap({}), headers, body: reqIn.body === undefined ? '' : reqIn.body, ip: reqIp };
       const hit = findRoute(info.routes, method, parsed.path);
       if (hit) {
         req.params = hit.params;
@@ -3779,7 +4400,8 @@ textarea.vj-input{resize:vertical;min-height:96px}
           let body = raw;
           const ct = String(nodeReq.headers['content-type'] || '').toLowerCase();
           if (raw && ct.includes('application/json')) { try { body = JSON.parse(raw); } catch (e) {} }
-          const res = await handleRequest(app, { method: nodeReq.method, path: u.pathname, query, headers: nodeReq.headers, body }, ctx, line);
+          const remoteIp = (nodeReq.headers['x-forwarded-for'] ? String(nodeReq.headers['x-forwarded-for']).split(',')[0].trim() : (nodeReq.socket && nodeReq.socket.remoteAddress)) || 'local';
+          const res = await handleRequest(app, { method: nodeReq.method, path: u.pathname, query, headers: nodeReq.headers, body, ip: remoteIp }, ctx, line);
           const headers = Object.assign({}, res.headers || {});
           if (opts.cors) {
             headers['access-control-allow-origin'] = headers['access-control-allow-origin'] || '*';
@@ -5456,6 +6078,7 @@ textarea.vj-input{resize:vertical;min-height:96px}
     const sameShape = (a, b, name) => { if (a.rows !== b.rows || a.cols !== b.cols) throw new VajraError(`'${name}' needs matrices of the same size, got ${a.rows}x${a.cols} and ${b.rows}x${b.cols}.`, null); };
     const mul = (a, b) => {
       if (a.cols !== b.rows) throw new VajraError(`Cannot multiply ${a.rows}x${a.cols} by ${b.rows}x${b.cols} — left columns must equal right rows. Did you mean: matrix.multiply(a, matrix.transpose(b))?`, null);
+      if (a.rows * b.cols * a.cols > 1000000) throw new VajraError(`matrix.multiply is too large (resource guard: ${a.rows}x${a.cols} × ${b.rows}x${b.cols} would take ${a.rows * b.cols * a.cols} multiply-adds). Use smaller matrices.`, null);
       const out = [];
       for (let i = 0; i < a.rows; i++) {
         const row = [];
@@ -5564,6 +6187,384 @@ textarea.vj-input{resize:vertical;min-height:96px}
     };
   }
 
+  // Multi-threaded hash cracking in Node.js (Worker Threads + native crypto); browser uses its Web Worker.
+  function crackWorkerSource() {
+    return [
+      "const { parentPort, workerData } = require('node:worker_threads');",
+      "const crypto = require('node:crypto');",
+      "function rotl(x, c) { x = x >>> 0; return ((x << c) | (x >>> (32 - c))) >>> 0; }",
+      "function md4Hex(str) {",
+      "  const s = String(str); const bytes = new Uint8Array(s.length * 2);",
+      "  for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); bytes[i * 2] = c & 255; bytes[i * 2 + 1] = (c >> 8) & 255; }",
+      "  const l = bytes.length; const total = (((l + 8) >> 6) + 1) << 6;",
+      "  const data = new Uint8Array(total); data.set(bytes); data[l] = 0x80;",
+      "  const dv = new DataView(data.buffer); const bl = l * 8;",
+      "  dv.setUint32(total - 8, bl >>> 0, true); dv.setUint32(total - 4, Math.floor(bl / 4294967296), true);",
+      "  const M = new Uint32Array(16); let a0 = 0x67452301, b0 = 0xEFCDAB89, c0 = 0x98BADCFE, d0 = 0x10325476;",
+      "  const F = (x, y, z) => (x & y) | (~x & z), G = (x, y, z) => (x & y) | (x & z) | (y & z), H = (x, y, z) => x ^ y ^ z;",
+      "  const r = (a, b, c, d, k, sh, m, f) => rotl((a + f(b, c, d) + M[k] + m) >>> 0, sh);",
+      "  for (let off = 0; off < total; off += 64) {",
+      "    for (let i = 0; i < 16; i++) M[i] = dv.getUint32(off + i * 4, true);",
+      "    let A = a0, B = b0, C = c0, D = d0;",
+      "    for (let i = 0; i < 4; i++) { A = r(A,B,C,D,4*i,3,0,F); D = r(D,A,B,C,4*i+1,7,0,F); C = r(C,D,A,B,4*i+2,11,0,F); B = r(B,C,D,A,4*i+3,19,0,F); }",
+      "    for (let i = 0; i < 4; i++) { A = r(A,B,C,D,i,3,0x5a827999,G); D = r(D,A,B,C,4+i,5,0x5a827999,G); C = r(C,D,A,B,8+i,9,0x5a827999,G); B = r(B,C,D,A,12+i,13,0x5a827999,G); }",
+      "    const O = [0,8,4,12,2,10,6,14,1,9,5,13,3,11,7,15];",
+      "    for (let i = 0; i < 4; i++) { A = r(A,B,C,D,O[4*i],3,0x6ed9eba1,H); D = r(D,A,B,C,O[4*i+1],9,0x6ed9eba1,H); C = r(C,D,A,B,O[4*i+2],11,0x6ed9eba1,H); B = r(B,C,D,A,O[4*i+3],15,0x6ed9eba1,H); }",
+      "    a0 = (a0 + A) >>> 0; b0 = (b0 + B) >>> 0; c0 = (c0 + C) >>> 0; d0 = (d0 + D) >>> 0;",
+      "  }",
+      "  const h = w => { let s = ''; for (let i = 0; i < 4; i++) s += ((w >>> (i * 8)) & 255).toString(16).padStart(2, '0'); return s; };",
+      "  return h(a0) + h(b0) + h(c0) + h(d0);",
+      "}",
+      "function hashOf(alg, s) { return alg === 'ntlm' ? md4Hex(s) : crypto.createHash(alg).update(s, 'utf8').digest('hex'); }",
+      "const words = workerData.words, algos = workerData.algos, target = workerData.target;",
+      "for (let i = 0; i < words.length; i++) {",
+      "  const w = words[i];",
+      "  for (let j = 0; j < algos.length; j++) if (hashOf(algos[j], w) === target) { parentPort.postMessage({ found: w }); process.exit(0); }",
+      "}",
+      "parentPort.postMessage({ done: true });"
+    ].join('\n');
+  }
+  async function crackParallel(words, target, algos) {
+    if (!isNode || words.length < 2000) return undefined;
+    let Worker;
+    try { ({ Worker } = require('node:worker_threads')); } catch (e) { return undefined; }
+    let cpus = 2;
+    try { cpus = require('node:os').cpus().length || 2; } catch (e) {}
+    const n = Math.min(4, Math.max(1, cpus - 1), Math.ceil(words.length / 1000));
+    if (n < 2) return undefined;
+    const chunks = Array.from({ length: n }, () => []);
+    words.forEach((w, i) => chunks[i % n].push(w));
+    const src = crackWorkerSource();
+    try {
+      return await new Promise(resolve => {
+        const workers = []; let pending = n, settled = false;
+        const finish = val => {
+          if (settled) return; settled = true;
+          for (const w of workers) { try { w.terminate(); } catch (e) {} }
+          resolve(val);
+        };
+        for (let i = 0; i < n; i++) {
+          let w;
+          try { w = new Worker(src, { eval: true, workerData: { words: chunks[i], algos, target } }); }
+          catch (e) { finish(undefined); return; }
+          workers.push(w);
+          w.on('message', m => {
+            if (m && m.found !== undefined) finish(m.found);
+            else if (m && m.done) { pending--; if (pending === 0) finish(null); }
+          });
+          w.on('error', () => { pending--; if (pending === 0) finish(null); });
+        }
+      });
+    } catch (e) { return undefined; }
+  }
+
+  // ---------------------------------------------------------------- forensics module
+  function makeForensicsModule() {
+    const F = (name, min, max, fn) => makeNative('forensics.' + name, min, max, fn);
+    const resolvePath = (ctx, p) => {
+      const pathMod = require('node:path');
+      const base = (ctx && ctx.baseDir) || process.cwd();
+      return pathMod.isAbsolute(p) ? p : pathMod.resolve(base, p);
+    };
+    const nodeFsp = () => {
+      if (!isNode) throw new VajraError(`forensics file tools only work in the Node.js CLI. Use the browser runner for string/data forensics.`, null);
+      return require('node:fs');
+    };
+    const asciiStrings = (buf, minLen, max) => {
+      const out = [];
+      const seen = new Set();
+      let cur = '';
+      const pushCur = () => { if (cur.length >= minLen && !seen.has(cur)) { seen.add(cur); out.push(cur); } cur = ''; };
+      for (let i = 0; i < buf.length; i++) {
+        const b = buf[i];
+        if (b >= 32 && b <= 126) cur += String.fromCharCode(b);
+        else pushCur();
+        if (out.length >= max) break;
+      }
+      pushCur();
+      // UTF-16LE ASCII-ish strings
+      let cur2 = '';
+      const pushCur2 = () => { if (cur2.length >= minLen && !seen.has(cur2)) { seen.add(cur2); out.push(cur2); } cur2 = ''; };
+      for (let i = 0; i + 1 < buf.length && out.length < max; i += 2) {
+        if (buf[i] >= 32 && buf[i] <= 126 && buf[i + 1] === 0) cur2 += String.fromCharCode(buf[i]);
+        else pushCur2();
+      }
+      pushCur2();
+      return out.slice(0, max);
+    };
+    const findExifSegment = buf => {
+      let pos = 2;
+      while (pos + 4 <= buf.length) {
+        if (buf[pos] !== 0xFF) break;
+        const marker = buf[pos + 1];
+        if (marker === 0xD8 || marker === 0x01 || (marker >= 0xD0 && marker <= 0xD9)) { pos += 2; continue; }
+        if (marker === 0xDA) break;
+        const len = buf.readUInt16BE(pos + 2);
+        if (len < 2) break;
+        if (marker === 0xE1 && len >= 8) {
+          const dataStart = pos + 4;
+          if (buf.slice(dataStart, dataStart + 6).toString('latin1') === 'Exif\0\0') {
+            return { pos, total: len + 2, tiffStart: dataStart + 6, tiffEnd: pos + 2 + len };
+          }
+        }
+        pos += 2 + len;
+      }
+      return null;
+    };
+    const parseTiff = (buf, tiffStart) => {
+      const le = buf.toString('latin1', tiffStart, tiffStart + 2) === 'II';
+      const r16 = o => le ? buf.readUInt16LE(o) : buf.readUInt16BE(o);
+      const r32 = o => le ? buf.readUInt32LE(o) : buf.readUInt32BE(o);
+      if (r16(tiffStart + 2) !== 42) return {};
+      const meta = {};
+      const typeSize = { 1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 6: 1, 7: 1, 8: 2, 9: 4, 10: 8, 11: 4, 12: 8 };
+      const readVal = (entryOff, type, count, size) => {
+        const total = count * (typeSize[type] || 1);
+        const valOff = total <= 4 ? entryOff + 8 : tiffStart + r32(entryOff + 8);
+        if (valOff < 0 || valOff + total > buf.length) return null;
+        if (type === 2) {
+          let s = buf.toString('latin1', valOff, valOff + count);
+          return s.replace(/\0+$/, '');
+        }
+        if (type === 3) return count === 1 ? r16(valOff) : Array.from({ length: Math.min(count, 8) }, (_, i) => r16(valOff + i * 2));
+        if (type === 4) return count === 1 ? r32(valOff) : Array.from({ length: Math.min(count, 8) }, (_, i) => r32(valOff + i * 4));
+        if (type === 5) {
+          const vals = [];
+          for (let i = 0; i < Math.min(count, 8); i++) {
+            const num = r32(valOff + i * 8), den = r32(valOff + i * 8 + 4);
+            vals.push(den ? num / den : 0);
+          }
+          return count === 1 ? vals[0] : vals;
+        }
+        if (type === 10) {
+          const vals = [];
+          for (let i = 0; i < Math.min(count, 8); i++) {
+            const num = le ? buf.readInt32LE(valOff + i * 8) : buf.readInt32BE(valOff + i * 8);
+            const den = le ? buf.readInt32LE(valOff + i * 8 + 4) : buf.readInt32BE(valOff + i * 8 + 4);
+            vals.push(den ? num / den : 0);
+          }
+          return count === 1 ? vals[0] : vals;
+        }
+        if (type === 7) return buf.toString('latin1', valOff, valOff + Math.min(count, 32)).replace(/\0+$/, '');
+        return null;
+      };
+      const NAMES = { 0x010f: 'make', 0x0110: 'model', 0x0112: 'orientation', 0x0131: 'software', 0x0132: 'datetime', 0x013b: 'artist', 0x8298: 'copyright' };
+      const parseIfd = (off, target, depth) => {
+        if (depth > 2 || off < 0 || off + 2 > buf.length) return;
+        const n = r16(tiffStart + off);
+        if (n > 512) return;
+        for (let i = 0; i < n; i++) {
+          const e = tiffStart + off + 2 + i * 12;
+          if (e + 12 > buf.length) break;
+          const tag = r16(e), type = r16(e + 2), count = r32(e + 4);
+          if (NAMES[tag]) { const v = readVal(e, type, count); if (v !== null && v !== undefined) target[NAMES[tag]] = v; }
+          if (tag === 0x8769) { const sub = readVal(e, type, count); if (typeof sub === 'number') parseIfd(sub, target, depth + 1); }
+          if (tag === 0x8825) {
+            const sub = readVal(e, type, count);
+            if (typeof sub === 'number') {
+              const gps = {};
+              const gCount = r16(tiffStart + sub);
+              if (gCount <= 128) for (let j = 0; j < gCount; j++) {
+                const ge = tiffStart + sub + 2 + j * 12;
+                if (ge + 12 > buf.length) break;
+                const gtag = r16(ge), gtype = r16(ge + 2), gcount = r32(ge + 4);
+                if (gtag === 0x0001) gps.latRef = readVal(ge, gtype, gcount);
+                else if (gtag === 0x0002) gps.lat = readVal(ge, gtype, gcount);
+                else if (gtag === 0x0003) gps.lonRef = readVal(ge, gtype, gcount);
+                else if (gtag === 0x0004) gps.lon = readVal(ge, gtype, gcount);
+              }
+              if (Array.isArray(gps.lat) && gps.lat.length === 3) {
+                const dec = Math.abs(gps.lat[0] + gps.lat[1] / 60 + gps.lat[2] / 3600);
+                gps.latDecimal = /S/i.test(String(gps.latRef || '')) ? -dec : dec;
+              }
+              if (Array.isArray(gps.lon) && gps.lon.length === 3) {
+                const dec = Math.abs(gps.lon[0] + gps.lon[1] / 60 + gps.lon[2] / 3600);
+                gps.lonDecimal = /W/i.test(String(gps.lonRef || '')) ? -dec : dec;
+              }
+              target.gps = gps;
+            }
+          }
+          if (tag === 0x9003) { const v = readVal(e, type, count); if (v) target.datetimeOriginal = v; }
+          if (tag === 0x829a) { const v = readVal(e, type, count); if (v !== null) target.exposureTime = v; }
+          if (tag === 0x829d) { const v = readVal(e, type, count); if (v !== null) target.fNumber = v; }
+          if (tag === 0x8827) { const v = readVal(e, type, count); if (v !== null) target.iso = v; }
+          if (tag === 0xa002) { const v = readVal(e, type, count); if (v !== null) target.width = v; }
+          if (tag === 0xa003) { const v = readVal(e, type, count); if (v !== null) target.height = v; }
+        }
+      };
+      const ifd0 = r32(tiffStart + 4);
+      parseIfd(ifd0, meta, 0);
+      return meta;
+    };
+    const stripJpegExif = buf => {
+      const seg = findExifSegment(buf);
+      if (!seg) return { out: buf, removed: 0 };
+      const parts = [buf.slice(0, seg.pos), buf.slice(seg.pos + seg.total)];
+      return { out: Buffer.concat(parts), removed: seg.total };
+    };
+    const pngChunks = buf => {
+      const chunks = [];
+      let pos = 8;
+      while (pos + 12 <= buf.length) {
+        const len = buf.readUInt32BE(pos);
+        const type = buf.toString('latin1', pos + 4, pos + 8);
+        const total = 12 + len;
+        if (pos + total > buf.length) break;
+        chunks.push({ type, pos, total, data: buf.slice(pos + 8, pos + 8 + len) });
+        pos += total;
+        if (type === 'IEND') break;
+      }
+      return chunks;
+    };
+    const pngMeta = buf => {
+      const meta = {};
+      for (const c of pngChunks(buf)) {
+        if (c.type === 'tEXt' || c.type === 'iTXt' || c.type === 'zTXt') {
+          const z = c.data.indexOf(0);
+          if (z > 0) {
+            const key = c.data.toString('latin1', 0, z);
+            let val = c.type === 'tEXt' ? c.data.toString('latin1', z + 1) : c.data.toString('utf8', z + (c.type === 'iTXt' ? 3 : 2));
+            meta[key] = val;
+          }
+        } else if (c.type === 'IHDR' && c.data.length >= 8) {
+          meta.width = c.data.readUInt32BE(0); meta.height = c.data.readUInt32BE(4);
+        }
+      }
+      return meta;
+    };
+    const stripPngMeta = buf => {
+      const chunks = pngChunks(buf);
+      const remove = new Set(['tEXt', 'iTXt', 'zTXt', 'eXIf', 'tIME']);
+      const parts = [buf.slice(0, 8)];
+      let removed = 0;
+      for (const c of chunks) {
+        if (remove.has(c.type)) removed += c.total;
+        else parts.push(buf.slice(c.pos, c.pos + c.total));
+      }
+      return { out: Buffer.concat(parts), removed };
+    };
+    const readLogInput = (ctx, input) => {
+      const s = asText(input);
+      if (s.includes('\n') || s.includes('\r')) return s;
+      if (isNode) {
+        const fs = require('node:fs');
+        try {
+          const p = resolvePath(ctx, s);
+          if (fs.statSync(p).isFile()) return fs.readFileSync(p, 'utf8');
+        } catch (e) { /* treat as text */ }
+      }
+      return s;
+    };
+    const auditLog = (ctx, input, opts) => {
+      const text = readLogInput(ctx, input);
+      const lines = text.split(/\r?\n/).filter(l => l.trim().length);
+      const o = (opts && typeof opts === 'object') ? opts : {};
+      const threshold = typeof o.threshold === 'number' && o.threshold > 0 ? Math.floor(o.threshold) : 3;
+      const SQLI = /('|%27)\s*(or|OR)\s+('?\w+'?\s*=\s*'?\w+|1\s*=\s*1)|union\s+(all\s+)?select\b|\bselect\b.+\bfrom\b|\bsleep\s*\(|\bbenchmark\s*\(|;\s*drop\s+table|--\s/i;
+      const XSS = /<\s*script\b|%3cscript\b|javascript\s*:|on(error|load|click|mouseover)\s*=|<img[^>]+onerror|document\.cookie/i;
+      const TRAV = /(^|[^a-z0-9])\.\.(\/|\\)|%2e%2e(%2f|%5c|\/|\\)/i;
+      const FAIL = /(failed|failure|invalid user|unauthorized|login failed|authentication fail|too many|401\b|403\b)/i;
+      const ipRe = /\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b/g;
+      const threats = { sqli: 0, xss: 0, traversal: 0 };
+      const events = [];
+      const ipStats = new Map();
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        const ips = line.match(ipRe) || [];
+        const failed = FAIL.test(line);
+        for (const ip of ips) {
+          const st = ipStats.get(ip) || { ip, count: 0, failures: 0 };
+          st.count++; if (failed) st.failures++;
+          ipStats.set(ip, st);
+        }
+        const types = [];
+        if (SQLI.test(line)) { threats.sqli++; types.push('sqli'); }
+        if (XSS.test(line)) { threats.xss++; types.push('xss'); }
+        if (TRAV.test(line)) { threats.traversal++; types.push('traversal'); }
+        if (types.length && events.length < 200) {
+          events.push({ line: i + 1, type: types.join('+'), ip: ips[0] || null, sample: line.slice(0, 240) });
+        }
+      }
+      const allIps = Array.from(ipStats.values()).sort((a, b) => b.count - a.count || b.failures - a.failures);
+      const bruteForce = allIps.filter(x => x.failures >= threshold).map(x => ({ ip: x.ip, count: x.failures, total: x.count }));
+      return {
+        lines: lines.length,
+        threats,
+        totalThreats: threats.sqli + threats.xss + threats.traversal,
+        events,
+        topIps: allIps.slice(0, 10).map(x => ({ ip: x.ip, count: x.count, failures: x.failures })),
+        bruteForce,
+        barData: bruteForce.map(x => ({ label: x.ip, value: x.count }))
+      };
+    };
+    return {
+      strings: F('strings', 1, 2, (a, ctx) => {
+        const fs = nodeFsp();
+        const file = asText(a[0]);
+        const p = resolvePath(ctx, file);
+        let buf;
+        try { buf = fs.readFileSync(p); } catch (e) { throw new VajraError(`Could not read file '${file}'. Did you mean to check the path?`, null); }
+        const o = (a[1] && typeof a[1] === 'object' && !Array.isArray(a[1])) ? a[1] : {};
+        const minLen = typeof o.min === 'number' ? Math.max(1, Math.floor(o.min)) : 4;
+        const max = typeof o.max === 'number' ? Math.min(20000, Math.max(1, Math.floor(o.max))) : 2000;
+        return asciiStrings(buf, minLen, max);
+      }),
+      exif: F('exif', 1, 2, (a, ctx) => {
+        const fs = nodeFsp();
+        const file = asText(a[0]);
+        const p = resolvePath(ctx, file);
+        let buf;
+        try { buf = fs.readFileSync(p); } catch (e) { throw new VajraError(`Could not read file '${file}'. Did you mean to check the path?`, null); }
+        let format = 'unknown', metadata = {}, hasExif = false, stripResult = null;
+        if (buf.length >= 2 && buf[0] === 0xFF && buf[1] === 0xD8) {
+          format = 'jpeg';
+          const seg = findExifSegment(buf);
+          if (seg) { hasExif = true; try { metadata = parseTiff(buf, seg.tiffStart); } catch (e) { metadata = {}; } }
+          stripResult = stripJpegExif(buf);
+        } else if (buf.length >= 8 && buf.slice(0, 8).toString('latin1') === '\x89PNG\r\n\x1a\n') {
+          format = 'png';
+          metadata = pngMeta(buf);
+          hasExif = Object.keys(metadata).length > 0;
+          stripResult = stripPngMeta(buf);
+        }
+        const out = { format, size: buf.length, hasExif, metadata };
+        if (a[1] !== undefined && a[1] !== null) {
+          const outPath = resolvePath(ctx, asText(a[1]));
+          try { fs.writeFileSync(outPath, stripResult ? stripResult.out : buf); } catch (e) { throw new VajraError(`Could not write stripped file: ${e.message}`, null); }
+          out.stripped = true;
+          out.output = asText(a[1]);
+          out.removedBytes = stripResult ? stripResult.removed : 0;
+        }
+        return out;
+      }),
+      exifStrip: F('exifStrip', 2, 2, (a, ctx) => {
+        const mod = makeForensicsModule();
+        return mod.exif.raw([a[0], a[1]], ctx, null);
+      }),
+      logAudit: F('logAudit', 1, 2, (a, ctx) => auditLog(ctx, a[0], a[1])),
+      logChart: F('logChart', 1, 2, (a, ctx) => {
+        const audit = auditLog(ctx, a[0], a[1]);
+        const opts = Object.assign({ title: 'Top attacker IPs by failed attempts', width: 720, height: 420 }, (a[1] && typeof a[1] === 'object' && !Array.isArray(a[1])) ? {} : {});
+        const data = audit.barData.length ? audit.barData : audit.topIps.map(x => ({ label: x.ip, value: x.count }));
+        if (!data.length) return '<div style="padding:24px;font-family:system-ui">No IP addresses found in the log.</div>';
+        return makePlotModule().bar.raw([data, opts], ctx, null);
+      }),
+      entropy: F('entropy', 1, 1, a => {
+        const v = a[0];
+        let bytes;
+        if (typeof v === 'string') bytes = utf8Bytes(v);
+        else if (Array.isArray(v)) bytes = v.map(x => Math.max(0, Math.min(255, Math.floor(reqNum(x, 'forensics.entropy', null)))));
+        else throw new VajraError(`forensics.entropy needs a string or list of bytes. Did you mean: forensics.entropy("data")?`, null);
+        if (!bytes.length) return 0;
+        const freq = new Array(256).fill(0);
+        for (const b of bytes) freq[b]++;
+        let ent = 0;
+        for (const f of freq) if (f) { const p = f / bytes.length; ent -= p * Math.log2(p); }
+        return Math.round(ent * 10000) / 10000;
+      })
+    };
+  }
+
   // ---------------------------------------------------------------- sec module (authorized security toolkit)
   function makeSecModule() {
     const K = (name, min, max, fn) => makeNative('sec.' + name, min, max, fn);
@@ -5574,6 +6575,47 @@ textarea.vj-input{resize:vertical;min-height:96px}
       for (let i = 0; i < tb.length; i++) out[i] = tb[i] ^ kb[i % kb.length];
       return bytesToHex(out);
     };
+    const rot13Text = s => s.replace(/[A-Za-z]/g, c => {
+      const code = c.charCodeAt(0), base = code >= 97 ? 97 : 65;
+      return String.fromCharCode(base + (code - base + 13) % 26);
+    });
+    const encoders = {
+      base64: s => b64enc(s),
+      hex: s => bytesToHex(utf8Bytes(s)),
+      url: s => encodeURIComponent(s),
+      doubleUrl: s => encodeURIComponent(encodeURIComponent(s)),
+      html: s => escHtml(s),
+      unicode: s => Array.from(s).map(ch => {
+        const cp = ch.codePointAt(0);
+        return cp <= 0xFFFF ? '\\u' + cp.toString(16).padStart(4, '0') : '\\u{' + cp.toString(16) + '}';
+      }).join(''),
+      rot13: s => rot13Text(s),
+      binary: s => Array.from(utf8Bytes(s)).map(b => b.toString(2).padStart(8, '0')).join(' ')
+    };
+    const decoders = {
+      base64: s => b64dec(s),
+      hex: s => unhexStr(s),
+      url: s => { try { return decodeURIComponent(s); } catch (e) { throw new VajraError(`Invalid URL encoding.`, null); } },
+      doubleUrl: s => { try { return decodeURIComponent(decodeURIComponent(s)); } catch (e) { throw new VajraError(`Invalid double-URL encoding.`, null); } },
+      html: s => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&'),
+      unicode: s => s.replace(/\\u\{([0-9a-fA-F]+)\}|\\u([0-9a-fA-F]{4})/g, (m, a, b) => String.fromCodePoint(parseInt(a || b, 16))),
+      rot13: s => rot13Text(s),
+      binary: s => {
+        const bits = s.replace(/\s+/g, '');
+        if (!/^[01]+$/.test(bits) || bits.length % 8) throw new VajraError(`Invalid binary text — need groups of 8 bits (0/1).`, null);
+        const bytes = new Uint8Array(bits.length / 8);
+        for (let i = 0; i < bytes.length; i++) bytes[i] = parseInt(bits.slice(i * 8, i * 8 + 8), 2);
+        return new TextDecoder().decode(bytes);
+      }
+    };
+    const modeOf = (name, table, fnName) => {
+      const m = asText(name).trim().toLowerCase();
+      if (m === 'doubleurl' || m === 'double_url' || m === 'url2') return table.doubleUrl;
+      if (!Object.prototype.hasOwnProperty.call(table, m)) throw new VajraError(`Unknown ${fnName} mode '${name}'. Use base64, hex, url, doubleUrl, html, unicode, rot13 or binary.`, null);
+      return table[m];
+    };
+    const mapOf = v => (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
+    const listOf = v => Array.isArray(v) ? v : [v];
     return {
       identify: K('identify', 1, 1, a => {
         const h = asText(a[0]).trim();
@@ -5581,63 +6623,204 @@ textarea.vj-input{resize:vertical;min-height:96px}
         if (h.length === 32) return 'md5';
         if (h.length === 40) return 'sha1';
         if (h.length === 64) return 'sha256';
+        if (h.length === 96) return 'sha384';
         if (h.length === 128) return 'sha512';
         return 'unknown';
       }),
-      crack: K('crack', 2, 2, a => {
-        const target = asText(a[0]).trim().toLowerCase();
+      crack: K('crack', 2, 3, async a => {
+        const raw = asText(a[0]).trim().toLowerCase();
+        const target = raw.startsWith('0x') ? raw.slice(2) : raw;
         if (!Array.isArray(a[1])) throw new VajraError(`sec.crack needs a word list. Did you mean: sec.crack(hash, ["password", "admin", "letmein"])?`, null);
-        const algo = target.length === 32 ? 'md5' : target.length === 64 ? 'sha256' : null;
-        if (!algo) throw new VajraError(`sec.crack supports md5 (32 hex chars) and sha256 (64 hex chars) hashes. Did you mean: sec.identify(hash)?`, null);
-        for (const w of a[1]) {
-          const s = asText(w);
-          if ((algo === 'md5' ? md5(s) : sha256(s)) === target) return s;
+        if (!/^[0-9a-f]+$/.test(target)) throw new VajraError(`sec.crack needs a hex hash. Did you mean: sec.identify(hash)?`, null);
+        const o = mapOf(a[2]);
+        let algos;
+        if (o.algo || o.type) {
+          const alg = asText(o.algo || o.type).toLowerCase();
+          if (!['md5', 'sha1', 'sha256', 'sha384', 'sha512', 'ntlm'].includes(alg)) throw new VajraError(`Unsupported algorithm '${alg}'. Use md5, sha1, sha256, sha384, sha512 or ntlm.`, null);
+          algos = [alg];
+        } else if (target.length === 32) algos = ['md5', 'ntlm'];
+        else if (target.length === 40) algos = ['sha1'];
+        else if (target.length === 64) algos = ['sha256'];
+        else if (target.length === 96) algos = ['sha384'];
+        else if (target.length === 128) algos = ['sha512'];
+        else throw new VajraError(`sec.crack could not detect the hash type (length ${target.length}). Pass {algo: "md5"} or check sec.identify(hash).`, null);
+        const hashFn = alg => alg === 'md5' ? md5 : alg === 'sha1' ? sha1 : alg === 'sha256' ? sha256 : alg === 'sha384' ? sha384 : alg === 'sha512' ? sha512 : ntlmHash;
+        const fns = algos.map(alg => ({ alg, fn: hashFn(alg) }));
+        const words = a[1].map(w => asText(w));
+        const par = await crackParallel(words, target, algos);
+        if (par !== undefined) return par;
+        for (const s of words) {
+          for (const f of fns) if (f.fn(s) === target) return s;
         }
         return null;
       }),
+      hash: K('hash', 2, 2, a => {
+        const alg = asText(a[0]).toLowerCase(), s = asText(a[1]);
+        if (alg === 'md5') return md5(s);
+        if (alg === 'sha1') return sha1(s);
+        if (alg === 'sha256') return sha256(s);
+        if (alg === 'sha384') return sha384(s);
+        if (alg === 'sha512') return sha512(s);
+        if (alg === 'ntlm') return ntlmHash(s);
+        throw new VajraError(`Unknown hash algorithm '${alg}'. Use md5, sha1, sha256, sha384, sha512 or ntlm.`, null);
+      }),
+      encode: K('encode', 2, 2, a => modeOf(a[1], encoders, 'sec.encode')(asText(a[0]))),
+      decode: K('decode', 2, 2, a => modeOf(a[1], decoders, 'sec.decode')(asText(a[0]))),
       xorHex: K('xorHex', 2, 2, a => xorHex(asText(a[0]), asText(a[1]))),
       unxorHex: K('unxorHex', 2, 2, a => {
-        const h = asText(a[0]).trim(), key = asText(a[1]);
+        const h = asText(a[0]).trim(), keyHex = asText(a[1]).trim();
         if (!/^[0-9a-fA-F]*$/.test(h) || h.length % 2) throw new VajraError(`Invalid hex text. Did you mean: sec.xorHex("secret", "key")?`, null);
-        const kb = utf8Bytes(key);
-        if (!kb.length) throw new VajraError(`sec.unxorHex needs a non-empty key.`, null);
+        if (!/^[0-9a-fA-F]+$/.test(keyHex) || keyHex.length % 2) throw new VajraError(`sec.unxorHex needs a hex key (e.g. "6b6579"). For a plain-text key use sec.unxorText(hex, "key").`, null);
+        const kb = hexToBytes(keyHex);
         const bytes = new Uint8Array(h.length / 2);
         for (let i = 0; i < bytes.length; i++) bytes[i] = parseInt(h.slice(i * 2, i * 2 + 2), 16) ^ kb[i % kb.length];
         return new TextDecoder().decode(bytes);
       }),
-      rot13: K('rot13', 1, 1, a => asText(a[0]).replace(/[a-zA-Z]/g, c => String.fromCharCode((c <= 'Z' ? 90 : 122) >= c.charCodeAt(0) + 13 ? c.charCodeAt(0) + 13 : c.charCodeAt(0) - 13))),
+      unxorText: K('unxorText', 2, 2, a => {
+        const h = asText(a[0]).trim(), key = asText(a[1]);
+        if (!/^[0-9a-fA-F]*$/.test(h) || h.length % 2) throw new VajraError(`Invalid hex text. Did you mean: sec.xorHex("secret", "key")?`, null);
+        const kb = utf8Bytes(key);
+        if (!kb.length) throw new VajraError(`sec.unxorText needs a non-empty key.`, null);
+        const bytes = new Uint8Array(h.length / 2);
+        for (let i = 0; i < bytes.length; i++) bytes[i] = parseInt(h.slice(i * 2, i * 2 + 2), 16) ^ kb[i % kb.length];
+        return new TextDecoder().decode(bytes);
+      }),
+      rot13: K('rot13', 1, 1, a => rot13Text(asText(a[0]))),
+      jwtDecode: K('jwtDecode', 1, 1, a => jwtDecodeImpl(a[0])),
+      jwtCrack: K('jwtCrack', 2, 2, a => jwtCrackImpl(a[0], a[1])),
+      jwtForge: K('jwtForge', 2, 3, a => jwtForgeImpl(a[0], a[1], a[2])),
       ports: K('ports', 2, 3, async (a, ctx, line) => {
         if (!isNode) throw new VajraError(`sec.ports only works in the Node.js CLI (the browser cannot open raw TCP sockets).`, line);
         const host = asText(a[0]).trim();
         checkScope(ctx, 'http://' + host + '/', line);
         let parsed;
         try { parsed = new URL('http://' + host + '/'); } catch (e) { throw new VajraError(`Invalid host '${host}'. Did you mean: "127.0.0.1" or "lab.local"?`, line); }
-        const list = Array.isArray(a[1]) ? a[1] : [a[1]];
-        if (!list.length || list.length > 256) throw new VajraError(`sec.ports needs a list of 1 to 256 ports. Did you mean: sec.ports("127.0.0.1", [80, 443, 8080])?`, line);
+        const list = Array.isArray(a[1]) ? a[1] : (typeof a[1] === 'string' && a[1].includes('-') ? (() => { const [s, e] = a[1].split('-').map(Number); const r = []; for (let i = s; i <= e; i++) r.push(i); return r; })() : [a[1]]);
+        if (!list.length || list.length > 2048) throw new VajraError(`sec.ports needs a list of 1 to 2048 ports. Did you mean: sec.ports("127.0.0.1", range(1, 1001))?`, line);
         const ports = list.map(p => {
           if (typeof p !== 'number' || !Number.isInteger(p) || p < 1 || p > 65535) throw new VajraError(`Invalid port '${p}'. Ports must be whole numbers from 1 to 65535.`, line);
           return p;
         });
-        const o = (a[2] && typeof a[2] === 'object' && !Array.isArray(a[2])) ? a[2] : {};
-        const timeout = typeof o.timeout === 'number' && o.timeout > 0 ? Math.min(10000, o.timeout) : 500;
+        const o = mapOf(a[2]);
+        const timeout = typeof o.timeout === 'number' && o.timeout > 0 ? Math.min(10000, o.timeout) : 400;
+        const grabBanner = o.banner !== false;
+        const hostname = parsed.hostname;
         const net = require('net');
+        const HTTP_PORTS = new Set([80, 8000, 8008, 8080, 8081, 8888, 3000, 5000, 9000]);
+        const PROBE = 'HEAD / HTTP/1.0\r\nHost: ' + hostname + '\r\nUser-Agent: VajraScanner/5.2\r\n\r\n';
         const scanOne = p => new Promise(resolve => {
-          const sock = net.connect({ host: parsed.hostname, port: p });
-          let done = false;
-          const finish = ok => { if (done) return; done = true; try { sock.destroy(); } catch (e) {} resolve(ok ? p : null); };
+          const sock = net.connect({ host: hostname, port: p });
+          let done = false, sent = false, connected = false, data = '', probeTimer = null;
+          const finish = ok => {
+            if (done) return; done = true;
+            if (probeTimer) clearTimeout(probeTimer);
+            try { sock.destroy(); } catch (e) {}
+            if (!ok) { resolve(null); return; }
+            const banner = data.replace(/\r/g, '').split('\n').map(x => x.trim()).filter(Boolean).slice(0, 3).join(' | ').slice(0, 200);
+            resolve({ port: p, banner: banner || null });
+          };
           sock.setTimeout(timeout);
-          sock.once('connect', () => finish(true));
-          sock.once('timeout', () => finish(false));
+          sock.once('connect', () => {
+            connected = true;
+            if (!grabBanner) { finish(true); return; }
+            if (HTTP_PORTS.has(p) && !sent) { sent = true; try { sock.write(PROBE); } catch (e) {} }
+            // Unknown ports: wait briefly for a service banner (SSH/SMTP/FTP), then try a harmless HTTP HEAD probe.
+            else probeTimer = setTimeout(() => {
+              if (!done && connected && !data && !sent) { sent = true; try { sock.write(PROBE); } catch (e) {} }
+            }, 120);
+            sock.setTimeout(Math.min(400, timeout + 100));
+          });
+          sock.on('data', chunk => {
+            data += chunk.toString('latin1');
+            if (data.length >= 512) finish(true);
+          });
+          sock.once('timeout', () => finish(connected || data.length > 0));
           sock.once('error', () => finish(false));
+          sock.once('close', () => { if (!done) finish(connected || data.length > 0); });
         });
-        const open = [];
-        for (let i = 0; i < ports.length; i += 32) {
-          const batch = ports.slice(i, i + 32);
+        const open = [], banners = {}, results = [];
+        const concurrency = 128;
+        for (let i = 0; i < ports.length; i += concurrency) {
+          const batch = ports.slice(i, i + concurrency);
           const res = await Promise.all(batch.map(scanOne));
-          for (const p of res) if (p !== null) open.push(p);
+          for (const r of res) if (r) { open.push(r.port); if (r.banner) banners[String(r.port)] = r.banner; results.push(r); }
         }
         open.sort((x, y) => x - y);
-        return { host: parsed.hostname, open, checked: ports.length };
+        results.sort((x, y) => x.port - y.port);
+        return { host: hostname, open, banners, results, checked: ports.length };
+      }),
+      subdomains: K('subdomains', 2, 3, async (a, ctx, line) => {
+        if (!isNode) throw new VajraError(`sec.subdomains needs DNS and only works in the Node.js CLI.`, line);
+        const domain = asText(a[0]).trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+        checkScope(ctx, 'http://' + domain + '/', line);
+        if (!Array.isArray(a[1])) throw new VajraError(`sec.subdomains needs a word list. Did you mean: sec.subdomains("example.com", ["www", "mail", "api"])?`, line);
+        if (a[1].length > 5000) throw new VajraError(`sec.subdomains word list is too big (max 5000).`, line);
+        const o = mapOf(a[2]);
+        const timeout = typeof o.timeout === 'number' && o.timeout > 0 ? Math.min(10000, o.timeout) : 1500;
+        const dns = require('node:dns').promises;
+        const lookup = async name => {
+          try {
+            const [a4, a6] = await Promise.all([
+              dns.resolve4(name).catch(() => []),
+              dns.resolve6(name).catch(() => [])
+            ]);
+            return (a4 || []).concat(a6 || []);
+          } catch (e) { return []; }
+        };
+        const results = [];
+        const words = a[1].map(w => asText(w).trim().toLowerCase()).filter(w => w && !/[^a-z0-9._-]/.test(w));
+        const concurrency = 50;
+        for (let i = 0; i < words.length; i += concurrency) {
+          const batch = words.slice(i, i + concurrency);
+          const found = await Promise.all(batch.map(async w => {
+            const host = w.includes('.') ? w : w + '.' + domain;
+            if (!(host === domain || host.endsWith('.' + domain))) return null;
+            const ips = await Promise.race([
+              lookup(host),
+              new Promise(r => setTimeout(() => r([]), timeout))
+            ]);
+            return ips.length ? { subdomain: host, ips } : null;
+          }));
+          for (const f of found) if (f) results.push(f);
+        }
+        return results;
+      }),
+      dirb: K('dirb', 2, 3, async (a, ctx, line) => {
+        const rawUrl = reqStr(a[0], 'sec.dirb', line);
+        checkScope(ctx, rawUrl, line);
+        if (!Array.isArray(a[1])) throw new VajraError(`sec.dirb needs a word list. Did you mean: sec.dirb("https://example.com", ["admin", "login", "robots.txt"])?`, line);
+        if (a[1].length > 2000) throw new VajraError(`sec.dirb word list is too big (max 2000).`, line);
+        if (!ctx.fetchImpl) throw new VajraError(`HTTP is not available in this environment.`, line);
+        const base = rawUrl.replace(/\/+$/, '');
+        const o = mapOf(a[2]);
+        const wanted = new Set(listOf(o.status === undefined ? [200, 204, 301, 302, 307, 401, 403] : o.status).map(x => {
+          if (typeof x !== 'number') throw new VajraError(`sec.dirb status filter must be numbers like 200 or [200, 403].`, line);
+          return x;
+        }));
+        const results = [];
+        const words = a[1].map(w => asText(w).trim()).filter(Boolean).map(w => w.replace(/^\/+/, ''));
+        const concurrency = 16;
+        for (let i = 0; i < words.length; i += concurrency) {
+          const batch = words.slice(i, i + concurrency);
+          const found = await Promise.all(batch.map(async w => {
+            const url = base + '/' + w;
+            try {
+              const res = await ctx.fetchImpl(url, { method: (o.method || 'GET'), headers: o.headers || {}, redirect: isNode ? 'manual' : 'follow' });
+              const status = res.status;
+              let cl = null;
+              try { const h = res.headers.get('content-length'); if (h !== null) cl = Number(h); } catch (e) {}
+              try { if (res.body && res.body.cancel) await res.body.cancel(); } catch (e) {}
+              if (wanted.has(status)) {
+                let loc = null;
+                try { loc = res.headers.get('location'); } catch (e) {}
+                return { path: '/' + w, url, status, size: Number.isFinite(cl) ? cl : null, location: loc };
+              }
+            } catch (e) { /* timeout / network error -> skip */ }
+            return null;
+          }));
+          for (const f of found) if (f) results.push(f);
+        }
+        return results;
       }),
       headerAudit: K('headerAudit', 1, 2, async (a, ctx, line) => {
         const url = reqStr(a[0], 'sec.headerAudit', line);
@@ -5651,7 +6834,156 @@ textarea.vj-input{resize:vertical;min-height:96px}
         try { await res.text(); } catch (e) {}
         const recommended = ['content-security-policy', 'x-frame-options', 'x-content-type-options', 'strict-transport-security', 'referrer-policy', 'permissions-policy'];
         const missing = recommended.filter(h => !headers[h]);
-        return { url, status: res.status, headers, missing, score: Math.round((recommended.length - missing.length) / recommended.length * 100) };
+        const score = Math.round((recommended.length - missing.length) / recommended.length * 100);
+        return { url, status: res.status, headers, missing, score, risk: score < 34 ? 'high' : score < 67 ? 'medium' : 'low' };
+      }),
+      techDetect: K('techDetect', 1, 2, async (a, ctx, line) => {
+        const url = reqStr(a[0], 'sec.techDetect', line);
+        checkScope(ctx, url, line);
+        if (!ctx.fetchImpl) throw new VajraError(`HTTP is not available in this environment.`, line);
+        let res;
+        try { res = await ctx.fetchImpl(url, { method: 'GET' }); }
+        catch (e) { throw new VajraError(`Request failed: ${(e && e.message) || e}. Check the URL, network, or CORS in the browser.`, line); }
+        const headers = {};
+        try { res.headers.forEach((v, k) => { headers[k.toLowerCase()] = v; }); } catch (e) {}
+        let html = '';
+        try { html = await res.text(); } catch (e) {}
+        html = html.slice(0, 300000);
+        const found = new Set();
+        const low = html.toLowerCase();
+        const add = x => { if (x) found.add(x); };
+        const server = headers['server'] || '';
+        if (/nginx/i.test(server)) add('Nginx');
+        if (/apache/i.test(server)) add('Apache');
+        if (/iis|microsoft-httpapi/i.test(server)) add('IIS');
+        if (/cloudflare|cf-ray/i.test(server + ' ' + (headers['cf-ray'] || ''))) add('Cloudflare');
+        if (/gunicorn/i.test(server)) add('Gunicorn');
+        if (/werkzeug/i.test(server)) add('Werkzeug');
+        if (/caddy/i.test(server)) add('Caddy');
+        if (/litespeed/i.test(server)) add('LiteSpeed');
+        if (headers['x-powered-by']) {
+          const xp = headers['x-powered-by'];
+          if (/php/i.test(xp)) add('PHP');
+          if (/express/i.test(xp)) add('Express');
+          if (/asp\.net/i.test(xp)) add('ASP.NET');
+          if (/next\.js/i.test(xp)) add('Next.js');
+          add('X-Powered-By: ' + xp.slice(0, 80));
+        }
+        if (headers['x-vercel-id'] || headers['x-vercel-cache']) add('Vercel');
+        if (headers['x-amz-cf-id'] || headers['x-amz-request-id']) add('Amazon CloudFront/S3');
+        if (headers['x-github-request-id'] || /github\.io/i.test(url)) add('GitHub Pages');
+        if (headers['x-drupal-cache'] || headers['x-generator'] && /drupal/i.test(headers['x-generator'])) add('Drupal');
+        if (headers['x-shopid'] || headers['x-shopify-stage'] || headers['powered-by'] && /shopify/i.test(headers['powered-by'])) add('Shopify');
+        if (/wp-content|wp-includes|wp-json/i.test(html)) add('WordPress');
+        if (/\/sites\/default\/files|drupal-settings-json/i.test(html)) add('Drupal');
+        if (/__NEXT_DATA__|\/_next\//i.test(html)) add('Next.js');
+        if (/data-reactroot|react\.production|__REACT_DEVTOOLS/i.test(html)) add('React');
+        if (/ng-version|ng-app=|angular\.min\.js/i.test(html)) add('Angular');
+        if (/vue(\.min)?\.js|data-v-[0-9a-f]{6,}/i.test(html)) add('Vue.js');
+        if (/csrfmiddlewaretoken/i.test(html)) add('Django');
+        if (/laravel_session|csrf-token/i.test(html)) add('Laravel');
+        if (/jquery/i.test(html)) add('jQuery');
+        if (/bootstrap/i.test(html)) add('Bootstrap');
+        if (/cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com/i.test(html)) add('CDN');
+        const generator = (html.match(/<meta[^>]+name=["']generator["'][^>]+content=["']([^"']+)/i) || [])[1];
+        if (generator) add('Generator: ' + generator.slice(0, 80));
+        return { url, status: res.status, server: server || null, poweredBy: headers['x-powered-by'] || null, technologies: Array.from(found), headers };
+      }),
+      honeypot: K('honeypot', 1, 2, (a, ctx, line) => {
+        if (!isNode) throw new VajraError(`sec.honeypot needs a TCP/HTTP server and only works in the Node.js CLI.`, line);
+        const port = Math.floor(reqNum(a[0], 'sec.honeypot', line));
+        if (port < 1 || port > 65535) throw new VajraError(`sec.honeypot needs a port from 1 to 65535. Did you mean: sec.honeypot(8080)?`, line);
+        const o = mapOf(a[1]);
+        const host = o.host ? asText(o.host) : '127.0.0.1';
+        const logs = [];
+        const http = require('node:http');
+        const fs = isNode ? require('node:fs') : null;
+        const logFile = o.log ? String(o.log) : null;
+        const page = (title, body) => '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + escHtml(title) + '</title><style>body{font-family:system-ui,Segoe UI,sans-serif;background:#0b1020;color:#e6edf7;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0}.box{background:#131a2e;border:1px solid #2a365a;border-radius:16px;padding:28px 32px;width:min(380px,90vw);box-shadow:0 20px 60px rgba(0,0,0,.45)}h1{font-size:20px;margin:0 0 6px}p{color:#93a1bd;font-size:14px;margin:0 0 18px}input{width:100%;box-sizing:border-box;padding:11px 12px;margin:0 0 12px;border-radius:10px;border:1px solid #2a365a;background:#0b1020;color:#e6edf7}button{width:100%;padding:11px;border:0;border-radius:10px;background:linear-gradient(135deg,#7c5cff,#22d3ee);color:#fff;font-weight:700;font-size:15px;cursor:pointer}</style></head><body><div class="box"><h1>' + escHtml(title) + '</h1><p>Authorized honeypot — all activity is logged.</p>' + body + '</div></body></html>';
+        const server = http.createServer((req, res) => {
+          let raw = '';
+          let tooBig = false;
+          req.on('data', chunk => {
+            raw += chunk.toString('utf8');
+            if (raw.length > 65536) { tooBig = true; raw = raw.slice(0, 65536); req.destroy(); }
+          });
+          req.on('end', () => {
+            const ip = (req.headers['x-forwarded-for'] ? String(req.headers['x-forwarded-for']).split(',')[0].trim() : (req.socket && req.socket.remoteAddress)) || 'unknown';
+            const ua = String(req.headers['user-agent'] || '');
+            const urlPath = (req.url || '/').slice(0, 500);
+            const entry = { time: new Date().toISOString(), ip, method: req.method || 'GET', path: urlPath, userAgent: ua.slice(0, 300), payload: raw.slice(0, 2000), contentType: String(req.headers['content-type'] || '') };
+            logs.push(entry);
+            if (logs.length > 5000) logs.shift();
+            if (logFile) { try { fs.appendFileSync(logFile, jsonStringifySafe(entry) + '\n'); } catch (e) {} }
+            if (urlPath.split('?')[0] === '/__honeypot' && (req.method === 'GET' || req.method === 'HEAD')) {
+              const rows = logs.slice(-200).reverse().map(e => '<tr><td>' + escHtml(e.time) + '</td><td>' + escHtml(e.ip) + '</td><td>' + escHtml(e.method + ' ' + e.path) + '</td><td>' + escHtml(e.userAgent) + '</td><td><code>' + escHtml(e.payload.slice(0, 300)) + '</code></td></tr>').join('');
+              const html = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Vajra Honeypot Dashboard</title><style>body{font-family:system-ui,Segoe UI,sans-serif;background:#0b1020;color:#e6edf7;padding:24px}table{border-collapse:collapse;width:100%;font-size:12.5px}th,td{border:1px solid #2a365a;padding:7px 9px;text-align:left;vertical-align:top}th{background:#131a2e}code{color:#86efac}small{color:#93a1bd}</style></head><body><h1>🍯 Vajra Honeypot</h1><p><small>Hits: ' + logs.length + ' · newest first (last 200 shown)</small></p><table><thead><tr><th>Time</th><th>IP</th><th>Request</th><th>User-Agent</th><th>Payload</th></tr></thead><tbody>' + rows + '</tbody></table></body></html>';
+              res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+              res.end(html);
+              return;
+            }
+            if (urlPath.split('?')[0] === '/__honeypot.json') {
+              res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
+              res.end(jsonStringifySafe({ hits: logs.length, logs: logs.slice(-200) }));
+              return;
+            }
+            const isLogin = /login|signin|admin|wp-admin|phpmyadmin|api\/login/i.test(urlPath);
+            const title = isLogin ? 'Admin Login' : 'Web Admin Panel';
+            const body = '<form method="POST" action="/login"><input name="username" placeholder="Username" autocomplete="off"><input name="password" type="password" placeholder="Password" autocomplete="off"><button type="submit">Sign in</button></form><p style="font-size:12px;color:#f87171;margin-top:14px">' + (req.method === 'POST' ? 'Invalid credentials. Try again.' : 'Restricted area.') + '</p>';
+            res.writeHead(isLogin ? 200 : 302, isLogin ? { 'content-type': 'text/html; charset=utf-8' } : { 'content-type': 'text/html; charset=utf-8', location: '/admin' });
+            res.end(page(title, body));
+          });
+        });
+        server.listen(port, host);
+        let stopped = false;
+        const stop = makeNative('honeypot.stop', 0, 0, () => { if (!stopped) { stopped = true; try { server.close(); } catch (e) {} } return true; });
+        return { port, host, url: 'http://' + (host === '0.0.0.0' ? '127.0.0.1' : host) + ':' + port, dash: 'http://' + (host === '0.0.0.0' ? '127.0.0.1' : host) + ':' + port + '/__honeypot', logs, stop };
+      }),
+      rateLimit: K('rateLimit', 2, 2, a => {
+        const maxReq = Math.floor(reqNum(a[0], 'sec.rateLimit', null));
+        const windowSec = reqNum(a[1], 'sec.rateLimit', null);
+        if (!(maxReq > 0) || !(windowSec > 0)) throw new VajraError(`sec.rateLimit needs positive numbers, e.g. sec.rateLimit(5, 60).`, null);
+        const windowMs = windowSec * 1000;
+        const hits = new Map();
+        const keyOf = req => {
+          if (req && typeof req === 'object') {
+            if (req.ip) return String(req.ip);
+            if (req.headers && typeof req.headers === 'object') return String(req.headers['x-forwarded-for'] || req.headers['x-real-ip'] || 'local');
+          }
+          return 'local';
+        };
+        const prune = (key, now) => {
+          const arr = hits.get(key) || [];
+          const kept = arr.filter(t => now - t < windowMs);
+          if (kept.length) hits.set(key, kept); else hits.delete(key);
+          if (hits.size > 20000) { const first = hits.keys().next().value; hits.delete(first); }
+          return kept;
+        };
+        const check = makeNative('rateLimit.check', 1, 1, a => {
+          const req = a[0];
+          const now = Date.now(), key = keyOf(req), kept = prune(key, now);
+          if (kept.length >= maxReq) return false;
+          kept.push(now); hits.set(key, kept);
+          return true;
+        });
+        const guard = makeNative('rateLimit.guard', 1, 1, a => {
+          const req = a[0];
+          const now = Date.now(), key = keyOf(req), kept = prune(key, now);
+          if (kept.length >= maxReq) {
+            const oldest = kept[0] || now;
+            const retry = Math.max(1, Math.ceil((windowMs - (now - oldest)) / 1000));
+            return { status: 429, headers: { 'retry-after': String(retry), 'content-type': 'text/plain; charset=utf-8' }, body: 'Too Many Requests — try again in ' + retry + 's', retryAfter: retry, blocked: true };
+          }
+          kept.push(now); hits.set(key, kept);
+          return null;
+        });
+        const remaining = makeNative('rateLimit.remaining', 1, 1, a => {
+          const req = a[0];
+          const now = Date.now(), key = keyOf(req), kept = prune(key, now);
+          return Math.max(0, maxReq - kept.length);
+        });
+        const reset = makeNative('rateLimit.reset', 0, 0, () => { hits.clear(); return true; });
+        return { max: maxReq, window: windowSec, check, guard, middleware: guard, remaining, reset };
       })
     };
   }
@@ -5669,8 +7001,12 @@ textarea.vj-input{resize:vertical;min-height:96px}
     }));
     g.define('str', N('str', 1, 1, a => formatValue(a[0])));
     g.define('num', N('num', 1, 1, a => {
-      if (typeof a[0] === 'number') return a[0];
-      if (typeof a[0] === 'string' && a[0].trim() !== '' && !Number.isNaN(Number(a[0]))) return Number(a[0]);
+      if (typeof a[0] === 'number' || typeof a[0] === 'bigint') return a[0];
+      if (typeof a[0] === 'string' && a[0].trim() !== '') {
+        const s = a[0].trim();
+        if (/^[+-]?\d+$/.test(s) && !Number.isSafeInteger(Number(s))) return BigInt(s);
+        if (!Number.isNaN(Number(s))) return Number(s);
+      }
       throw new VajraError(`'num' cannot convert this value to a number. Did you mean: num("42")?`, null);
     }));
     g.define('type', N('type', 1, 1, a => {
@@ -5681,6 +7017,7 @@ textarea.vj-input{resize:vertical;min-height:96px}
       if (v.__native) return 'builtin';
       if (v.__class) return 'class';
       if (typeof v === 'object') return INSTANCE_CLASS.has(v) ? INSTANCE_CLASS.get(v).name : 'map';
+      if (typeof v === 'bigint') return 'number';
       return typeof v;
     }));
     g.define('instanceOf', N('instanceOf', 2, 2, (a, ctx, line) => {
@@ -5689,7 +7026,7 @@ textarea.vj-input{resize:vertical;min-height:96px}
       return classChainNames(INSTANCE_CLASS.get(a[0])).includes(clsName);
     }));
     g.define('isString', N('isString', 1, 1, a => typeof a[0] === 'string'));
-    g.define('isNumber', N('isNumber', 1, 1, a => typeof a[0] === 'number'));
+    g.define('isNumber', N('isNumber', 1, 1, a => typeof a[0] === 'number' || typeof a[0] === 'bigint'));
     g.define('isBool', N('isBool', 1, 1, a => typeof a[0] === 'boolean'));
     g.define('isList', N('isList', 1, 1, a => Array.isArray(a[0])));
     g.define('isMap', N('isMap', 1, 1, a => !!a[0] && typeof a[0] === 'object' && !Array.isArray(a[0]) && !a[0].__task && !a[0].__native && !a[0].__class && !INSTANCE_CLASS.has(a[0])));
@@ -5712,10 +7049,10 @@ textarea.vj-input{resize:vertical;min-height:96px}
       for (let i = 0; i < n; i++) out.push(a.map(x => x[i]));
       return out;
     }));
-    g.define('abs', N('abs', 1, 1, a => Math.abs(reqNum(a[0], 'abs', null))));
-    g.define('floor', N('floor', 1, 1, a => Math.floor(reqNum(a[0], 'floor', null))));
-    g.define('ceil', N('ceil', 1, 1, a => Math.ceil(reqNum(a[0], 'ceil', null))));
-    g.define('round', N('round', 1, 2, a => { const n = reqNum(a[0], 'round', null); if (a[1] === undefined) return Math.round(n); const p = Math.pow(10, Math.max(0, Math.floor(reqNum(a[1], 'round', null)))); return Math.round(n * p) / p; }));
+    g.define('abs', N('abs', 1, 1, a => typeof a[0] === 'bigint' ? (a[0] < 0n ? -a[0] : a[0]) : Math.abs(reqNum(a[0], 'abs', null))));
+    g.define('floor', N('floor', 1, 1, a => typeof a[0] === 'bigint' ? a[0] : Math.floor(reqNum(a[0], 'floor', null))));
+    g.define('ceil', N('ceil', 1, 1, a => typeof a[0] === 'bigint' ? a[0] : Math.ceil(reqNum(a[0], 'ceil', null))));
+    g.define('round', N('round', 1, 2, a => { if (typeof a[0] === 'bigint') return a[0]; const n = reqNum(a[0], 'round', null); if (a[1] === undefined) return Math.round(n); const p = Math.pow(10, Math.max(0, Math.floor(reqNum(a[1], 'round', null)))); return Math.round(n * p) / p; }));
     g.define('min', N('min', 1, 200, a => Math.min.apply(null, (a.length === 1 && Array.isArray(a[0]) ? a[0] : a).map(x => reqNum(x, 'min', null)))));
     g.define('max', N('max', 1, 200, a => Math.max.apply(null, (a.length === 1 && Array.isArray(a[0]) ? a[0] : a).map(x => reqNum(x, 'max', null)))));
     g.define('clamp', N('clamp', 3, 3, a => Math.min(reqNum(a[2], 'clamp', null), Math.max(reqNum(a[1], 'clamp', null), reqNum(a[0], 'clamp', null)))));
@@ -5823,7 +7160,7 @@ textarea.vj-input{resize:vertical;min-height:96px}
     }));
     g.define('sum', N('sum', 1, 1, a => {
       if (!Array.isArray(a[0])) throw new VajraError(`'sum' needs a list. Did you mean: sum([1, 2, 3])?`, null);
-      let t = 0; for (const x of a[0]) { if (typeof x !== 'number') throw new VajraError(`'sum' list must contain only numbers. Did you mean: sum([1, 2, 3])?`, null); t += x; } return t;
+      return sumValues(a[0], 'sum', '+');
     }));
     g.define('values', N('values', 1, 1, a => {
       if (!a[0] || typeof a[0] !== 'object' || Array.isArray(a[0])) throw new VajraError(`'values' needs a map. Did you mean: values({a: 1, b: 2})?`, null);
@@ -5906,11 +7243,21 @@ textarea.vj-input{resize:vertical;min-height:96px}
     g.define('plot', makePlotModule());
     g.define('anim3d', makeAnim3dModule());
     g.define('matrix', makeMatrixModule());
-    g.define('sec', makeSecModule());
+    const secMod = makeSecModule();
+    g.define('sec', secMod);
+    g.define('net', {
+      ports: secMod.ports, subdomains: secMod.subdomains, dirb: secMod.dirb,
+      headerAudit: secMod.headerAudit, techDetect: secMod.techDetect,
+      jwtDecode: secMod.jwtDecode, jwtCrack: secMod.jwtCrack, jwtForge: secMod.jwtForge,
+      encode: secMod.encode, decode: secMod.decode, crack: secMod.crack, identify: secMod.identify
+    });
+    g.define('forensics', makeForensicsModule());
     g.define('clone', N('clone', 1, 1, a => { try { return a[0] === undefined ? null : JSON.parse(JSON.stringify(a[0])); } catch (e) { throw new VajraError(`'clone' needs a value that can be copied (tasks, built-ins and classes cannot be cloned).`, null); } }));
     g.define('int', N('int', 1, 1, a => {
+      if (typeof a[0] === 'bigint') return a[0];
       if (typeof a[0] === 'number') return Math.trunc(a[0]);
       if (typeof a[0] === 'boolean') return a[0] ? 1 : 0;
+      if (typeof a[0] === 'string' && /^[+-]?\d+$/.test(a[0].trim()) && !Number.isSafeInteger(Number(a[0].trim()))) return BigInt(a[0].trim());
       if (typeof a[0] === 'string' && a[0].trim() !== '' && !Number.isNaN(parseInt(a[0], 10))) return parseInt(a[0], 10);
       throw new VajraError(`'int' cannot convert this value to a whole number. Did you mean: int("42")?`, null);
     }));
@@ -6044,32 +7391,43 @@ textarea.vj-input{resize:vertical;min-height:96px}
   }
 
   // ---------------------------------------------------------------- CLI
-  const HELP = `Vajra ${VERSION} — English-first, sentence-simple, powerhouse scripting & web language (.vj)
+  const HELP = `Vajra ${VERSION} "Cyber Badshah" — English-first, sentence-simple scripting, web & security language (.vj)
 
 Usage:
-  node vajra.js run <file.vj> [args...]     Run a Vajra script (also: serve)
-  node vajra.js serve <app.vj>              Run a web app that uses the server module
-  node vajra.js eval "<code>" [args...]     Run code directly from the command line
-  node vajra.js check <file.vj>             Check syntax only (no execution)
-  node vajra.js test [path...]              Run *.test.vj files (default: current folder)
-  node vajra.js new <name>                  Create a ready project (main.vj, lib/, main.test.vj)
-  node vajra.js new <name> --fullstack      Create a full-stack website (API + frontend + tests)
-  node vajra.js build <file.vj> [out.html]  Build a standalone HTML file (double-click → runs in any browser, zero install)
-  node vajra.js render <file.vj> [out.html] Render 'show' output (site / chart / animation player) to HTML
-  node vajra.js repl                        Interactive shell (multi-line blocks supported)
-  node vajra.js version                     Show version
-  node vajra.js help                        Show this help
+  vajra run <file.vj> [args...]     Run a Vajra script (also: serve)
+  vajra serve <app.vj>              Run a web app that uses the server module (e.g. a honeypot)
+  vajra eval "<code>" [args...]     Run code directly from the command line
+  vajra check <file.vj>             Check syntax only (no execution)
+  vajra test [path...]              Run *.test.vj files (default: current folder)
+  vajra new <name>                  Create a ready project (main.vj, lib/, main.test.vj)
+  vajra new <name> --fullstack      Create a full-stack website (API + frontend + tests)
+  vajra build <file.vj> [out.html]  Build a standalone HTML file (double-click → runs in any browser, zero install)
+  vajra render <file.vj> [out.html] Render 'show' output (site / chart / animation player) to HTML
+  vajra repl                        Interactive shell (multi-line blocks supported)
+  vajra version                     Show version
+  vajra help                        Show this help
+
+  (You can also run without installing: node vajra.js run script.vj)
+  CLI scripts get 50,000,000 steps by default; pass --unlimited to remove the loop guard.
 
 Examples:
-  node vajra.js run examples/hello.vj
-  node vajra.js run examples/classes.vj
-  node vajra.js run examples/inheritance.vj
-  node vajra.js run examples/server-demo.vj
-  node vajra.js test examples
-  node vajra.js new my-app
-  node vajra.js eval "say 2 ** 10"
-  node vajra.js build examples/site.vj      → site.html (open it in a browser)
-  node vajra.js render examples/animation.vj → animation.html (player + Record WebM button)
+  vajra run examples/hello.vj
+  vajra run examples/classes.vj
+  vajra run examples/server-demo.vj
+  vajra serve honeypot.vj
+  vajra test examples
+  vajra new my-app
+  vajra eval "say 2 ** 10"
+  vajra build examples/site.vj      → site.html (open it in a browser)
+  vajra render examples/animation.vj → animation.html (player + Record WebM button)
+  vajra run examples/cyber-toolkit.vj
+
+Cyber Badshah modules (authorized testing, CTF & learning only — always declare scope "host"):
+  sec.ports / subdomains / dirb / headerAudit / techDetect / crack / encode / decode
+  sec.jwtDecode / jwtCrack / jwtForge      sec.honeypot(port) · sec.rateLimit(max, seconds)
+  crypto.rsaGen / rsaEncrypt / rsaDecrypt / modPow / sha1 / sha256 / sha384 / sha512 / ntlm
+  forensics.strings / exif / logAudit / logChart / entropy
+  net.* aliases for network recon helpers
 
 Animation & data superpowers (built in):
   anim.scene / anim.rect / anim.circle / anim.text / scene.animate → animated canvas player, record WebM video
@@ -6080,6 +7438,10 @@ Note: the 'show' statement saves the generated HTML page to vajra-preview.html.
 Use Vajra only for authorized security testing, CTF, and learning.`;
 
   async function cli(argv) {
+    argv = argv.slice();
+    let unlimited = false;
+    if (argv.includes('--unlimited')) { unlimited = true; argv = argv.filter(a => a !== '--unlimited'); }
+    const CLI_MAX_STEPS = unlimited ? Number.MAX_SAFE_INTEGER : 50000000;
     const cmd = argv[0];
     if (!cmd || cmd === 'help' || cmd === '--help' || cmd === '-h') { console.log(HELP); return; }
     if (cmd === 'version' || cmd === '--version' || cmd === '-v') { console.log('Vajra ' + VERSION); return; }
@@ -6087,13 +7449,14 @@ Use Vajra only for authorized security testing, CTF, and learning.`;
       const fs = require('fs');
       const path = require('path');
       const file = argv[1];
-      if (!file) { console.error('Usage: node vajra.js run <file.vj> [args...]'); process.exitCode = 1; return; }
+      if (!file) { console.error('Usage: vajra run <file.vj> [args...]'); process.exitCode = 1; return; }
       let src;
       try { src = fs.readFileSync(file, 'utf8'); }
       catch (e) { console.error(`Could not read file: ${file}. Did you mean to check the path?`); process.exitCode = 1; return; }
       let previewSaved = false;
       const result = await run(src, {
         args: argv.slice(2),
+        maxSteps: CLI_MAX_STEPS,
         baseDir: path.dirname(path.resolve(file)),
         onPreview: html => { fs.writeFileSync('vajra-preview.html', html, 'utf8'); previewSaved = true; }
       });
@@ -6108,7 +7471,7 @@ Use Vajra only for authorized security testing, CTF, and learning.`;
     if (cmd === 'eval' || cmd === 'e') {
       const code = argv[1];
       if (!code) { console.error('Usage: node vajra.js eval "<code>" [args...]'); process.exitCode = 1; return; }
-      const result = await run(code, { args: argv.slice(2) });
+      const result = await run(code, { args: argv.slice(2), maxSteps: CLI_MAX_STEPS });
       for (const line of result.output) console.log(line);
       if (result.error) {
         console.error(`\n✖ Vajra Error — line ${result.error.line || '?'}: ${result.error.message}`);
@@ -6158,7 +7521,7 @@ Use Vajra only for authorized security testing, CTF, and learning.`;
       for (const f of files) {
         const rel = path.relative(process.cwd(), f) || f;
         const src = fs.readFileSync(f, 'utf8');
-        const result = await run(src, { baseDir: path.dirname(path.resolve(f)) });
+        const result = await run(src, { baseDir: path.dirname(path.resolve(f)), maxSteps: CLI_MAX_STEPS });
         if (result.error) {
           fail++;
           console.log(`✖ ${rel} — line ${result.error.line || '?'}: ${result.error.message}`);
@@ -6385,6 +7748,7 @@ Use Vajra only for authorized security testing, CTF, and learning.`;
       let captured = null;
       const result = await run(src, {
         args: argv.slice(3),
+        maxSteps: CLI_MAX_STEPS,
         baseDir: path.dirname(path.resolve(file)),
         onPreview: html => { captured = html; }
       });
@@ -6408,7 +7772,7 @@ Use Vajra only for authorized security testing, CTF, and learning.`;
     }
     if (cmd === 'repl') {
       const readline = require('readline');
-      const session = createSession({});
+      const session = createSession({ maxSteps: CLI_MAX_STEPS });
       console.log(`Vajra ${VERSION} REPL — multi-line blocks (task / if / for / class / try … end). "exit" to quit, ".help" for tips.`);
       const rl = readline.createInterface({ input: process.stdin, output: process.stdout, prompt: 'vajra> ' });
       let buffer = [];
@@ -6422,7 +7786,7 @@ Use Vajra only for authorized security testing, CTF, and learning.`;
           if (['class', 'task', 'while', 'for', 'repeat', 'try'].includes(first)) d++;
           else if (first === 'if' || first === 'when') d++;
           else if (first === 'catch' || first === 'finally') { /* part of the open try */ }
-          else if (first === 'end' || first === 'done') d = Math.max(0, d - 1);
+          else if (/^(end|done)$/.test(ln)) d = Math.max(0, d - 1);
         }
         return d;
       };
@@ -6509,7 +7873,9 @@ Use Vajra only for authorized security testing, CTF, and learning.`;
     plot: { d: 'animated self-contained SVG charts', m: 'bar line pie donut area colors' },
     table: { d: 'DataFrame-lite tables from CSV/lists', m: 'from csv read toCsv cols rows count select head tail sortBy groupBy groupAgg join summary where map' },
     matrix: { d: 'matrix and linear algebra helpers', m: 'zeros ones identity from toList rows cols get set transpose add sub scale multiply dot trace det inverse' },
-    sec: { d: 'authorized security-lab helpers (scope-guarded)', m: 'identify crack xorHex unxorHex rot13 ports headerAudit' },
+    sec: { d: 'authorized security toolkit (scope-guarded; v5.2)', m: 'identify hash encode decode crack xorHex unxorText unxorHex rot13 jwtDecode jwtCrack jwtForge ports subdomains dirb headerAudit techDetect honeypot rateLimit' },
+    net: { d: 'network recon aliases for sec.* (scope-guarded; v5.2)', m: 'ports subdomains dirb headerAudit techDetect jwtDecode jwtCrack jwtForge encode decode crack identify' },
+    forensics: { d: 'log and file forensics (v5.2)', m: 'strings exif exifStrip entropy logAudit logChart' },
     text: { d: 'text helpers', m: 'words lines chars title slug truncate padStart padEnd count starts ends repeat reverse capitalize wrap' },
     json: { d: 'JSON parse/build helpers', m: 'parse build pretty clone' },
     math: { d: 'math constants and functions', m: 'PI E TAU abs floor ceil round trunc sign sqrt cbrt pow hypot min max clamp sin cos tan asin acos atan atan2 log log10 log2 exp average sum prod factorial gcd lcm isPrime random' },
@@ -6525,12 +7891,12 @@ Use Vajra only for authorized security testing, CTF, and learning.`;
     web: { d: 'safe HTML builders for websites', m: 'page nav hero heading p text card grid stack button link input form list code table tag note footer raw section row img avatar badge pill divider spacer feature stats steps checklist faq cta testimonial pricing timeline textarea select checkbox progress alert gallery el elraw' },
     date: { d: 'dates and times', m: 'now iso today parts addDays addHours diffDays format' },
     csv: { d: 'CSV parse and build', m: 'parse build records' },
-    crypto: { d: 'UUID, hashing and crypto helpers', m: 'uuid randomHex hmacSha256 base64UrlDecode' },
+    crypto: { d: 'hashes, HMAC, RSA and crypto helpers (v5.2)', m: 'uuid randomHex randomBytes md5 sha1 sha256 sha384 sha512 ntlm hash hmacSha1 hmacSha256 hmacSha384 hmacSha512 modPow rsaGen rsaEncrypt rsaDecrypt base64UrlDecode' },
     hash: { d: 'md5 / sha256 hashes', m: 'md5 sha256' },
     encode: { d: 'base64, hex, url and html encoding', m: 'base64 unbase64 base64url unbase64url hex unhex url unurl html' },
     regex: { d: 'regular expression helpers', m: 'test find all replace groups split' },
     url: { d: 'URL parsing helpers', m: 'parse query' },
-    jwt: { d: 'decode JWT tokens (no verification)', m: 'decode' }
+    jwt: { d: 'JWT lab helpers: decode, crack and forge (authorized labs only)', m: 'decode crack forge encode' }
   };
 
   var CATALOG = [];
@@ -7037,7 +8403,7 @@ window.__VAJRA_ENGINE_SOURCE = document.getElementById('vajra-engine').textConte
 
   var $ = function (id) { return document.getElementById(id); };
   var codeEl = $('code'), linesEl = $('lines'), outputEl = $('output'), statusEl = $('status');
-  var runBtn = $('runBtn'), clearBtn = $('clearBtn'), openBtn = $('openBtn'), fileInput = $('fileInput');
+  var runBtn = $('runBtn'), stopBtn = $('stopBtn'), clearBtn = $('clearBtn'), openBtn = $('openBtn'), fileInput = $('fileInput');
   var buildBtn = $('buildBtn'), shareBtn = $('shareBtn'), exSel = $('examples'), fileNameEl = $('fileName');
   var fileNameInput = $('fileNameInput'), fileListEl = $('fileList'), fileCountEl = $('fileCount'), addFileBtn = $('addFileBtn');
   var prevTab = $('prevTab'), previewWrap = $('previewWrap'), previewFrame = $('preview'), drop = $('drop');
@@ -7056,6 +8422,50 @@ window.__VAJRA_ENGINE_SOURCE = document.getElementById('vajra-engine').textConte
     if (window.VajraEditor) window.VajraEditor.refresh(codeEl);
   }
   function setStatus(text, cls) { statusEl.textContent = text; statusEl.className = 'status' + (cls ? ' ' + cls : ''); }
+  // ---- background worker runner + Stop (keeps the page responsive during heavy loops)
+  var activeWorker = null, activeStop = null, engineSrcPromise = null;
+  var WORKER_GLUE = "\n;self.onmessage=async function(ev){var d=ev.data||{};var p=null;try{var res=await self.Vajra.run(String(d.code||''),{files:d.files||{},maxSteps:d.maxSteps||2000000,onPreview:function(h){p=h;self.postMessage({type:'preview',html:h});}});self.postMessage({type:'done',output:res.output||[],preview:res.preview||p,error:res.error||null});}catch(err){self.postMessage({type:'done',output:[],preview:p,error:{message:String((err&&err.message)||err),line:null}});}};\n";
+  function getEngineSource() {
+    if (window.__VAJRA_ENGINE_SOURCE) return Promise.resolve(window.__VAJRA_ENGINE_SOURCE);
+    if (!engineSrcPromise) engineSrcPromise = fetch('vajra.js').then(function (r) { if (!r.ok) throw new Error('engine fetch failed'); return r.text(); });
+    return engineSrcPromise;
+  }
+  function runInWorker(code, opts) {
+    if (typeof Worker === 'undefined' || typeof Blob === 'undefined' || typeof URL === 'undefined' || !URL.createObjectURL) return Promise.resolve(null);
+    var files = (opts && opts.files) || {};
+    var maxSteps = (opts && opts.maxSteps) || 2000000;
+    return getEngineSource().then(function (src) {
+      return new Promise(function (resolve) {
+        var url = null, w = null, settled = false, preview = null;
+        function finish(res) {
+          if (settled) return; settled = true;
+          if (activeWorker === w) { activeWorker = null; activeStop = null; }
+          try { if (w) w.terminate(); } catch (e) {}
+          try { if (url) URL.revokeObjectURL(url); } catch (e) {}
+          resolve(res);
+        }
+        try {
+          url = URL.createObjectURL(new Blob([src + WORKER_GLUE], { type: 'application/javascript' }));
+          w = new Worker(url);
+          activeWorker = w;
+          activeStop = function () {
+            finish({ output: [], preview: preview, error: { message: 'Stopped by user (⏹ Stop pressed).', line: null }, stopped: true });
+          };
+          w.onmessage = function (ev) {
+            var m = ev.data || {};
+            if (m.type === 'preview') { preview = m.html; if (opts && opts.onPreview) opts.onPreview(m.html); }
+            else if (m.type === 'done') finish({ output: m.output || [], preview: m.preview || preview, error: m.error || null });
+          };
+          w.onerror = function (err) {
+            finish({ output: [], preview: preview, error: { message: (err && err.message) || 'Worker failed to start.', line: null } });
+          };
+          w.postMessage({ code: code, files: files, maxSteps: maxSteps });
+        } catch (e) {
+          finish(null);
+        }
+      });
+    }).catch(function () { return null; });
+  }
   function showTab(name) {
     tabBtns.forEach(function (b) { b.classList.toggle('active', b.dataset.tab === name); });
     if (name === 'prev') { outputEl.classList.add('hidden'); previewWrap.classList.remove('hidden'); if (!lastPreview) previewFrame.srcdoc = PLACEHOLDER; }
@@ -7181,13 +8591,15 @@ window.__VAJRA_ENGINE_SOURCE = document.getElementById('vajra-engine').textConte
 
   async function runCode() {
     if (busy) return;
-    busy = true; runBtn.disabled = true;
+    busy = true; runBtn.disabled = true; if (stopBtn) stopBtn.disabled = false;
     setStatus('Running…', 'busy');
     var t0 = performance.now(), res, captured = null;
     var filesMap = {};
     project.files.forEach(function (f, i) { if (i !== project.active) filesMap[f.name] = f.code; });
+    var runOpts = { files: filesMap, maxSteps: 2000000, onPreview: function (h) { captured = h; } };
     try {
-      res = await Vajra.run(codeEl.value, { files: filesMap, maxSteps: 2000000, onPreview: function (h) { captured = h; } });
+      res = await runInWorker(codeEl.value, runOpts);
+      if (!res) res = await Vajra.run(codeEl.value, runOpts);
     } catch (e) {
       res = { output: [], preview: null, error: { message: String((e && e.message) || e), line: null } };
     }
@@ -7204,8 +8616,8 @@ window.__VAJRA_ENGINE_SOURCE = document.getElementById('vajra-engine').textConte
       lastPreview = null; prevTab.classList.remove('has');
       previewFrame.srcdoc = PLACEHOLDER; showTab('out');
     }
-    setStatus((res.error ? 'Error' : 'Done') + ' · ' + ms + ' ms', res.error ? 'err' : 'ok');
-    busy = false; runBtn.disabled = false;
+    setStatus((res.stopped ? 'Stopped' : res.error ? 'Error' : 'Done') + ' · ' + ms + ' ms', res.error ? 'err' : 'ok');
+    busy = false; runBtn.disabled = false; if (stopBtn) stopBtn.disabled = true;
     saveProject();
   }
 
@@ -7253,6 +8665,9 @@ window.__VAJRA_ENGINE_SOURCE = document.getElementById('vajra-engine').textConte
 
   // ---- events
   runBtn.addEventListener('click', runCode);
+  if (stopBtn) stopBtn.addEventListener('click', function () {
+    if (activeStop) { activeStop(); setStatus('Stopping…', 'busy'); }
+  });
   clearBtn.addEventListener('click', function () {
     var f = activeFile();
     f.code = ''; codeEl.value = ''; syncLines(); saveProject();

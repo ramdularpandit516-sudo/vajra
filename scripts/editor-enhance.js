@@ -51,7 +51,9 @@
     plot: { d: 'animated self-contained SVG charts', m: 'bar line pie donut area colors' },
     table: { d: 'DataFrame-lite tables from CSV/lists', m: 'from csv read toCsv cols rows count select head tail sortBy groupBy groupAgg join summary where map' },
     matrix: { d: 'matrix and linear algebra helpers', m: 'zeros ones identity from toList rows cols get set transpose add sub scale multiply dot trace det inverse' },
-    sec: { d: 'authorized security-lab helpers (scope-guarded)', m: 'identify crack xorHex unxorHex rot13 ports headerAudit' },
+    sec: { d: 'authorized security toolkit (scope-guarded; v5.2)', m: 'identify hash encode decode crack xorHex unxorText unxorHex rot13 jwtDecode jwtCrack jwtForge ports subdomains dirb headerAudit techDetect honeypot rateLimit' },
+    net: { d: 'network recon aliases for sec.* (scope-guarded; v5.2)', m: 'ports subdomains dirb headerAudit techDetect jwtDecode jwtCrack jwtForge encode decode crack identify' },
+    forensics: { d: 'log and file forensics (v5.2)', m: 'strings exif exifStrip entropy logAudit logChart' },
     text: { d: 'text helpers', m: 'words lines chars title slug truncate padStart padEnd count starts ends repeat reverse capitalize wrap' },
     json: { d: 'JSON parse/build helpers', m: 'parse build pretty clone' },
     math: { d: 'math constants and functions', m: 'PI E TAU abs floor ceil round trunc sign sqrt cbrt pow hypot min max clamp sin cos tan asin acos atan atan2 log log10 log2 exp average sum prod factorial gcd lcm isPrime random' },
@@ -67,12 +69,12 @@
     web: { d: 'safe HTML builders for websites', m: 'page nav hero heading p text card grid stack button link input form list code table tag note footer raw section row img avatar badge pill divider spacer feature stats steps checklist faq cta testimonial pricing timeline textarea select checkbox progress alert gallery el elraw' },
     date: { d: 'dates and times', m: 'now iso today parts addDays addHours diffDays format' },
     csv: { d: 'CSV parse and build', m: 'parse build records' },
-    crypto: { d: 'UUID, hashing and crypto helpers', m: 'uuid randomHex hmacSha256 base64UrlDecode' },
+    crypto: { d: 'hashes, HMAC, RSA and crypto helpers (v5.2)', m: 'uuid randomHex randomBytes md5 sha1 sha256 sha384 sha512 ntlm hash hmacSha1 hmacSha256 hmacSha384 hmacSha512 modPow rsaGen rsaEncrypt rsaDecrypt base64UrlDecode' },
     hash: { d: 'md5 / sha256 hashes', m: 'md5 sha256' },
     encode: { d: 'base64, hex, url and html encoding', m: 'base64 unbase64 base64url unbase64url hex unhex url unurl html' },
     regex: { d: 'regular expression helpers', m: 'test find all replace groups split' },
     url: { d: 'URL parsing helpers', m: 'parse query' },
-    jwt: { d: 'decode JWT tokens (no verification)', m: 'decode' }
+    jwt: { d: 'JWT lab helpers: decode, crack and forge (authorized labs only)', m: 'decode crack forge encode' }
   };
 
   var CATALOG = [];

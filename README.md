@@ -1,28 +1,54 @@
-# ⚡ Vajra 5.1 "Tagra" — easy, fast, English-first language: scripts, animation & 3D, data charts, full-stack web & authorized security labs (`.vj`)
+# ⚡ Vajra 5.2 "Cyber Badshah" — easy, fast, English-first language: scripts, animation & 3D, data charts, full-stack web & an authorized security + forensics arsenal (`.vj`)
 
-> **Forget Python boilerplate. Learn Vajra.** — plain-English keywords **plus friendly Python-style aliases** (`let`, `def`, `elif`), a **Turbo fast path**, **2D + cartoon + 3D animation** that records real WebM videos, **DataFrames & animated SVG charts**, **27 built-in modules**, a built-in **web API server + SQLite + full-stack scaffold**, a zero-install **multi-file browser Runner**, a **complete free course**, and a **VS Code extension with 16 runnable templates**.
+> **Forget Python boilerplate. Learn Vajra.** — plain-English keywords **plus friendly Python-style aliases** (`let`, `def`, `elif`), a **Turbo fast path**, **2D + cartoon + 3D animation** that records real WebM videos, **DataFrames & animated SVG charts**, **29 built-in modules**, exact **big integers**, a built-in **web API server + SQLite + full-stack scaffold**, an authorized **security & forensics toolkit** (hashes, JWT, RSA, recon, honeypots, rate limiting, log/file forensics), a **Web Worker browser Runner with Stop**, one-command installers, a **complete free course**, and a **VS Code extension with 16 runnable templates**.
 
-Vajra is a real interpreted programming language — its own lexer, parser, AST interpreter and CLI. **v5.1 "Tagra"** makes it easier to learn and much more powerful:
+Vajra is a real interpreted programming language — its own lexer, parser, AST interpreter and CLI. **v5.2 "Cyber Badshah"** keeps everything from 5.1 and adds a serious authorized security toolkit, forensics and exact big-integer math:
 
 - **Easier syntax (5.1):** `let x = 5`, `const`, `var` aliases for `set`; `def add(a, b = 1)` / `fn` / `function` / `func` aliases for `task`; Python-style `elif` / `elseif`; BOM-tolerant files.
 - **Faster (5.1):** automatic **Turbo mode** — pure-compute loops, comprehensions and recursion run on a fast synchronous path (loops up to ~4× faster, big gains on arrays and string building).
 - **Animation + 3D (5.1):** `anim` (canvas timeline with rect, circle, ellipse, triangle, star, polygon, path, line, text, image, keyframes, 30+ easings) and `anim3d` (software 3D boxes, spheres, camera moves, grid floor). Both open a player with Play, scrub, PNG frame and a **● Record WebM** button that saves a real video.
 - **Data + charts (5.1):** `table` (DataFrame-lite: CSV auto-conversion, where, sortBy, map, groupBy, groupAgg, join, summary), `plot` (animated SVG bar / line / pie / donut / area charts), `matrix` (linear algebra: det, inverse, multiply, dot, transpose…), `parallel([taskA, taskB])`.
 - **Full-stack websites:** `node vajra.js new shop --fullstack` scaffolds an in-memory API, frontend page and tests; `server.create()` + routes + `app.static("public")` + `app.serve(3000)` + `db.open()` SQLite for real data.
-- **Authorized security toolkit (5.1):** `sec.identify / crack / xorHex / unxorHex / rot13 / ports / headerAudit` — all scope-guarded, for your own labs, CTFs and authorized tests only.
+- **Authorized security toolkit (5.2):** `sec.*` / `net.*` — `identify`, `hash`, `encode`, `decode`, `crack` (MD5/NTLM/SHA-1/256/384/512, parallel in Node), `rot13`, `xorHex`, `unxorText`, `unxorHex`, `jwtDecode`, `jwtCrack`, `jwtForge`, `ports` (banners), `subdomains`, `dirb`, `headerAudit`, `techDetect`, `honeypot`, `rateLimit` — all scope-guarded, for your own labs, CTFs and authorized tests only.
+- **Forensics & crypto (5.2):** `forensics.strings / exif / exifStrip / entropy / logAudit / logChart`, `crypto.sha1 / sha256 / sha384 / sha512 / md5 / ntlm / hmacSha* / modPow / rsaGen / rsaEncrypt / rsaDecrypt`, `jwt.*`, exact big integers above `9007199254740991` (BigInt hybrid engine).
+- **5.2 quality fixes:** letter-only ROT13, hex-key XOR semantics (`unxorHex` + new `unxorText`), exact large numbers, contextual `end`/`done` variable names, `regex.groups()` returning `[]` on no match, block lambdas `with x => { ... }`, Web Worker execution + ⏹ Stop, CLI step limit 50,000,000 with `--unlimited`.
 - **Stdlib (5.0+):** `stats`, `server`, `db` (SQLite via Node 22.5+), `env`, `path`, class inheritance + `super`, comprehensions, pair loops, `format()`, `clone()`, `int()`.
-- **Course (5.1):** a complete free course — **11 modules, 67 lessons, exercises, 11 projects and 11 must-pass module tests** — at https://ramdularpandit516-sudo.github.io/vajra/course.html. Pass every module test (5 random questions from a bank of 8, shuffled options, 4/5 to pass, 3-minute timer per attempt, answers stay hidden after a failed attempt, 20s cooldown) to unlock the **official Certificate of Completion signed by founder Purav Raj** — preview it at https://ramdularpandit516-sudo.github.io/vajra/certificate.html or in the course. **8 code-generated video lessons** (particle motion graphics + voiceover + real runnable code) — the same 4 videos in **English and हिंदी** — are at https://ramdularpandit516-sudo.github.io/vajra/videos.html. Add more videos any time in `course/videos/` + `course/videos.js`. The Runner and the website Playground also have a built-in editor with **syntax colours and as-you-type suggestions** (keywords, modules, functions, your own variables — Tab/Enter to accept).
+- **Course (5.2):** a complete free course — **12 modules, 73 lessons, exercises, 12 projects and 12 must-pass module tests** — at https://ramdularpandit516-sudo.github.io/vajra/course.html. Pass every module test (5 random questions from a bank of 8, shuffled options, 4/5 to pass, 3-minute timer per attempt, answers stay hidden after a failed attempt, 20s cooldown) to unlock the **official Certificate of Completion signed by founder Purav Raj** — preview it at https://ramdularpandit516-sudo.github.io/vajra/certificate.html or in the course. **8 code-generated video lessons** (particle motion graphics + voiceover + real runnable code) — the same 4 videos in **English and हिंदी** — are at https://ramdularpandit516-sudo.github.io/vajra/videos.html. Add more videos any time in `course/videos/` + `course/videos.js`. The Runner and the website Playground also have a built-in editor with **syntax colours and as-you-type suggestions** (keywords, modules, functions, your own variables — Tab/Enter to accept).
 
 - 🎓 **Free complete course (with must-pass tests):** https://ramdularpandit516-sudo.github.io/vajra/course.html
 - 🏅 **Official certificate (signed by founder Purav Raj):** https://ramdularpandit516-sudo.github.io/vajra/certificate.html
 - 🎬 **Video lessons (particle gallery):** https://ramdularpandit516-sudo.github.io/vajra/videos.html
 - ⚡ **Live site + Playground + Docs:** https://ramdularpandit516-sudo.github.io/vajra/
 - ▶ **Multi-file Browser Runner (zero install):** https://ramdularpandit516-sudo.github.io/vajra/runner.html
-- 🧩 **VS Code extension (.vsix):** https://ramdularpandit516-sudo.github.io/vajra/download/vajra-lang-5.1.0.vsix
-- 💻 **CLI:** `node vajra.js run app.vj` (Node.js 18+; `db` SQLite needs 22.5+)
+- 🧩 **VS Code extension (.vsix):** https://ramdularpandit516-sudo.github.io/vajra/download/vajra-lang-5.2.0.vsix
+- 💻 **CLI:** one-command install (Windows PowerShell) `irm https://raw.githubusercontent.com/ramdularpandit516-sudo/vajra/main/install.ps1 | iex` · (Linux / Termux) `curl -fsSL https://raw.githubusercontent.com/ramdularpandit516-sudo/vajra/main/install.sh | sh` · or `node vajra.js run app.vj` (Node.js 18+; `db` SQLite needs 22.5+)
+- 📦 **Release binaries:** https://github.com/ramdularpandit516-sudo/vajra/releases/latest
 - 📄 **File extension:** `.vj`
 
 ---
+
+---
+
+## What's new in 5.2 "Cyber Badshah"
+
+| Area | What you get |
+|---|---|
+| Exact big integers | Automatic BigInt hybrid engine above `9007199254740991`: `2 ** 2048`, `math.factorial(100)`, exact sums, `json.build`/`json.pretty` raw big ints, `json.parse` promotes huge ints to BigInt, `json.clone` preserves them |
+| Hashes & HMAC | `crypto.md5 / sha1 / sha256 / sha384 / sha512 / ntlm`, `crypto.hmacSha1 / hmacSha256 / hmacSha384 / hmacSha512`, `sec.hash(algo, text)` |
+| Wordlist crack | `sec.crack(hash, wordlist, {algo})` for MD5/NTLM/SHA-1/256/384/512; Node CLI parallelises lists of 2000+ words across Worker Threads with native crypto; browser runs sequentially inside the Web Worker |
+| JWT lab | `sec.jwtDecode`, `sec.jwtCrack(token, wordlist)`, `sec.jwtForge(payload, secret, alg)` (HS256/HS384/HS512 or `"none"`), `jwt.decode / crack / forge / encode` |
+| Crypto math | `crypto.modPow(base, exp, mod)`, `crypto.rsaGen(bits)` (512–4096) → `{n, e, d, p, q, bits}`, `crypto.rsaEncrypt(keys, text)`, `crypto.rsaDecrypt(keys, ct)`, `crypto.randomBytes(n)` |
+| Encodings & XOR | `sec.encode / sec.decode` (base64, base64url, hex, url, doubleUrl, html, unicode, binary), `sec.xorHex`, `sec.unxorText` (plain-text key), `sec.unxorHex` (hex key) |
+| Recon (scoped, CLI) | `sec.ports(host, ports, {timeout, banner})` → `{host, open, banners, results, checked}` (max 2048 ports, service banners, HTTP probe); `sec.subdomains(domain, words)`, `sec.dirb(url, words)`; `net.*` aliases |
+| Web audit | `sec.headerAudit(url)` → `{url, status, headers, missing, score, risk}` (0–100 score); `sec.techDetect(url)` fingerprints servers/frameworks |
+| Forensics | `forensics.strings(path, {min, limit})`, `forensics.exif(path, outPath?)`, `forensics.exifStrip(path, outPath)`, `forensics.entropy(text)`, `forensics.logAudit(logText)` (SQLi/XSS/traversal/brute-force), `forensics.logChart(logText)` → SVG chart |
+| Honeypot & rate limit | `sec.honeypot(port, {log})` → `{url, dash, logs, stop()}` with live dashboard at `/__honeypot`; `sec.rateLimit(max, windowSec)` → `{check, guard, remaining, reset, ...}` with per-IP 429 responses |
+| Web Worker + Stop | Playground and Runner execute scripts in a background Web Worker — the UI stays responsive and **⏹ Stop** cancels instantly |
+| Block lambdas | `app.get("/x", with req => { ... })` — multi-line lambda bodies (inline `with req => expr` still works) |
+| CLI limits | Step limit raised to **50,000,000** on the CLI (2,000,000 in the browser); `vajra --unlimited` opts out; resource guards cap strings at 50M chars and lists at 5M items |
+| Installers | One-command `install.ps1` (Windows, downloads `vajra-windows-x64.exe` to `%LOCALAPPDATA%\Vajra`) and `install.sh` (Linux x64 / Termux → `~/.local/bin` or `$PREFIX/bin`) with automatic Node.js fallback |
+| Bug fixes | ROT13 shifts letters only (`rot13("{[abcXYZ]}")` → `{[nopKLM]}`); `unxorHex` parses a hex key (new `unxorText` for plain keys); exact numbers above 2^53; `let end = ...` / `done` as variable names; `regex.groups()` returns `[]` on no match |
+| Course Module 11 | **Advanced Pentesting, Forensics & Honeypots** — 6 lessons, exercise, project + must-pass test (course now 12 modules / 73 lessons / 12 projects / 12 tests) |
 
 ---
 
@@ -54,7 +80,7 @@ Vajra is a real interpreted programming language — its own lexer, parser, AST 
 | Lambdas | `lambda x: x * 2` | `with x => x * 2` |
 | Modules | `import lib` + packaging | `use "lib.vj" as lib` — any `.vj` file is a module |
 | Blocks | strict indentation | closed with `end` / `done` — no indentation stress |
-| Built-ins | stdlib + pip packages | **100+ built-in words & 27 modules**, zero imports |
+| Built-ins | stdlib + pip packages | **100+ built-in words & 29 modules**, zero imports |
 | Web API | Flask/FastAPI + pip + venv | `server.create()` → `app.get(...)` → `node vajra.js serve api.vj` |
 | SQLite | `sqlite3` module | `db.open("app.db")` → `db.query(...)`, `db.run(...)` |
 | Stats | `statistics` / numPy | `stats.mean / median / stddev / percentile / correlation` |
@@ -78,14 +104,14 @@ Vajra is a real interpreted programming language — its own lexer, parser, AST 
   - **🔗 Share link** copies a URL containing your whole project (base64 in the URL hash).
   - **📦 Download HTML** exports a standalone `.html` (with all project files bundled) you can send to anyone.
   - Your project auto-saves in the browser (`localStorage`).
-- **Playground:** [open the Playground](https://ramdularpandit516-sudo.github.io/vajra/#playground) — single-file editor with examples, console and sandboxed website preview.
+- **Playground:** [open the Playground](https://ramdularpandit516-sudo.github.io/vajra/#playground) — single-file editor with examples, console and sandboxed website preview. Both the Playground and Runner run scripts in a **Web Worker** (page never freezes), and the **⏹ Stop** button cancels a long or infinite script immediately.
 
 ### 2. VS Code extension (recommended for daily coding)
 
-Install [`vajra-lang-5.1.0.vsix`](https://ramdularpandit516-sudo.github.io/vajra/download/vajra-lang-5.1.0.vsix) once — **the engine is bundled; no Node.js, npm or Python needed**:
+Install [`vajra-lang-5.2.0.vsix`](https://ramdularpandit516-sudo.github.io/vajra/download/vajra-lang-5.2.0.vsix) once — **the engine is bundled; no Node.js, npm or Python needed**:
 
 ```bash
-code --install-extension vajra-lang-5.1.0.vsix
+code --install-extension vajra-lang-5.2.0.vsix
 ```
 
 Or in VS Code: `Ctrl+Shift+X` → `...` → **Install from VSIX…** → pick the file.
@@ -96,9 +122,32 @@ Then open any `.vj` file and press **▶ Run Vajra** (CodeLens / title bar / `Ct
 
 Source: [`vscode-vajra/`](vscode-vajra/).
 
-### 3. CLI (Node.js 18+; SQLite `db` needs 22.5+)
+### 3. CLI (one-command installer, or Node.js 18+; SQLite `db` needs 22.5+)
 
-Download [`vajra.js`](https://ramdularpandit516-sudo.github.io/vajra/vajra.js) (or use this repo), then:
+**Windows (PowerShell)** — downloads the standalone `vajra.exe` from the latest GitHub release into `%LOCALAPPDATA%\Vajra`, adds it to your user PATH and verifies it:
+
+```powershell
+irm https://raw.githubusercontent.com/ramdularpandit516-sudo/vajra/main/install.ps1 | iex
+```
+
+**Linux / Termux** — downloads `vajra-linux-x64` into `~/.local/bin` (or `$PREFIX/bin` on Termux) and verifies it. On Termux or if the binary cannot run, it installs the Node.js fallback (`~/.vajra/vajra.js`) automatically:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/ramdularpandit516-sudo/vajra/main/install.sh | sh
+```
+
+Manual downloads: [vajra-windows-x64.exe](https://github.com/ramdularpandit516-sudo/vajra/releases/latest/download/vajra-windows-x64.exe) · [vajra-linux-x64](https://github.com/ramdularpandit516-sudo/vajra/releases/latest/download/vajra-linux-x64) · [`vajra.js`](https://ramdularpandit516-sudo.github.io/vajra/vajra.js) (Node.js 18+).
+
+Once installed, use `vajra` (every `node vajra.js ...` command below works identically with `vajra ...`):
+
+```bash
+vajra run app.vj                      # CLI step limit is 50,000,000
+vajra --unlimited run heavy.vj        # opt out of the step limit
+vajra repl
+vajra version                         # Vajra 5.2.0
+```
+
+Or with Node.js only ([download `vajra.js`](https://ramdularpandit516-sudo.github.io/vajra/vajra.js), or use this repo):
 
 ```bash
 node vajra.js new my-app              # scaffold: vajra.json, main.vj, main.test.vj, lib/greet.vj
@@ -567,7 +616,7 @@ s.add([orb, star, smile, hat, label])
 s.animate(orb, {x: [220, 900], rotate: [0, 360]}, {duration: 3, ease: "inOutCubic", repeat: 1, yoyo: true})
 s.animate(star, {rotate: [0, 360], scale: [1, 1.3, 1]}, {duration: 2, ease: "outElastic"})
 s.animate(label, {opacity: [0, 1], y: [150, 110]}, {start: 0.4, duration: 1, ease: "outBack"})
-show s                       // node vajra.js render anim.vj → open HTML → ● Record WebM
+show s                       // vajra render anim.vj → open HTML → ● Record WebM
 
 // 3D: boxes + spheres + camera
 set world anim3d.scene({w: 1280, h: 720, duration: 6, grid: true, gradient: ["#050816", "#150b33"]})
@@ -641,19 +690,72 @@ say str(parallel([loadA, loadB]))                 // async tasks run at the same
 // Authorized security-lab helpers (scope-guarded; only test systems you own or are allowed to test)
 say sec.identify("5d41402abc4b2a76b9719d911017c592")      // "md5"
 say sec.crack("5d41402abc4b2a76b9719d911017c592", ["admin", "hello"])  // "hello"
-say sec.xorHex("secret", "key")                          // hex string; sec.unxorHex(hex, "key") reverses it
+say sec.xorHex("secret", "key")                          // hex string; sec.unxorText(hex, "key") reverses it (plain key)
 say sec.rot13("Vajra")                                   // "Iine n"
 ```
 
-`sec.ports("127.0.0.1", [80, 443, 3000], {timeout: 500})` (CLI, requires `scope "127.0.0.1"` first) returns `{host, open, checked}`. `sec.headerAudit(url)` (requires scope) returns `{url, status, headers, missing, score}`.
+`sec.ports("127.0.0.1", [80, 443, 3000], {timeout: 500, banner: true})` (CLI, requires `scope "127.0.0.1"` first) returns `{host, open, banners, results, checked}`. `sec.headerAudit(url)` (requires scope) returns `{url, status, headers, missing, score, risk}`; `sec.techDetect(url)` returns `{url, status, server, poweredBy, technologies, headers}`.
+
+### Vajra 5.2 "Cyber Badshah" toolkit
+
+```vajra
+// Exact big integers (automatic above 9007199254740991)
+say 2 ** 256                                         // exact, no floating-point rounding
+say math.factorial(100)                              // 158-digit exact result
+say str(json.parse('{"id": 18446744073709551617}').id)   // 18446744073709551617
+
+// Hashes, HMAC, encodings, XOR
+say crypto.sha384("hello")
+say crypto.hmacSha512("key", "message")
+say sec.encode("vajra", "hex")                       // "76616a7261" · decode reverse
+say sec.unxorText(sec.xorHex("lab note", "key123"), "key123")
+
+// Wordlist audit (MD5/NTLM/SHA-1/256/384/512; parallel Worker Threads in Node CLI)
+say sec.identify(crypto.sha256("password"))          // "sha256"
+say str(sec.crack(crypto.sha256("password"), ["admin", "password"]))        // "password"
+say str(sec.crack(crypto.ntlm("password"), ["admin", "password"], {algo: "ntlm"}))
+
+// JWT lab
+set tok sec.jwtForge({sub: "42", role: "admin"}, "weakpass")
+say sec.jwtDecode(tok).payload.role                  // "admin"
+say str(sec.jwtCrack(tok, ["123456", "weakpass"]))   // "weakpass"
+set noneTok sec.jwtForge({sub: "42"}, null, "none")  // alg:none test token
+say str(len(sec.jwtDecode(noneTok).signature))       // 0
+
+// RSA + modPow (educational textbook RSA — not for production secrets)
+set keys crypto.rsaGen(512)                          // {n, e, d, p, q, bits}
+set ct crypto.rsaEncrypt(keys, "Authorized lab only")
+say crypto.rsaDecrypt(keys, ct)                      // "Authorized lab only"
+say crypto.modPow(4, 13, 497)                        // 445
+
+// Forensics: log audit, entropy, strings, EXIF
+set audit forensics.logAudit(logText)                // {threats, bruteForce, barData, lines, hits, ...}
+say str(audit.threats) + " top: " + audit.bruteForce[0].ip
+say forensics.entropy("0123456789abcdef")            // 4
+// forensics.strings("sample.bin") · forensics.exif("photo.jpg", "clean.jpg") · forensics.logChart(logText)
+
+// Authorized recon (scope-guarded; sockets/DNS CLI only)
+scope "127.0.0.1"
+// sec.ports("127.0.0.1", "1-1024", {banner: true}) · sec.dirb("http://127.0.0.1:3000", ["admin"])
+// sec.subdomains("lab.local", ["www", "api"]) · sec.headerAudit("http://127.0.0.1:3000/")
+
+// Honeypot + per-IP rate limiting
+set lim sec.rateLimit(2, 60)
+lim.check({ip: "203.0.113.9"})
+lim.check({ip: "203.0.113.9"})
+say str(lim.guard({ip: "203.0.113.9"}).status)       // 429 with headers + retryAfter
+// set hp sec.honeypot(8080, {log: "honeypot.log"})  // dashboard: /__honeypot · JSON: /__honeypot.json
+```
+
+A full runnable demo lives in [`examples/cyber-toolkit.vj`](examples/cyber-toolkit.vj).
 
 ### The free complete course
 
-[`course.html`](https://ramdularpandit516-sudo.github.io/vajra/course.html) — 11 modules, 67 lessons, exercises with solutions, 11 projects, cheat sheet and a progress tracker saved in your browser. Every example has **▶ Run in Runner**.
+[`course.html`](https://ramdularpandit516-sudo.github.io/vajra/course.html) — 12 modules, 73 lessons, exercises with solutions, 12 projects, cheat sheet and a progress tracker saved in your browser. Every example has **▶ Run in Runner**.
 
-**Must-pass module tests (anti-cheat):** every module ends with a test that draws **5 random questions from a bank of 8** and **shuffles the options**. You need **4/5 (80%)** to pass; each attempt is **timed (3 minutes, auto-submits when time ends)**, a failed attempt starts a **20-second cooldown** and gives you a fresh random test. There is no manual "Mark complete" button and no shortcut — a module only counts as complete when its test is passed. The question bank is not stored as plain text in the page, quiz text cannot be copied, cut, pasted or selected and DevTools/view-source shortcuts are blocked from the keyboard while a test is open, and **correct answers are only revealed on a passed attempt — a failed attempt never shows them**, so there is nothing to learn the answers from by failing. Passing all 11 module tests unlocks the **official Certificate of Completion signed by founder Purav Raj**, shown on the [`certificate page`](https://ramdularpandit516-sudo.github.io/vajra/certificate.html) and inside the course — type your name, preview it live, and download a 1600×1132 PNG or print/save it as PDF. Progress, test results and your certificate record are stored locally in your browser.
+**Must-pass module tests (anti-cheat):** every module ends with a test that draws **5 random questions from a bank of 8** and **shuffles the options**. You need **4/5 (80%)** to pass; each attempt is **timed (3 minutes, auto-submits when time ends)**, a failed attempt starts a **20-second cooldown** and gives you a fresh random test. There is no manual "Mark complete" button and no shortcut — a module only counts as complete when its test is passed. The question bank is not stored as plain text in the page, quiz text cannot be copied, cut, pasted or selected and DevTools/view-source shortcuts are blocked from the keyboard while a test is open, and **correct answers are only revealed on a passed attempt — a failed attempt never shows them**, so there is nothing to learn the answers from by failing. Passing all 12 module tests unlocks the **official Certificate of Completion signed by founder Purav Raj**, shown on the [`certificate page`](https://ramdularpandit516-sudo.github.io/vajra/certificate.html) and inside the course — type your name, preview it live, and download a 1600×1132 PNG or print/save it as PDF. Progress, test results and your certificate record are stored locally in your browser.
 
-**Video lessons:** **8 code-generated video lessons** (particles + voiceover, covering all 11 modules) — 4 videos in **English** and the same 4 in **हिंदी** (labelled on every card) — are live in the [particle video gallery](https://ramdularpandit516-sudo.github.io/vajra/videos.html) and inside their modules; more can be added any time in `course/videos/` + `course/videos.js` ([prompts to make more](course/VIDEO_PROMPTS.md)) and appear automatically in the matching module. Voiceover note: the English intro uses Gemini TTS (voice Kore); the other English parts and the Hindi versions use the built-in Edge neural fallback (`en-US-AriaNeural` / `hi-IN-SwaraNeural`) because the Gemini free-tier daily quota was exhausted while rendering — set `VAJRA_LANG=hi` and re-run `course/video-tools/make_videos.py` any time to re-render with Gemini.
+**Video lessons:** **8 code-generated video lessons** (particles + voiceover, covering the core modules — the course now has 12 modules) — 4 videos in **English** and the same 4 in **हिंदी** (labelled on every card) — are live in the [particle video gallery](https://ramdularpandit516-sudo.github.io/vajra/videos.html) and inside their modules; more can be added any time in `course/videos/` + `course/videos.js` ([prompts to make more](course/VIDEO_PROMPTS.md)) and appear automatically in the matching module. Voiceover note: the English intro uses Gemini TTS (voice Kore); the other English parts and the Hindi versions use the built-in Edge neural fallback (`en-US-AriaNeural` / `hi-IN-SwaraNeural`) because the Gemini free-tier daily quota was exhausted while rendering — set `VAJRA_LANG=hi` and re-run `course/video-tools/make_videos.py` any time to re-render with Gemini.
 
 ---
 
@@ -671,8 +773,8 @@ say sec.rot13("Vajra")                                   // "Iine n"
 | `url` | `url.parse(u)` → `{scheme, host, hostname, port, path, query, hash, origin, full}`, `url.query(u)` |
 | `date` | `now, iso, today, parts, addDays, addHours, diffDays, format` |
 | `csv` | `csv.parse(text, sep?)`, `csv.build(rows, sep?)`, `csv.records(text, sep?)` |
-| `crypto` | `crypto.uuid()`, `crypto.randomHex(n?)`, `crypto.hmacSha256(key, msg)`, `crypto.base64UrlDecode(s)` |
-| `jwt` | `jwt.decode(token)` → `{header, payload, signature}` (decode only, no verification) |
+| `crypto` | `uuid, randomHex(n?), randomBytes(n?), md5, sha1, sha256, sha384, sha512, ntlm, hash, hmacSha1, hmacSha256, hmacSha384, hmacSha512, modPow, rsaGen(bits), rsaEncrypt(keys, text), rsaDecrypt(keys, ct), base64UrlDecode` |
+| `jwt` | `decode(token)` → `{header, payload, signature}`, `crack(token, wordlist)`, `forge(payload, secret, alg?)` / `encode(...)` (authorized labs only) |
 | `hash` | `hash.md5(x)`, `hash.sha256(x)` — pure JS, browser + CLI identical |
 | `encode` | `base64, unbase64, base64url, unbase64url, hex, unhex, url, unurl, html` |
 | `json` | `json.parse(t)`, `json.build(v, pretty?)`, `json.pretty(v)`, `json.clone(v)` |
@@ -693,7 +795,8 @@ say sec.rot13("Vajra")                                   // "Iine n"
 | `plot` (5.1) | `bar, line, pie, donut, area, colors` — animated self-contained SVG charts |
 | `table` (5.1) | `from, csv, read, toCsv, cols, rows, count, select, head, tail, sortBy, groupBy, groupAgg, join, summary, where, map` — DataFrame-lite |
 | `matrix` (5.1) | `zeros, ones, identity, from, toList, rows, cols, get, set, transpose, add, sub, scale, multiply, dot, trace, det, inverse` |
-| `sec` (5.1) | `identify, crack, xorHex, unxorHex, rot13, ports, headerAudit` — authorized security-lab helpers (network tools scope-guarded; `ports` CLI only) |
+| `sec` / `net` (5.2) | `identify, hash, encode, decode, crack, rot13, xorHex, unxorText, unxorHex, jwtDecode, jwtCrack, jwtForge, ports, subdomains, dirb, headerAudit, techDetect, honeypot, rateLimit` — authorized security toolkit (all network helpers scope-guarded; `ports` / `subdomains` / `honeypot` CLI only) |
+| `forensics` (5.2) | `strings, exif, exifStrip, entropy, logAudit, logChart` — file helpers CLI only, log/entropy helpers work everywhere |
 
 ---
 
@@ -702,7 +805,7 @@ say sec.rot13("Vajra")                                   // "Iine n"
 - **Scope Guard:** declare `scope "lab.local"` (or `"*.example.com"`) before any network call. Hosts outside your scope are blocked with a clear error.
 - **Safe HTML:** `web.p/card/button/...` and `web.el` escape all text; `javascript:` / `data:` links are blocked; attributes are escaped and event handlers are stripped.
 - **Sandboxed Preview:** previews run in a sandboxed iframe (`sandbox="allow-scripts allow-forms allow-downloads"`) — they cannot read the parent page; downloads let animation players save WebM videos and PNG frames.
-- **Limits:** 2,000,000 steps + recursion depth 200 — infinite loops stop with a clean error instead of hanging.
+- **Limits + Stop:** browser runs allow 2,000,000 steps, the CLI allows 50,000,000 (`vajra --unlimited` to opt out); recursion depth is capped at 200; strings at 50M chars and lists at 5M items. Scripts run in a **Web Worker**, so **⏹ Stop** cancels them instantly.
 - **No hidden eval:** a pure AST interpreter; scripts cannot execute arbitrary JavaScript.
 - **Plain-English errors** — every message has a line number and a `Did you mean…?` fix-it hint.
 
@@ -715,7 +818,7 @@ say sec.rot13("Vajra")                                   // "Iine n"
 ```
 vajra.js                     # full engine + CLI (browser + Node)
 index.html                   # live site: how-to, playground, docs, install (GitHub Pages)
-course.html                  # complete free course: 11 modules, 67 lessons, projects, cheat sheet
+course.html                  # complete free course: 12 modules, 73 lessons, projects, cheat sheet
 videos.html                  # particle-powered video gallery + how-to-run cards (reads course/videos.js)
 course/videos.js             # video-lesson manifest (add videos later; course.html + videos.html pick them up)
 course/videos/               # generated course videos (MP4) + posters (JPG)
@@ -727,10 +830,12 @@ scripts/runner.template.html # Runner source template (edited by hand)
 examples/                    # sample .vj scripts (tour.vj, inheritance.vj, comprehensions.vj, server-demo.vj,
                              #   db-demo.vj, app.test.vj, modules.vj, site.vj, animation.vj, cartoon.vj,
                              #   anim3d.vj, plot.vj, table.vj, fullstack.vj, …)
-tests/run-tests.js           # engine tests: 71 tests (node tests/run-tests.js)
+tests/run-tests.js           # engine tests: 80 tests (node tests/run-tests.js)
 tests/test-extension.js      # VS Code extension tests with a mocked vscode API (18 tests)
 bin/vajra.js                 # npm bin wrapper
 vscode-vajra/                # VS Code extension source (grammar, 72 snippets, 16 templates, extension.js)
+install.ps1 / install.sh     # one-command installers (release binary + Node.js fallback)
+examples/cyber-toolkit.vj    # Vajra 5.2 security & forensics demo
 download/                    # built .vsix files served by GitHub Pages
 scripts/build-runner.js      # runner.html generator (npm run build:runner)
 scripts/package-extension.js # VSIX packager, zero npm deps (npm run build:vsix)
@@ -744,7 +849,8 @@ scripts/package-extension.js # VSIX packager, zero npm deps (npm run build:vsix)
 - [x] v4.0 "Powerhouse" — classes (`class/new/me/init`), `use` modules, lambdas, default params, ternary, `in`/`not in`, slices, compound assignment, `**`, `throw/finally`, dot methods on strings/lists/maps, expanded stdlib, 19 new `web.*` builders, 10 VS Code templates + 57 snippets, multi-line REPL, `eval` and `check` CLI commands
 - [x] v5.0 "Titan" — class inheritance + `super`, list comprehensions, pair loops, `format()`, `clone()`, `int()`, `stats`, `server` (web API), `db` (SQLite), `env`, `path`, `vajra_modules` resolution, `test` / `new` / `serve` CLI commands, module bundling in `build`, multi-file browser Runner (files panel, share links, auto-save, standalone export), 12 VS Code templates + 64 snippets
 - [x] v5.1 "Tagra" — friendly syntax (`let/const/var`, `def/fn/function`, `elif/elseif`, parenthesised params), Turbo fast path, 2D + cartoon + 3D animation with WebM recording (`anim`, `anim3d`), DataFrame-lite `table`, animated SVG `plot`, `matrix`, `parallel`, authorized security toolkit `sec`, full-stack scaffold `new --fullstack`, CLI `render`, complete free course, 16 VS Code templates + 72 snippets + 11 new examples
-- [ ] v5.2 — code formatter, `vajra_modules` package manager, user video lessons on the course, more templates
+- [x] v5.2 "Cyber Badshah" — exact big integers (BigInt hybrid engine), full hash/HMAC family, parallel wordlist crack, JWT forge/crack/alg-none lab, RSA + modPow, `sec.*` recon (ports/banners, subdomains, dirb, headerAudit, techDetect), `net.*` aliases, `forensics.*` (strings, EXIF strip, entropy, logAudit, logChart), honeypot server + dashboard, per-IP rate limiter, Web Worker runner + ⏹ Stop, block lambdas, CLI 50M step limit + `--unlimited`, one-command installers + release binaries, Course Module 11 (12 modules / 73 lessons / 12 projects / 12 tests), 5 bug fixes
+- [ ] v5.3 — code formatter, `vajra_modules` package manager, user video lessons on the course, more templates
 - [ ] v6.0 — bytecode compiler for speed + browser build tool
 - [ ] Open VSX / Marketplace public listing (after publisher account setup)
 

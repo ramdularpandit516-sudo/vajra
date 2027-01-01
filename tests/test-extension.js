@@ -166,7 +166,7 @@ function makeDoc(fileName, text) {
   });
 
   await test('version is consistent (engine, package.json, extension)', () => {
-    assert.strictEqual(vajra.VERSION, '5.1.0');
+    assert.strictEqual(vajra.VERSION, '5.2.0');
     assert.strictEqual(pkg.version, vajra.VERSION);
     const rootPkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
     assert.strictEqual(rootPkg.version, vajra.VERSION);
@@ -213,7 +213,7 @@ function makeDoc(fileName, text) {
     state.previewCreated = 0;
     await state.commands['vajra.run']();
     const outText = state.outputLines.join('\n');
-    assert.ok(/▶ Vajra 5\.1\.0 — landing\.vj/.test(outText), 'header printed: ' + outText);
+    assert.ok(/▶ Vajra 5\.2\.0 — landing\.vj/.test(outText), 'header printed: ' + outText);
     assert.ok(/✅ Done · \d+ ms/.test(outText), 'done line present');
     assert.strictEqual(state.previewCreated, 1);
     assert.ok(state.previewHtml.includes('Ship your next product') && state.previewHtml.includes('Nebula'), 'preview html set');
@@ -239,7 +239,7 @@ function makeDoc(fileName, text) {
     await state.commands['vajra.run'](Uri.file(starterPath));
     const text = state.outputLines.join('\n');
     assert.ok(/Hello Vajra! 2 \+ 2 = 4/.test(text), 'starter ran from uri arg');
-    assert.ok(/▶ Vajra 5\.1\.0 — starter\.vj/.test(text));
+    assert.ok(/▶ Vajra 5\.2\.0 — starter\.vj/.test(text));
   });
 
   await test('diagnostics: parser errors produce a squiggle with the right line; valid code clears it', () => {

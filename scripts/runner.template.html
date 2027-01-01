@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vajra Runner ⚡ — multi-file .vj project runner in your browser (zero install)</title>
-<meta name="description" content="Vajra 5.1 Runner — a self-contained browser IDE for single or multi-file Vajra .vj projects: animation player, 3D, charts, data, modules, share links, standalone HTML. Nothing to install.">
+<meta name="description" content="Vajra 5.2 Runner — a self-contained browser IDE for single or multi-file Vajra .vj projects: Web Worker execution with Stop, security & forensics toolkit, animation player, 3D, charts, data, modules, share links, standalone HTML. Nothing to install.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
 <style>
 :root{--bg:#05070f;--panel:#0c1224;--text:#e9eefc;--muted:#94a3bd;--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.16);--brand:#7c5cff;--brand2:#22d3ee;--ok:#34d399;--err:#f87171;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Cascadia Code",monospace;--sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -34,6 +34,7 @@ select:focus{border-color:var(--brand)}
 .tb-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .mini{font:inherit;font-size:12.5px;color:var(--muted);background:transparent;border:1px solid var(--line2);border-radius:10px;padding:7px 11px;cursor:pointer}
 .mini:hover{color:var(--text);border-color:rgba(255,255,255,.3)}
+.mini:disabled{opacity:.42;cursor:not-allowed}
 .fname{font:600 12.5px var(--mono);color:#c7d2fe;background:rgba(255,255,255,.05);border:1px solid var(--line2);border-radius:9px;padding:6px 10px;outline:none;width:150px;min-width:90px}
 .fname:focus{border-color:var(--brand2)}
 .editor-body{display:flex;flex:1;min-height:0}
@@ -95,6 +96,7 @@ select:focus{border-color:var(--brand)}
         <div class="tb-right">
           <input id="fileNameInput" class="fname" value="main.vj" title="Name of the active file (click to rename). The active file is the entry point." spellcheck="false" autocomplete="off">
           <button class="mini" id="clearBtn" title="Clear the active file">Clear</button>
+          <button class="mini" id="stopBtn" type="button" title="Stop the running script" disabled>⏹ Stop</button>
           <button class="btn primary" id="runBtn">▶ Run <kbd>Ctrl+Enter</kbd></button>
         </div>
       </div>
@@ -567,6 +569,44 @@ say "det = " + str(matrix.det(m)) + ", inverse = " + json.build(matrix.toList(ma
 say "hash type: " + sec.identify("5d41402abc4b2a76b9719d911017c592")
 say "rot13: " + sec.rot13("Vajra")
 </script>
+<script type="text/vajra" id="ex-cyber" data-label="🛡️ v5.2 Cyber Badshah — hashes, JWT, forensics & big ints">
+// cyber.vj — Vajra 5.2 "Cyber Badshah" quick tour (offline, authorized learning only)
+set words ["admin", "password", "vajra123", "qwerty"]
+
+// Hashes & wordlist audit
+set target crypto.sha256("password")
+say "type: " + sec.identify(target)
+say "cracked: " + str(sec.crack(target, words))
+say "ntlm: " + crypto.ntlm("password")
+
+// XOR + ROT13 (letters only)
+set enc sec.xorHex("Authorized lab note", "key123")
+say "xor round-trip: " + sec.unxorText(enc, "key123")
+say "rot13: " + sec.rot13("Vajra 5.2!")
+
+// JWT forge / decode / crack / alg none
+set tok sec.jwtForge({sub: "42", role: "admin"}, "weakpass")
+say "jwt role: " + sec.jwtDecode(tok).payload.role
+say "jwt secret: " + str(sec.jwtCrack(tok, ["123", "weakpass"]))
+set noneTok sec.jwtForge({sub: "42"}, null, "none")
+say "alg none sig length: " + str(len(sec.jwtDecode(noneTok).signature))
+
+// Exact big integers above 9007199254740991
+say "2 ** 100 = " + str(2 ** 100)
+say "factorial(30) = " + str(math.factorial(30))
+
+// Forensics log audit + entropy
+set log "10.0.0.9 - GET /?id=1' OR 1=1 --\n10.0.0.9 - GET /?q=<img src=x onerror=alert(1)>\nFailed password for root from 10.0.0.9\nFailed password for root from 10.0.0.9\nFailed password for root from 10.0.0.9"
+set audit forensics.logAudit(log)
+say "sqli: " + str(audit.threats.sqli) + " · xss: " + str(audit.threats.xss) + " · top brute-force IP: " + audit.bruteForce[0].ip
+say "entropy(0123456789abcdef): " + str(forensics.entropy("0123456789abcdef"))
+
+// Rate limiter: 2 requests / 60s per IP
+set lim sec.rateLimit(2, 60)
+say lim.check({ip: "203.0.113.9"})
+say lim.check({ip: "203.0.113.9"})
+say "3rd request: " + str(lim.guard({ip: "203.0.113.9"}).status)
+</script>
 <script id="vajra-engine">/*__VAJRA_ENGINE__*/</script>
 <script>
 /*__EDITOR_ENHANCE__*/
@@ -597,7 +637,7 @@ window.__VAJRA_ENGINE_SOURCE = document.getElementById('vajra-engine').textConte
 
   var $ = function (id) { return document.getElementById(id); };
   var codeEl = $('code'), linesEl = $('lines'), outputEl = $('output'), statusEl = $('status');
-  var runBtn = $('runBtn'), clearBtn = $('clearBtn'), openBtn = $('openBtn'), fileInput = $('fileInput');
+  var runBtn = $('runBtn'), stopBtn = $('stopBtn'), clearBtn = $('clearBtn'), openBtn = $('openBtn'), fileInput = $('fileInput');
   var buildBtn = $('buildBtn'), shareBtn = $('shareBtn'), exSel = $('examples'), fileNameEl = $('fileName');
   var fileNameInput = $('fileNameInput'), fileListEl = $('fileList'), fileCountEl = $('fileCount'), addFileBtn = $('addFileBtn');
   var prevTab = $('prevTab'), previewWrap = $('previewWrap'), previewFrame = $('preview'), drop = $('drop');
@@ -616,6 +656,50 @@ window.__VAJRA_ENGINE_SOURCE = document.getElementById('vajra-engine').textConte
     if (window.VajraEditor) window.VajraEditor.refresh(codeEl);
   }
   function setStatus(text, cls) { statusEl.textContent = text; statusEl.className = 'status' + (cls ? ' ' + cls : ''); }
+  // ---- background worker runner + Stop (keeps the page responsive during heavy loops)
+  var activeWorker = null, activeStop = null, engineSrcPromise = null;
+  var WORKER_GLUE = "\n;self.onmessage=async function(ev){var d=ev.data||{};var p=null;try{var res=await self.Vajra.run(String(d.code||''),{files:d.files||{},maxSteps:d.maxSteps||2000000,onPreview:function(h){p=h;self.postMessage({type:'preview',html:h});}});self.postMessage({type:'done',output:res.output||[],preview:res.preview||p,error:res.error||null});}catch(err){self.postMessage({type:'done',output:[],preview:p,error:{message:String((err&&err.message)||err),line:null}});}};\n";
+  function getEngineSource() {
+    if (window.__VAJRA_ENGINE_SOURCE) return Promise.resolve(window.__VAJRA_ENGINE_SOURCE);
+    if (!engineSrcPromise) engineSrcPromise = fetch('vajra.js').then(function (r) { if (!r.ok) throw new Error('engine fetch failed'); return r.text(); });
+    return engineSrcPromise;
+  }
+  function runInWorker(code, opts) {
+    if (typeof Worker === 'undefined' || typeof Blob === 'undefined' || typeof URL === 'undefined' || !URL.createObjectURL) return Promise.resolve(null);
+    var files = (opts && opts.files) || {};
+    var maxSteps = (opts && opts.maxSteps) || 2000000;
+    return getEngineSource().then(function (src) {
+      return new Promise(function (resolve) {
+        var url = null, w = null, settled = false, preview = null;
+        function finish(res) {
+          if (settled) return; settled = true;
+          if (activeWorker === w) { activeWorker = null; activeStop = null; }
+          try { if (w) w.terminate(); } catch (e) {}
+          try { if (url) URL.revokeObjectURL(url); } catch (e) {}
+          resolve(res);
+        }
+        try {
+          url = URL.createObjectURL(new Blob([src + WORKER_GLUE], { type: 'application/javascript' }));
+          w = new Worker(url);
+          activeWorker = w;
+          activeStop = function () {
+            finish({ output: [], preview: preview, error: { message: 'Stopped by user (⏹ Stop pressed).', line: null }, stopped: true });
+          };
+          w.onmessage = function (ev) {
+            var m = ev.data || {};
+            if (m.type === 'preview') { preview = m.html; if (opts && opts.onPreview) opts.onPreview(m.html); }
+            else if (m.type === 'done') finish({ output: m.output || [], preview: m.preview || preview, error: m.error || null });
+          };
+          w.onerror = function (err) {
+            finish({ output: [], preview: preview, error: { message: (err && err.message) || 'Worker failed to start.', line: null } });
+          };
+          w.postMessage({ code: code, files: files, maxSteps: maxSteps });
+        } catch (e) {
+          finish(null);
+        }
+      });
+    }).catch(function () { return null; });
+  }
   function showTab(name) {
     tabBtns.forEach(function (b) { b.classList.toggle('active', b.dataset.tab === name); });
     if (name === 'prev') { outputEl.classList.add('hidden'); previewWrap.classList.remove('hidden'); if (!lastPreview) previewFrame.srcdoc = PLACEHOLDER; }
@@ -741,13 +825,15 @@ window.__VAJRA_ENGINE_SOURCE = document.getElementById('vajra-engine').textConte
 
   async function runCode() {
     if (busy) return;
-    busy = true; runBtn.disabled = true;
+    busy = true; runBtn.disabled = true; if (stopBtn) stopBtn.disabled = false;
     setStatus('Running…', 'busy');
     var t0 = performance.now(), res, captured = null;
     var filesMap = {};
     project.files.forEach(function (f, i) { if (i !== project.active) filesMap[f.name] = f.code; });
+    var runOpts = { files: filesMap, maxSteps: 2000000, onPreview: function (h) { captured = h; } };
     try {
-      res = await Vajra.run(codeEl.value, { files: filesMap, maxSteps: 2000000, onPreview: function (h) { captured = h; } });
+      res = await runInWorker(codeEl.value, runOpts);
+      if (!res) res = await Vajra.run(codeEl.value, runOpts);
     } catch (e) {
       res = { output: [], preview: null, error: { message: String((e && e.message) || e), line: null } };
     }
@@ -764,8 +850,8 @@ window.__VAJRA_ENGINE_SOURCE = document.getElementById('vajra-engine').textConte
       lastPreview = null; prevTab.classList.remove('has');
       previewFrame.srcdoc = PLACEHOLDER; showTab('out');
     }
-    setStatus((res.error ? 'Error' : 'Done') + ' · ' + ms + ' ms', res.error ? 'err' : 'ok');
-    busy = false; runBtn.disabled = false;
+    setStatus((res.stopped ? 'Stopped' : res.error ? 'Error' : 'Done') + ' · ' + ms + ' ms', res.error ? 'err' : 'ok');
+    busy = false; runBtn.disabled = false; if (stopBtn) stopBtn.disabled = true;
     saveProject();
   }
 
@@ -813,6 +899,9 @@ window.__VAJRA_ENGINE_SOURCE = document.getElementById('vajra-engine').textConte
 
   // ---- events
   runBtn.addEventListener('click', runCode);
+  if (stopBtn) stopBtn.addEventListener('click', function () {
+    if (activeStop) { activeStop(); setStatus('Stopping…', 'busy'); }
+  });
   clearBtn.addEventListener('click', function () {
     var f = activeFile();
     f.code = ''; codeEl.value = ''; syncLines(); saveProject();

@@ -15,7 +15,8 @@
     { id: 'm7', name: 'Data: table, stats & charts' },
     { id: 'm8', name: 'Animation, Cartoon & 3D' },
     { id: 'm9', name: 'Full-Stack Websites' },
-    { id: 'm10', name: 'Authorized Security Labs' }
+    { id: 'm10', name: 'Authorized Security Labs' },
+    { id: 'm11', name: 'Advanced Pentesting, Forensics & Honeypots' }
   ];
 
   function readProg() {

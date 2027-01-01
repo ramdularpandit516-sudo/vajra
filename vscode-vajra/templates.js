@@ -1,7 +1,7 @@
 'use strict';
 
 // Loads the real .vj template files shipped inside the extension. Each template is
-// runnable as-is — users can press ▶ Run immediately or edit the sentences. (Vajra 5.1)
+// runnable as-is — users can press ▶ Run immediately or edit the sentences. (Vajra 5.2)
 const fs = require('fs');
 const path = require('path');
 

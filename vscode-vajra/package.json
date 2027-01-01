@@ -1,8 +1,8 @@
 {
   "name": "vajra-lang",
   "displayName": "Vajra Language (.vj)",
-  "description": "Vajra 5.1 \"Tagra\" (.vj) — easy, fast powerhouse for scripts, animation & 3D, data charts, APIs, full-stack websites and authorized security labs. Python-friendly syntax (let/def/elif), Turbo speed, 2D + cartoon + 3D animation with WebM video recording, DataFrames, SVG charts, web servers, SQLite, huge stdlib, 72 snippets, 16 templates, syntax highlighting, live error squiggles, Run with preview, standalone HTML export and a link to the free course. Engine bundled: no Node.js, no npm, nothing else to install.",
-  "version": "5.1.0",
+  "description": "Vajra 5.2 \"Cyber Badshah\" (.vj) — easy, fast powerhouse for scripts, animation & 3D, data charts, APIs, full-stack websites, exact big integers and an authorized security & forensics toolkit (hashes, JWT, RSA, recon, honeypots, rate limiting, forensics). Python-friendly syntax (let/def/elif), Turbo speed, Web Worker Runner with Stop, DataFrames, SVG charts, web servers, SQLite, huge stdlib (29 modules), 72 snippets, 16 templates, syntax highlighting, live error squiggles, Run with preview, standalone HTML export and a link to the free course. Engine bundled: no Node.js, no npm, nothing else to install.",
+  "version": "5.2.0",
   "publisher": "purav-vajra",
   "license": "MIT",
   "engines": {

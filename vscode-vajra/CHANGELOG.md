@@ -1,5 +1,14 @@
 # Changelog
 
+## 5.2.0 "Cyber Badshah"
+
+- Bundled **Vajra 5.2 "Cyber Badshah"** engine: exact big integers above `9007199254740991` (BigInt hybrid engine), full hash + HMAC family (`crypto.md5 / sha1 / sha256 / sha384 / sha512 / ntlm / hmacSha*`), educational RSA (`rsaGen / rsaEncrypt / rsaDecrypt`) and `modPow`.
+- **Authorized security arsenal:** `sec.*` / `net.*` — `identify`, `hash`, `encode`, `decode`, `crack` (MD5/NTLM/SHA-1/256/384/512), `rot13` (letters only), `xorHex`, `unxorText`, `unxorHex`, `jwtDecode`, `jwtCrack`, `jwtForge` (incl. `alg: none` tests), `ports` with service banners, `subdomains`, `dirb`, `headerAudit` (score + risk), `techDetect`, `honeypot` server with dashboard, and per-IP `rateLimit`. All network helpers are scope-guarded — test only systems you own or are allowed to test.
+- **Forensics module:** `forensics.strings`, `forensics.exif`, `forensics.exifStrip`, `forensics.entropy`, `forensics.logAudit` (SQLi / XSS / traversal / brute force), `forensics.logChart` (animated SVG chart).
+- **Fixes & limits:** contextual `end` / `done` variable names, `regex.groups()` returns `[]` on no match, block lambdas `with x => { ... }`, CLI step limit 50,000,000 (`--unlimited`), Web Worker execution with Stop in the browser playground/Runner.
+- Course link updated for the expanded free course — **12 modules, 73 lessons, 12 projects, 12 must-pass tests** (new Module 11: Advanced Pentesting, Forensics & Honeypots).
+- Grammar highlights the new 5.2 keywords and module names.
+
 ## 5.1.0 "Tagra"
 
 - Bundled **Vajra 5.1** engine: friendly syntax aliases (`let` / `const` / `var`, `def` / `fn` / `function` / `func` with parenthesised params and defaults, `elif` / `elseif`, BOM-tolerant files) and automatic **Turbo fast path** for pure compute loops, comprehensions and recursion.
@@ -10,7 +19,7 @@
 - **4 new templates** (16 total): 🎬 Animation, 🧸 Cartoon character, 🧊 3D scene, 🧱 Full-stack app.
 - **8 new snippets** (72 total): `let`, `def`, `animscene`, `animate`, `scene3d`, `plot`, `table`, `parallel`.
 - Grammar highlights all 5.1 keywords, aliases and modules; preview webview enables `allow-downloads` so animation players can save WebM/PNG files.
-- New command **🎓 Open Free Course** — opens the complete live course (11 modules, 67 lessons, 11 projects).
+- New command **🎓 Open Free Course** — opens the complete live course (12 modules, 73 lessons, 12 projects).
 
 ## 5.0.0
 

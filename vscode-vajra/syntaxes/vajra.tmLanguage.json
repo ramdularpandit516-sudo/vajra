@@ -149,7 +149,7 @@
       "patterns": [
         {
           "name": "support.class.vajra",
-          "match": "\\b(web|http|file|hash|encode|json|regex|math|text|url|date|csv|crypto|jwt|random|os|stats|server|db|env|path|anim|anim3d|table|plot|matrix|sec)(?=\\.)"
+          "match": "\\b(web|http|file|hash|encode|json|regex|math|text|url|date|csv|crypto|jwt|random|os|stats|server|db|env|path|anim|anim3d|table|plot|matrix|sec|net|forensics)(?=\\.)"
         }
       ]
     },

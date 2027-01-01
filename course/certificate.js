@@ -24,7 +24,7 @@
       bytes = [Math.floor(Math.random() * 256), Math.floor(Math.random() * 256), Math.floor(Math.random() *256)];
     }
     var hex = Array.prototype.map.call(bytes, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('').toUpperCase();
-    return 'VJ-5.1-' + y + '-' + hex;
+    return 'VJ-5.2-' + y + '-' + hex;
   }
 
   function loadSignature() {
@@ -364,7 +364,7 @@
     ctx.fillText('has successfully completed the', W / 2, 512);
 
     // Course title
-    var title = 'Vajra 5.1 \u201CTagra\u201D \u2014 Complete Programming Course';
+    var title = 'Vajra 5.2 \u201CCyber Badshah\u201D \u2014 Complete Programming Course';
     var titleSize = 42;
     ctx.font = '700 ' + titleSize + 'px Georgia, "Times New Roman", serif';
     while (ctx.measureText(title).width > 1240 && titleSize > 28) {
@@ -376,7 +376,7 @@
 
     ctx.fillStyle = '#f0d18a';
     ctx.font = '600 19.5px Segoe UI, Arial, sans-serif';
-    drawTracked(ctx, '11 MODULES  \u00B7  67 LESSONS  \u00B7  11 PROJECTS  \u00B7  11 MODULE TESTS PASSED', W / 2, 618, 1.4);
+    drawTracked(ctx, '12 MODULES  \u00B7  73 LESSONS  \u00B7  12 PROJECTS  \u00B7  12 MODULE TESTS PASSED', W / 2, 618, 1.4);
 
     // Description paragraph (two lines)
     ctx.fillStyle = '#93a5c6';
@@ -447,7 +447,7 @@
     // Bottom tagline
     ctx.fillStyle = '#7f93b8';
     ctx.font = 'italic 15px Georgia, "Times New Roman", serif';
-    ctx.fillText('Vajra 5.1 \u201CTagra\u201D \u00B7 free programming course \u00B7 ramdularpandit516-sudo.github.io/vajra', W / 2, 1052);
+    ctx.fillText('Vajra 5.2 \u201CCyber Badshah\u201D \u00B7 free programming course \u00B7 ramdularpandit516-sudo.github.io/vajra', W / 2, 1052);
   }
 
   function draw(canvas, opts) {
@@ -505,7 +505,7 @@
       return {
         name: 'Your Name Here',
         date: new Date(2027, 0, 1),
-        id: 'VJ-5.1-2027-A1F9C4'
+        id: 'VJ-5.2-2027-A1F9C4'
       };
     }
   };

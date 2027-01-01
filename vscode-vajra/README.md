@@ -1,14 +1,14 @@
 # ⚡ Vajra Language (.vj) — VS Code Extension
 
-Write **Vajra 5.1 “Tagra”** `.vj` files in VS Code and run them with **nothing else installed** — the engine is bundled inside this extension. No Node.js on PATH, no npm, no Python.
+Write **Vajra 5.2 “Cyber Badshah”** `.vj` files in VS Code and run them with **nothing else installed** — the engine is bundled inside this extension. No Node.js on PATH, no npm, no Python.
 
-Build scripts, classes with inheritance, reusable modules, data tables and animated charts, **2D + cartoon + 3D animation with WebM recording**, web APIs, SQLite apps, full-stack websites and authorized security labs using sentence-like English syntax.
+Build scripts, classes with inheritance, reusable modules, data tables and animated charts, **2D + cartoon + 3D animation with WebM recording**, web APIs, SQLite apps, full-stack websites, **exact big integers**, and an authorized security & forensics toolkit (hashes, JWT, RSA, recon, honeypots, rate limiting, forensics) using sentence-like English syntax.
 
 ## Install (one click, once)
 
-1. Download **`vajra-lang-5.1.0.vsix`** from the website: https://ramdularpandit516-sudo.github.io/vajra/download/vajra-lang-5.1.0.vsix
+1. Download **`vajra-lang-5.2.0.vsix`** from the website: https://ramdularpandit516-sudo.github.io/vajra/download/vajra-lang-5.2.0.vsix
 2. Open VS Code → Extensions view (`Ctrl+Shift+X`) → `...` menu → **Install from VSIX…** → select the file.
-   (Or in a terminal: `code --install-extension vajra-lang-5.1.0.vsix`)
+   (Or in a terminal: `code --install-extension vajra-lang-5.2.0.vsix`)
 3. Done. Open any `.vj` file — syntax highlighting, snippets, diagnostics and **▶ Run Vajra** are ready.
 
 ## How to run
@@ -62,7 +62,7 @@ Build scripts, classes with inheritance, reusable modules, data tables and anima
 
 - `extension.js` — commands, CodeLens, diagnostics, preview webview, standalone HTML export
 - `templates.js` + `templates/*.vj` — 16 runnable website, data, animation, 3D, full-stack & API templates
-- `vajra.js` — full Vajra 5.1 engine (bundled, zero dependencies)
+- `vajra.js` — full Vajra 5.2 engine (bundled, zero dependencies)
 - `syntaxes/vajra.tmLanguage.json` — TextMate grammar
 - `snippets/vajra.json` — 72 snippets
 - `language-configuration.json` — comments, brackets, auto-indent, folding
