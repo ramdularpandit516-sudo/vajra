@@ -68,7 +68,7 @@ h1{font-size:clamp(38px,6.4vw,78px);line-height:1.02;letter-spacing:-.045em;font
 .pl-info{min-width:0}
 .pl-info b{display:block;font-size:13.5px;line-height:1.3;letter-spacing:-.01em}
 .pl-info span{display:block;font-size:11.5px;color:var(--muted);margin-top:3px}
-.grid-videos{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-top:20px}
+.grid-videos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:16px;margin-top:20px}
 .vcard{display:flex;flex-direction:column;text-align:left;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:linear-gradient(180deg,rgba(13,19,40,.8),rgba(7,11,24,.72));color:var(--text);cursor:pointer;font:inherit;padding:0;transition:transform .18s,border-color .18s,box-shadow .18s;backdrop-filter:blur(8px)}
 .vcard:hover{transform:translateY(-4px);border-color:rgba(124,92,255,.6);box-shadow:0 22px 50px rgba(0,0,0,.42)}
 .vcard .thumb{position:relative;aspect-ratio:16/9;background:#000;overflow:hidden}
@@ -82,8 +82,8 @@ h1{font-size:clamp(38px,6.4vw,78px);line-height:1.02;letter-spacing:-.045em;font
 .vcard-body .tag{font-size:10.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--brand2)}
 .vcard-body h3{font-size:16px;letter-spacing:-.015em;line-height:1.3;margin:5px 0 6px}
 .vcard-body p{font-size:12.8px;color:var(--muted);line-height:1.5}
-.run-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
-.run-card{border:1px solid var(--line);border-radius:20px;padding:20px;background:linear-gradient(180deg,rgba(13,19,40,.8),rgba(7,11,24,.72));backdrop-filter:blur(8px)}
+.run-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:16px}
+.run-card{border:1px solid var(--line);border-radius:20px;padding:20px;min-width:0;background:linear-gradient(180deg,rgba(13,19,40,.8),rgba(7,11,24,.72));backdrop-filter:blur(8px)}
 .run-ico{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font-size:22px;background:linear-gradient(135deg,rgba(124,92,255,.28),rgba(34,211,238,.16));border:1px solid var(--line2);margin-bottom:12px}
 .run-card h3{font-size:18px;letter-spacing:-.015em;margin-bottom:5px}
 .run-card p{font-size:13.5px;color:var(--muted);margin-bottom:12px}
@@ -97,8 +97,8 @@ h1{font-size:clamp(38px,6.4vw,78px);line-height:1.02;letter-spacing:-.045em;font
 .cov{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;border:1px solid var(--line2);background:rgba(10,15,32,.72);text-decoration:none;font-size:13px;font-weight:650;color:#dfe7fa;transition:all .15s;backdrop-filter:blur(6px)}
 .cov b{font-family:var(--mono);font-size:11px;color:var(--brand2)}
 .cov:hover{border-color:rgba(124,92,255,.65);background:rgba(124,92,255,.14);transform:translateY(-2px)}
-.make-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:16px;align-items:stretch}
-.make-card{border:1px solid var(--line);border-radius:20px;padding:22px;background:linear-gradient(180deg,rgba(13,19,40,.8),rgba(7,11,24,.72));backdrop-filter:blur(8px)}
+.make-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:16px;align-items:stretch}
+.make-card{border:1px solid var(--line);border-radius:20px;padding:22px;min-width:0;background:linear-gradient(180deg,rgba(13,19,40,.8),rgba(7,11,24,.72));backdrop-filter:blur(8px)}
 .make-card h3{font-size:20px;letter-spacing:-.02em;margin-bottom:8px}
 .make-card p{font-size:14px;color:var(--muted);margin-bottom:12px}
 .make-card ul{margin:0 0 14px 18px;color:#c7d2e8;font-size:13.5px}
@@ -111,7 +111,7 @@ h1{font-size:clamp(38px,6.4vw,78px);line-height:1.02;letter-spacing:-.045em;font
 .foot a:hover{text-decoration:underline}
 .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
 .reveal.in{opacity:1;transform:none}
-@media(max-width:900px){.theater{grid-template-columns:1fr}.make-grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.nav-links a:not(.cta){display:none}}
+@media(max-width:900px){.theater{grid-template-columns:1fr}.make-grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.nav-links a:not(.cta){display:none}.wrap{padding-left:16px;padding-right:16px}.hero{padding-top:46px}.btn{white-space:normal;text-align:center}.make-card,.run-card{padding:18px}.cmd{flex-wrap:wrap;white-space:normal}.nav-in{min-height:62px;padding-top:8px;padding-bottom:8px}}
 @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}}
 </style>
 </head>
@@ -136,7 +136,7 @@ h1{font-size:clamp(38px,6.4vw,78px);line-height:1.02;letter-spacing:-.045em;font
   <section class="hero wrap">
     <div class="kicker">🎬 Video Lessons · Code-generated with particles + voiceover</div>
     <h1>Watch. Learn. <span class="grad">Build with Vajra.</span></h1>
-    <p class="lead">The complete Vajra 5.1 “Tagra” course, now as <b>long animated videos</b> — built from code with live particle motion graphics, real runnable code on screen, and friendly voiceover narration. Start with the intro, then ride through all 11 modules in three deep parts.</p>
+    <p class="lead">The complete Vajra 5.1 “Tagra” course, now as <b>long animated videos</b> — built from code with live particle motion graphics, real runnable code on screen, and friendly voiceover narration. Every video is available in <b>English and हिंदी</b> — pick the language label on any card. Start with the intro, then ride through all 11 modules in three deep parts.</p>
     <div class="cta">
       <a class="btn primary" href="#watch">▶ Watch the videos</a>
       <a class="btn ghost" href="course.html">🎓 Read the full course</a>
@@ -144,7 +144,7 @@ h1{font-size:clamp(38px,6.4vw,78px);line-height:1.02;letter-spacing:-.045em;font
       <a class="btn ghost" href="runner.html" target="_blank" rel="noopener">⚡ Open the Runner</a>
     </div>
     <div class="stats">
-      <div class="stat"><b id="statVideos">4</b><span>animated course videos</span></div>
+      <div class="stat"><b id="statVideos">8</b><span>course videos · English + हिंदी</span></div>
       <div class="stat"><b id="statTime">12 min</b><span>total watch time</span></div>
       <div class="stat"><b>11</b><span>modules covered</span></div>
       <div class="stat"><b>100%</b><span>free · runs in browser</span></div>
@@ -464,13 +464,14 @@ h1{font-size:clamp(38px,6.4vw,78px);line-height:1.02;letter-spacing:-.045em;font
     var plHtml = '', cardHtml = '';
     videos.forEach(function (v, i) {
       var modNum = String(v.module || '').replace('m', '');
-      var sub = 'Module ' + modNum + ' · ' + (v.part || MOD_NAMES[v.module] || '');
+      var langLabel = v.lang === 'hi' ? 'हिंदी' : 'English';
+      var sub = 'Module ' + modNum + ' · ' + (v.part || MOD_NAMES[v.module] || '') + ' · ' + langLabel;
       plHtml += '<button type="button" class="pl-item' + (i === 0 ? ' active' : '') + '" data-vid="' + esc(v.id) + '">' +
         '<span class="pl-thumb"><img src="' + esc(v.poster || '') + '" alt="" loading="lazy"><span class="dur">' + esc(v.duration || '') + '</span></span>' +
         '<span class="pl-info"><b>' + esc(v.title) + '</b><span>' + esc(sub) + '</span></span></button>';
       cardHtml += '<button type="button" class="vcard" data-vid="' + esc(v.id) + '">' +
         '<span class="thumb"><img src="' + esc(v.poster || '') + '" alt="" loading="lazy"><span class="play"><i>▶</i></span><span class="dur">' + esc(v.duration || '') + '</span></span>' +
-        '<span class="vcard-body"><span class="tag">Module ' + esc(modNum) + ' · ' + esc(v.part || 'Video lesson') + '</span><h3>' + esc(v.title) + '</h3><p>' + esc(v.desc || '') + '</p></span></button>';
+        '<span class="vcard-body"><span class="tag">Module ' + esc(modNum) + ' · ' + esc(v.part || 'Video lesson') + ' · ' + esc(langLabel) + '</span><h3>' + esc(v.title) + '</h3><p>' + esc(v.desc || '') + '</p></span></button>';
     });
     playlist.innerHTML = plHtml;
     cards.innerHTML = cardHtml;

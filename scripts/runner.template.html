@@ -569,6 +569,9 @@ say "rot13: " + sec.rot13("Vajra")
 </script>
 <script id="vajra-engine">/*__VAJRA_ENGINE__*/</script>
 <script>
+/*__EDITOR_ENHANCE__*/
+</script>
+<script>
 window.__VAJRA_ENGINE_SOURCE = document.getElementById('vajra-engine').textContent;
 </script>
 <script>
@@ -610,6 +613,7 @@ window.__VAJRA_ENGINE_SOURCE = document.getElementById('vajra-engine').textConte
     var n = codeEl.value.split('\n').length, s = '';
     for (var i = 1; i <= n; i++) s += i + '\n';
     linesEl.textContent = s; linesEl.scrollTop = codeEl.scrollTop;
+    if (window.VajraEditor) window.VajraEditor.refresh(codeEl);
   }
   function setStatus(text, cls) { statusEl.textContent = text; statusEl.className = 'status' + (cls ? ' ' + cls : ''); }
   function showTab(name) {

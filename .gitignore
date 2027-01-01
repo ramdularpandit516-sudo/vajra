@@ -4,3 +4,5 @@ vajra-preview.html
 vscode-vajra/vajra.js
 vscode-vajra/LICENSE.txt
 vscode-vajra/*.vsix
+__pycache__/
+

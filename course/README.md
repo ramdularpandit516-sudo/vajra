@@ -9,7 +9,7 @@ Video lessons can be added at any time without touching the page markup:
 2. Open `course/videos.js` and add an entry:
    ```js
    window.VAJRA_COURSE_VIDEOS = [
-     { id: "m0-welcome", module: "m0", title: "Welcome to Vajra", file: "course/videos/m0-welcome.mp4", duration: "3:20" },
+     { id: "m0-welcome", module: "m0", lang: "en", title: "Welcome to Vajra", file: "course/videos/m0-welcome.mp4", poster: "course/videos/m0-welcome.jpg", duration: "3:20", seconds: 200 },
      { id: "m1-strings", module: "m1", title: "Strings & numbers", embed: "https://www.youtube.com/embed/VIDEO_ID", duration: "8:10" }
    ];
    ```

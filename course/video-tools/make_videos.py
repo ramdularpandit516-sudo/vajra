@@ -9,7 +9,11 @@ import imageio_ffmpeg
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from video_defs import VIDEOS, BY_ID
+LANG = os.environ.get('VAJRA_LANG', 'en').lower()
+if LANG == 'hi':
+    from video_defs_hi import VIDEOS, BY_ID
+else:
+    from video_defs import VIDEOS, BY_ID
 
 import tempfile
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
@@ -22,9 +26,15 @@ os.makedirs(AUDIO, exist_ok=True)
 W, H, FPS = 1280, 720, 30
 SR = 24000
 FONT_DIR = r'C:\Windows\Fonts'
-REG = os.path.join(FONT_DIR, 'segoeui.ttf')
-BOLD = os.path.join(FONT_DIR, 'segoeuib.ttf')
-SEMI = os.path.join(FONT_DIR, 'seguisb.ttf')
+if LANG == 'hi':
+    # Devanagari: Mangal renders cleanly with Pillow (explicit halant, no shaping engine needed)
+    REG = os.path.join(FONT_DIR, 'mangal.ttf')
+    BOLD = os.path.join(FONT_DIR, 'mangalb.ttf')
+    SEMI = os.path.join(FONT_DIR, 'mangalb.ttf')
+else:
+    REG = os.path.join(FONT_DIR, 'segoeui.ttf')
+    BOLD = os.path.join(FONT_DIR, 'segoeuib.ttf')
+    SEMI = os.path.join(FONT_DIR, 'seguisb.ttf')
 MONO = os.path.join(FONT_DIR, 'consola.ttf')
 MONOB = os.path.join(FONT_DIR, 'consolab.ttf')
 
@@ -104,7 +114,7 @@ def edge_tts_to_wav(narration, path):
     import edge_tts
     mp3 = path + '.mp3'
     async def run():
-        voice = os.environ.get('VAJRA_EDGE_VOICE', 'en-US-AriaNeural')
+        voice = os.environ.get('VAJRA_EDGE_VOICE', 'hi-IN-SwaraNeural' if LANG == 'hi' else 'en-US-AriaNeural')
         c = edge_tts.Communicate(narration, voice, rate='+4%')
         await c.save(mp3)
     asyncio.run(run())
@@ -131,8 +141,12 @@ def gen_tts(vid, idx, narration):
         print('  TTS %s#%d %s edge (no key)' % (vid, idx, 'ok' if ok else 'FAILED'), flush=True)
         return ok
     url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=' + key
-    prompt = ('Read this as a warm, clear, upbeat, friendly coding teacher, natural pace, '
-              'with energy and a smile:\n' + narration)
+    if LANG == 'hi':
+        prompt = ('Read this Hindi narration in Hindi, as a warm, clear, upbeat, friendly coding teacher, natural pace, '
+                  'with energy and a smile. Keep English tech words (Vajra, Runner, VS Code, WebM) pronounced naturally:\n' + narration)
+    else:
+        prompt = ('Read this as a warm, clear, upbeat, friendly coding teacher, natural pace, '
+                  'with energy and a smile:\n' + narration)
     body = {
         'contents': [{'parts': [{'text': prompt}]}],
         'generationConfig': {
