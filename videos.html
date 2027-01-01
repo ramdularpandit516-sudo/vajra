@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vajra Video Lessons 🎬 — particle-powered course videos (.vj)</title>
+<meta name="description" content="Watch the Vajra 5.1 Tagra video course: code-generated animation, particle effects and voiceover lessons covering basics, collections & classes, data & charts, 2D + cartoon + 3D animation, full-stack websites and authorized security labs.">
+<meta property="og:title" content="Vajra Video Lessons — 4 code-generated course videos with particles & voiceover">
+<meta property="og:description" content="14 minutes of long-form Vajra 5.1 lessons: intro, basics, collections & classes, and data/animation/3D/full-stack/security labs.">
+<meta property="og:image" content="https://ramdularpandit516-sudo.github.io/vajra/course/videos/course-intro.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+<style>
+:root{--bg:#05070f;--panel:#0a0f20;--panel2:#0c1328;--text:#e9eefc;--muted:#93a1bd;--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.17);--brand:#7c5cff;--brand2:#22d3ee;--pink:#f472b6;--ok:#34d399;--warn:#fbbf24;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Cascadia Code",monospace;--sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);background:#05070f;color:var(--text);line-height:1.65;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;z-index:-3;background:radial-gradient(900px 560px at 12% -8%,rgba(124,92,255,.30),transparent 62%),radial-gradient(820px 520px at 92% 4%,rgba(34,211,238,.18),transparent 58%),radial-gradient(760px 560px at 50% 108%,rgba(244,114,182,.10),transparent 60%),linear-gradient(180deg,#05070f 0%,#070b1a 50%,#05070f 100%)}
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none}
+a{color:inherit}
+.wrap{max-width:1140px;margin:0 auto;padding:0 22px}
+.nav{position:sticky;top:0;z-index:60;backdrop-filter:blur(14px);background:rgba(5,7,15,.72);border-bottom:1px solid var(--line)}
+.nav-in{display:flex;align-items:center;justify-content:space-between;height:62px;gap:14px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:850;font-size:18px;letter-spacing:-.02em;text-decoration:none;white-space:nowrap}
+.bolt{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--brand),#4f8cff 55%,var(--brand2));box-shadow:0 6px 22px rgba(124,92,255,.55);font-size:15px}
+.ver{font-size:11px;font-weight:700;color:var(--brand2);border:1px solid rgba(34,211,238,.35);background:rgba(34,211,238,.09);padding:2px 7px;border-radius:999px}
+.nav-links{display:flex;align-items:center;gap:17px;font-size:14px;color:var(--muted);flex-wrap:wrap}
+.nav-links a{text-decoration:none;transition:color .15s;white-space:nowrap}
+.nav-links a:hover{color:var(--text)}
+.nav-links a.cta{color:#fff;background:linear-gradient(135deg,var(--brand),var(--brand2));padding:7px 14px;border-radius:10px;font-weight:750}
+.hero{padding:76px 0 34px;text-align:center;position:relative}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--brand2);margin-bottom:16px;border:1px solid rgba(34,211,238,.3);background:rgba(34,211,238,.07);padding:6px 14px;border-radius:999px;backdrop-filter:blur(6px)}
+h1{font-size:clamp(38px,6.4vw,78px);line-height:1.02;letter-spacing:-.045em;font-weight:900;margin-bottom:18px}
+.grad{background:linear-gradient(90deg,#fff 0%,#b9c6ff 30%,#7c5cff 62%,#22d3ee 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 8px 34px rgba(124,92,255,.35))}
+.lead{max-width:780px;margin:0 auto 26px;color:#b3c0dc;font-size:clamp(15.5px,1.8vw,18.5px)}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:28px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 22px;border-radius:12px;border:1px solid transparent;font:inherit;font-weight:750;font-size:14.5px;cursor:pointer;text-decoration:none;transition:transform .15s,box-shadow .15s,border-color .15s;white-space:nowrap;color:var(--text);background:none}
+.btn.primary{background:linear-gradient(135deg,var(--brand),#4f8cff 55%,var(--brand2));color:#fff;box-shadow:0 12px 34px rgba(124,92,255,.45)}
+.btn.primary:hover{transform:translateY(-2px);box-shadow:0 18px 46px rgba(124,92,255,.55)}
+.btn.ghost{background:rgba(255,255,255,.045);border-color:var(--line2)}
+.btn.ghost:hover{border-color:rgba(255,255,255,.34);transform:translateY(-2px)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:820px;margin:0 auto}
+.stat{padding:16px 10px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,rgba(14,20,40,.72),rgba(8,12,26,.55));backdrop-filter:blur(8px)}
+.stat b{display:block;font-size:clamp(22px,3vw,30px);letter-spacing:-.02em;background:linear-gradient(90deg,#fff,#a7b8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat span{font-size:12px;color:var(--muted)}
+.hint{margin-top:18px;font-size:12px;color:#7f8fae;letter-spacing:.02em}
+.section{padding:60px 0 8px;scroll-margin-top:74px}
+.sec-head{text-align:center;max-width:800px;margin:0 auto 30px}
+.sec-head .eyebrow{font-size:12px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:var(--brand2);margin-bottom:8px}
+.sec-head h2{font-size:clamp(26px,3.8vw,42px);letter-spacing:-.03em;line-height:1.1;margin-bottom:10px}
+.sec-head p{color:var(--muted);font-size:15.5px}
+.theater{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(280px,.85fr);gap:18px;align-items:start}
+.player-card{border:1px solid var(--line2);border-radius:20px;overflow:hidden;background:#04060d;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(124,92,255,.14) inset}
+.player-card video{display:block;width:100%;aspect-ratio:16/9;background:#000}
+.player-meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;padding:14px 18px;background:linear-gradient(180deg,rgba(12,18,38,.95),rgba(8,12,26,.95))}
+.player-meta .pm-title{font-weight:800;font-size:16.5px;letter-spacing:-.015em}
+.player-meta .pm-sub{font-size:12.5px;color:var(--muted);margin-top:2px}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:750;color:#dcd6ff;border:1px solid rgba(124,92,255,.45);background:rgba(124,92,255,.14);padding:4px 10px;border-radius:999px;white-space:nowrap}
+.playlist{border:1px solid var(--line);border-radius:20px;background:linear-gradient(180deg,rgba(12,18,38,.78),rgba(7,11,24,.72));backdrop-filter:blur(10px);padding:14px}
+.playlist h3{font-size:13px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);padding:4px 6px 10px}
+.pl-item{width:100%;display:flex;gap:12px;align-items:center;text-align:left;border:1px solid transparent;background:transparent;color:var(--text);padding:9px;border-radius:14px;cursor:pointer;font:inherit;transition:all .15s}
+.pl-item:hover{background:rgba(255,255,255,.045);border-color:var(--line)}
+.pl-item.active{background:rgba(124,92,255,.14);border-color:rgba(124,92,255,.5)}
+.pl-thumb{position:relative;width:112px;flex-shrink:0;aspect-ratio:16/9;border-radius:10px;overflow:hidden;border:1px solid var(--line2);background:#000}
+.pl-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.pl-thumb .dur{position:absolute;right:5px;bottom:5px;background:rgba(0,0,0,.78);color:#fff;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:6px;font-family:var(--mono)}
+.pl-info{min-width:0}
+.pl-info b{display:block;font-size:13.5px;line-height:1.3;letter-spacing:-.01em}
+.pl-info span{display:block;font-size:11.5px;color:var(--muted);margin-top:3px}
+.grid-videos{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-top:20px}
+.vcard{display:flex;flex-direction:column;text-align:left;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:linear-gradient(180deg,rgba(13,19,40,.8),rgba(7,11,24,.72));color:var(--text);cursor:pointer;font:inherit;padding:0;transition:transform .18s,border-color .18s,box-shadow .18s;backdrop-filter:blur(8px)}
+.vcard:hover{transform:translateY(-4px);border-color:rgba(124,92,255,.6);box-shadow:0 22px 50px rgba(0,0,0,.42)}
+.vcard .thumb{position:relative;aspect-ratio:16/9;background:#000;overflow:hidden}
+.vcard .thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s}
+.vcard:hover .thumb img{transform:scale(1.04)}
+.vcard .play{position:absolute;inset:0;display:grid;place-items:center}
+.vcard .play i{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:rgba(8,10,22,.72);border:1px solid rgba(255,255,255,.35);color:#fff;font-style:normal;font-size:17px;padding-left:3px;backdrop-filter:blur(6px);transition:transform .18s,background .18s}
+.vcard:hover .play i{transform:scale(1.08);background:rgba(124,92,255,.85)}
+.vcard .dur{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.8);color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:7px;font-family:var(--mono)}
+.vcard-body{padding:14px 16px 16px}
+.vcard-body .tag{font-size:10.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--brand2)}
+.vcard-body h3{font-size:16px;letter-spacing:-.015em;line-height:1.3;margin:5px 0 6px}
+.vcard-body p{font-size:12.8px;color:var(--muted);line-height:1.5}
+.run-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.run-card{border:1px solid var(--line);border-radius:20px;padding:20px;background:linear-gradient(180deg,rgba(13,19,40,.8),rgba(7,11,24,.72));backdrop-filter:blur(8px)}
+.run-ico{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font-size:22px;background:linear-gradient(135deg,rgba(124,92,255,.28),rgba(34,211,238,.16));border:1px solid var(--line2);margin-bottom:12px}
+.run-card h3{font-size:18px;letter-spacing:-.015em;margin-bottom:5px}
+.run-card p{font-size:13.5px;color:var(--muted);margin-bottom:12px}
+.cmd{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#060a15;border:1px solid var(--line);border-radius:11px;padding:9px 10px 9px 13px;margin-top:8px;font:12.5px var(--mono);color:#dbe4ff;overflow-x:auto;white-space:nowrap}
+.cmd button{border:1px solid var(--line2);background:rgba(255,255,255,.05);color:var(--text);border-radius:7px;padding:4px 8px;font:inherit;font-size:11px;font-weight:700;cursor:pointer;flex-shrink:0}
+.cmd button:hover{border-color:rgba(124,92,255,.6);background:rgba(124,92,255,.16)}
+.cmd button.ok{border-color:rgba(52,211,153,.6);color:#a7f3d0}
+.run-tip{margin-top:16px;border:1px solid rgba(251,191,36,.3);background:rgba(251,191,36,.06);border-radius:14px;padding:13px 16px;font-size:13px;color:#fde68a}
+.run-tip code{font-family:var(--mono);font-size:12px;color:#fff;background:rgba(255,255,255,.08);padding:1px 5px;border-radius:5px}
+.cover-grid{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.cov{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;border:1px solid var(--line2);background:rgba(10,15,32,.72);text-decoration:none;font-size:13px;font-weight:650;color:#dfe7fa;transition:all .15s;backdrop-filter:blur(6px)}
+.cov b{font-family:var(--mono);font-size:11px;color:var(--brand2)}
+.cov:hover{border-color:rgba(124,92,255,.65);background:rgba(124,92,255,.14);transform:translateY(-2px)}
+.make-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:16px;align-items:stretch}
+.make-card{border:1px solid var(--line);border-radius:20px;padding:22px;background:linear-gradient(180deg,rgba(13,19,40,.8),rgba(7,11,24,.72));backdrop-filter:blur(8px)}
+.make-card h3{font-size:20px;letter-spacing:-.02em;margin-bottom:8px}
+.make-card p{font-size:14px;color:var(--muted);margin-bottom:12px}
+.make-card ul{margin:0 0 14px 18px;color:#c7d2e8;font-size:13.5px}
+.make-card li{margin-bottom:6px}
+.codebox{background:#060a15;border:1px solid var(--line);border-radius:14px;padding:14px 16px;font:12.5px/1.7 var(--mono);color:#dbe4ff;overflow-x:auto;white-space:pre}
+.codebox .c{color:#6f83a8}.codebox .k{color:#c4b5fd}.codebox .s{color:#facc15}
+.foot{border-top:1px solid var(--line);margin-top:70px;padding:26px 0 42px;color:var(--muted);font-size:13.5px}
+.foot-in{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center}
+.foot a{color:var(--text);text-decoration:none;font-weight:650}
+.foot a:hover{text-decoration:underline}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in{opacity:1;transform:none}
+@media(max-width:900px){.theater{grid-template-columns:1fr}.make-grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.nav-links a:not(.cta){display:none}}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<header class="nav"><div class="wrap nav-in">
+  <a class="brand" href="index.html"><span class="bolt">⚡</span> Vajra <span class="ver">Videos · 5.1</span></a>
+  <nav class="nav-links">
+    <a href="#watch">Watch</a>
+    <a href="#run">How to run</a>
+    <a href="#covered">Modules</a>
+    <a href="#make">Make your own</a>
+    <a href="course.html">Course</a>
+    <a href="runner.html">Runner</a>
+    <a class="cta" href="course.html#m0">🚀 Start Module 0</a>
+  </nav>
+</div></header>
+
+<main>
+  <section class="hero wrap">
+    <div class="kicker">🎬 Video Lessons · Code-generated with particles + voiceover</div>
+    <h1>Watch. Learn. <span class="grad">Build with Vajra.</span></h1>
+    <p class="lead">The complete Vajra 5.1 “Tagra” course, now as <b>long animated videos</b> — built from code with live particle motion graphics, real runnable code on screen, and friendly voiceover narration. Start with the intro, then ride through all 11 modules in three deep parts.</p>
+    <div class="cta">
+      <a class="btn primary" href="#watch">▶ Watch the videos</a>
+      <a class="btn ghost" href="course.html">🎓 Read the full course</a>
+      <a class="btn ghost" href="runner.html" target="_blank" rel="noopener">⚡ Open the Runner</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="statVideos">4</b><span>animated course videos</span></div>
+      <div class="stat"><b id="statTime">12 min</b><span>total watch time</span></div>
+      <div class="stat"><b>11</b><span>modules covered</span></div>
+      <div class="stat"><b>100%</b><span>free · runs in browser</span></div>
+    </div>
+    <div class="hint">✨ Move your mouse or tap the background — the particle field reacts. Click empty space for a particle burst.</div>
+  </section>
+
+  <section class="wrap section" id="watch">
+    <div class="sec-head reveal">
+      <div class="eyebrow">Now Playing</div>
+      <h2>🎬 Course video lessons</h2>
+      <p>Each video explains the concepts, shows real Vajra code, and tells you exactly how to run it. Pick a video from the playlist or the cards below.</p>
+    </div>
+    <div class="theater reveal">
+      <div class="player-card">
+        <video id="player" controls preload="metadata" playsinline poster="course/videos/course-intro.jpg">
+          <source id="playerSrc" src="course/videos/course-intro.mp4" type="video/mp4">
+          Your browser does not support HTML5 video.
+        </video>
+        <div class="player-meta">
+          <div>
+            <div class="pm-title" id="nowTitle">Welcome to Vajra 5.1 — The Complete Free Course</div>
+            <div class="pm-sub" id="nowSub">Module 0 · Intro · 2:26</div>
+          </div>
+          <span class="badge" id="nowBadge">🎬 Code-generated · particles + voiceover</span>
+        </div>
+      </div>
+      <aside class="playlist">
+        <h3>Course videos</h3>
+        <div id="playlist"></div>
+      </aside>
+    </div>
+    <div class="grid-videos" id="videoCards"></div>
+  </section>
+
+  <section class="wrap section" id="run">
+    <div class="sec-head reveal">
+      <div class="eyebrow">How to run</div>
+      <h2>▶ Run Vajra in 30 seconds</h2>
+      <p>Three ways — all use the same tiny engine. Pick whichever feels easiest; you can switch any time.</p>
+    </div>
+    <div class="run-grid reveal">
+      <div class="run-card">
+        <div class="run-ico">🌐</div>
+        <h3>1 · Browser Runner (zero install)</h3>
+        <p>Open the Runner, type or paste code, and click <b>▶ Run</b>. Open the <b>Preview</b> tab for websites, charts, animations and 3D.</p>
+        <div class="cmd"><span>Open runner.html → ▶ Run (Ctrl+Enter)</span><button data-copy="Open the Vajra Runner: https://ramdularpandit516-sudo.github.io/vajra/runner.html">copy link</button></div>
+        <div class="cmd"><span>Preview tab → Record WebM (animations)</span><button data-copy="Open the Vajra Runner: https://ramdularpandit516-sudo.github.io/vajra/runner.html">copy link</button></div>
+        <div class="cmd"><span>Every course code block has ▶ Run in Runner</span><button data-copy="https://ramdularpandit516-sudo.github.io/vajra/course.html">copy link</button></div>
+      </div>
+      <div class="run-card">
+        <div class="run-ico">🧩</div>
+        <h3>2 · VS Code extension</h3>
+        <p>Install the extension file once, then press <b>Ctrl+Alt+R</b> (⌘+Alt+R on Mac) in any <code>.vj</code> file. Previews open beside your code.</p>
+        <div class="cmd"><span>code --install-extension vajra-lang-5.1.0.vsix</span><button data-copy="code --install-extension vajra-lang-5.1.0.vsix">copy</button></div>
+        <div class="cmd"><span>Download: /download/vajra-lang-5.1.0.vsix</span><button data-copy="https://ramdularpandit516-sudo.github.io/vajra/download/vajra-lang-5.1.0.vsix">copy link</button></div>
+        <div class="cmd"><span>16 templates · 72 snippets · live error squiggles</span><button data-copy="Ctrl+Alt+N = new file from template, Ctrl+Alt+R = run, Ctrl+Alt+B = build standalone HTML">copy keys</button></div>
+      </div>
+      <div class="run-card">
+        <div class="run-ico">💻</div>
+        <h3>3 · Terminal (Node.js 18+)</h3>
+        <p>Download the single file <code>vajra.js</code>, then run programs, tests, servers, animation players and full-stack scaffolds.</p>
+        <div class="cmd"><span>node vajra.js run main.vj</span><button data-copy="node vajra.js run main.vj">copy</button></div>
+        <div class="cmd"><span>node vajra.js render anim.vj</span><button data-copy="node vajra.js render anim.vj">copy</button></div>
+        <div class="cmd"><span>node vajra.js new shop --fullstack</span><button data-copy="node vajra.js new shop --fullstack">copy</button></div>
+        <div class="cmd"><span>node vajra.js test .   ·   serve main.vj</span><button data-copy="node vajra.js test .">copy</button></div>
+      </div>
+    </div>
+    <div class="run-tip reveal">🎥 <b>Making animation videos:</b> run any <code>anim</code> / <code>anim3d</code> script, open the Preview tab (or the HTML from <code>node vajra.js render anim.vj</code>), then press <b>● Record WebM</b> to download a real video (<code>vajra-animation.webm</code> / <code>vajra-3d.webm</code>) — or press <b>PNG</b> to save the current frame.</div>
+  </section>
+
+  <section class="wrap section" id="covered">
+    <div class="sec-head reveal">
+      <div class="eyebrow">What's inside</div>
+      <h2>📚 Every module, covered</h2>
+      <p>The videos walk through the same 11 modules as the free course. Click any module to jump straight to its lessons, code and project.</p>
+    </div>
+    <div class="cover-grid reveal">
+      <a class="cov" href="course.html#m0"><b>0</b> Getting Started</a>
+      <a class="cov" href="course.html#m1"><b>1</b> Variables, Values &amp; Strings</a>
+      <a class="cov" href="course.html#m2"><b>2</b> Logic, Conditions &amp; Loops</a>
+      <a class="cov" href="course.html#m3"><b>3</b> Tasks, Lambdas &amp; Recursion</a>
+      <a class="cov" href="course.html#m4"><b>4</b> Lists &amp; Maps</a>
+      <a class="cov" href="course.html#m5"><b>5</b> Classes, Inheritance &amp; Modules</a>
+      <a class="cov" href="course.html#m6"><b>6</b> Errors, Tests &amp; the CLI</a>
+      <a class="cov" href="course.html#m7"><b>7</b> Data: table, stats &amp; plot</a>
+      <a class="cov" href="course.html#m8"><b>8</b> Animation, Cartoon &amp; 3D</a>
+      <a class="cov" href="course.html#m9"><b>9</b> Full-Stack Websites</a>
+      <a class="cov" href="course.html#m10"><b>10</b> Authorized Security Labs</a>
+    </div>
+  </section>
+
+  <section class="wrap section" id="make">
+    <div class="sec-head reveal">
+      <div class="eyebrow">Behind the scenes</div>
+      <h2>🛠️ How these videos were made — and how you can make your own</h2>
+      <p>These course videos are 100% code-generated: a Python + Pillow particle renderer draws every frame, Gemini TTS / neural voiceover narrates the script, and ffmpeg encodes H.264 MP4.</p>
+    </div>
+    <div class="make-grid reveal">
+      <div class="make-card">
+        <h3>🎥 A video recipe built from code</h3>
+        <ul>
+          <li><b>Particle motion graphics</b> — 86 glowing particles drift, twinkle and link into constellation lines on every frame.</li>
+          <li><b>Slides generated from data</b> — titles, bullets, code panels with syntax colours and staggered reveals are drawn programmatically.</li>
+          <li><b>Voiceover</b> — Gemini TTS (voice <i>Kore</i>) narrates the intro; Parts 1–3 use the Edge neural voice fallback (<i>Aria</i>) because Gemini’s free-tier daily TTS limit was hit. Scene durations adapt to the audio.</li>
+          <li><b>Encoding</b> — frames are piped to ffmpeg (H.264 + AAC, 1280×720, 30 fps, fast-start MP4).</li>
+        </ul>
+        <p>Use the <a href="course/VIDEO_PROMPTS.md" style="color:#a5b4fc">copy-paste Gemini prompts</a> to generate even more lessons in your own style, or write your own scenes with the generator.</p>
+        <div class="cta" style="justify-content:flex-start;margin:14px 0 0">
+          <a class="btn primary" href="course/VIDEO_PROMPTS.md" target="_blank" rel="noopener">📝 Open video prompts</a>
+          <a class="btn ghost" href="course.html#videos">🎬 See videos on the course</a>
+        </div>
+      </div>
+      <div class="make-card">
+        <h3>✨ Your turn: make particles move in Vajra</h3>
+        <p>Vajra's built-in <code>anim</code> scene can animate anything — here is a particle burst you can run right now.</p>
+        <div class="codebox"><span class="c">// particles.vj — run in the Runner, open Preview</span>
+<span class="k">set</span> s anim.scene({w: 960, h: 540, duration: 4,
+  fps: 60, gradient: [<span class="s">"#05070f"</span>, <span class="s">"#1b1040"</span>]})
+
+<span class="k">for</span> i <span class="k">from</span> 1 <span class="k">to</span> 40
+  <span class="k">set</span> p anim.circle({x: 480, y: 270, r: 4,
+    color: [<span class="s">"#7c5cff"</span>, <span class="s">"#22d3ee"</span>, <span class="s">"#f472b6"</span>][i % 3],
+    glow: <span class="s">"#22d3ee"</span>, glowBlur: 16})
+  s.add(p)
+  <span class="k">set</span> angle = i * 0.9
+  s.animate(p, {x: [480, 480 + math.cos(angle) * 380],
+    y: [270, 270 + math.sin(angle) * 220],
+    opacity: [1, 0]}, {duration: 2.4, ease: <span class="s">"outCubic"</span>})
+<span class="k">end</span>
+<span class="k">show</span> s</div>
+        <div class="cmd" style="margin-top:12px"><span>Then press ● Record WebM in the Preview tab</span><button data-copy="https://ramdularpandit516-sudo.github.io/vajra/runner.html">open Runner</button></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot"><div class="wrap foot-in">
+  <div>⚡ <b>Vajra</b> 5.1 “Tagra” — video lessons, built from code.</div>
+  <div><a href="index.html">Home</a> · <a href="course.html">Course</a> · <a href="runner.html">Runner</a> · <a href="index.html#docs">Docs</a> · <a href="download/vajra-lang-5.1.0.vsix" download>VS Code extension</a> · <a href="https://github.com/ramdularpandit516-sudo/vajra" target="_blank" rel="noopener">GitHub</a></div>
+</div></footer>
+
+<script src="course/videos.js"></script>
+<script>
+(function () {
+  // ------------------------------------------------ particle field
+  var canvas = document.getElementById('fx');
+  var ctx = canvas.getContext('2d');
+  var W = 0, H = 0, DPR = 1;
+  var particles = [];
+  var COLORS = [[124, 92, 255], [34, 211, 238], [244, 114, 182], [250, 204, 21], [226, 232, 240]];
+  var mouse = { x: -9999, y: -9999, active: false };
+  var bursts = [];
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = W * DPR; canvas.height = H * DPR;
+    canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    var target = Math.max(45, Math.min(110, Math.round(W * H / 15000)));
+    while (particles.length < target) {
+      particles.push({
+        x: Math.random() * W, y: Math.random() * H,
+        vx: (Math.random() - 0.5) * 0.55, vy: (Math.random() - 0.5) * 0.55,
+        r: 1.1 + Math.random() * 2.2, c: COLORS[Math.floor(Math.random() * COLORS.length)],
+        ph: Math.random() * Math.PI * 2, sp: 0.7 + Math.random() * 1.4
+      });
+    }
+    particles.length = Math.min(particles.length, target);
+    particles.forEach(function (p) { p.x = Math.min(p.x, W); p.y = Math.min(p.y, H); });
+  }
+
+  function rgba(c, a) { return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')'; }
+
+  function draw(now) {
+    var t = now / 1000;
+    ctx.clearRect(0, 0, W, H);
+    // bursts (click impulses)
+    for (var b = bursts.length - 1; b >= 0; b--) {
+      var bu = bursts[b];
+      bu.life -= 1;
+      if (bu.life <= 0) { bursts.splice(b, 1); continue; }
+      var k = bu.life / 40;
+      ctx.beginPath();
+      ctx.arc(bu.x, bu.y, (1 - k) * 190 + 8, 0, Math.PI * 2);
+      ctx.strokeStyle = rgba(bu.c, k * 0.55);
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+    }
+    // update + links
+    var linkDist = 132;
+    for (var i = 0; i < particles.length; i++) {
+      var p = particles[i];
+      if (!reduce) {
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < -20) p.x = W + 18; if (p.x > W + 20) p.x = -18;
+        if (p.y < -20) p.y = H + 18; if (p.y > H + 20) p.y = -18;
+        if (mouse.active) {
+          var dx = mouse.x - p.x, dy = mouse.y - p.y;
+          var d2 = dx * dx + dy * dy;
+          if (d2 < 190 * 190 && d2 > 1) {
+            var d = Math.sqrt(d2);
+            var pull = (1 - d / 190) * 0.055;
+            p.vx += (dx / d) * pull; p.vy += (dy / d) * pull;
+          }
+        }
+        // gentle friction + random drift
+        p.vx *= 0.992; p.vy *= 0.992;
+        if (Math.abs(p.vx) < 0.1) p.vx += (Math.random() - 0.5) * 0.04;
+        if (Math.abs(p.vy) < 0.1) p.vy += (Math.random() - 0.5) * 0.04;
+      }
+      for (var j = i + 1; j < particles.length; j++) {
+        var q = particles[j];
+        var ddx = p.x - q.x, ddy = p.y - q.y;
+        var dd = ddx * ddx + ddy * ddy;
+        if (dd < linkDist * linkDist) {
+          var alpha = (1 - Math.sqrt(dd) / linkDist) * 0.34;
+          var mix = [(p.c[0] + q.c[0]) >> 1, (p.c[1] + q.c[1]) >> 1, (p.c[2] + q.c[2]) >> 1];
+          ctx.strokeStyle = rgba(mix, alpha);
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+        }
+      }
+      if (mouse.active) {
+        var mdx = p.x - mouse.x, mdy = p.y - mouse.y;
+        var md = mdx * mdx + mdy * mdy;
+        if (md < 170 * 170) {
+          ctx.strokeStyle = rgba(p.c, (1 - Math.sqrt(md) / 170) * 0.42);
+          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
+        }
+      }
+    }
+    // dots with glow
+    for (var k2 = 0; k2 < particles.length; k2++) {
+      var pp = particles[k2];
+      var tw = 0.55 + 0.45 * Math.sin(t * pp.sp + pp.ph);
+      var g = ctx.createRadialGradient(pp.x, pp.y, 0, pp.x, pp.y, pp.r * 6);
+      g.addColorStop(0, rgba(pp.c, 0.95 * tw));
+      g.addColorStop(0.35, rgba(pp.c, 0.35 * tw));
+      g.addColorStop(1, rgba(pp.c, 0));
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(pp.x, pp.y, pp.r * 6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = rgba(pp.c, Math.min(1, 0.65 + 0.35 * tw));
+      ctx.beginPath(); ctx.arc(pp.x, pp.y, pp.r, 0, Math.PI * 2); ctx.fill();
+    }
+    if (mouse.active) {
+      var mg = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, 110);
+      mg.addColorStop(0, 'rgba(124,92,255,0.14)');
+      mg.addColorStop(1, 'rgba(124,92,255,0)');
+      ctx.fillStyle = mg;
+      ctx.beginPath(); ctx.arc(mouse.x, mouse.y, 110, 0, Math.PI * 2); ctx.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+
+  window.addEventListener('resize', resize);
+  window.addEventListener('mousemove', function (e) { mouse.x = e.clientX; mouse.y = e.clientY; mouse.active = true; });
+  window.addEventListener('mouseleave', function () { mouse.active = false; });
+  window.addEventListener('touchmove', function (e) { if (e.touches[0]) { mouse.x = e.touches[0].clientX; mouse.y = e.touches[0].clientY; mouse.active = true; } }, { passive: true });
+  window.addEventListener('touchend', function () { mouse.active = false; });
+  window.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a,button,video,input,label')) return;
+    var cols = COLORS[Math.floor(Math.random() * COLORS.length)];
+    bursts.push({ x: e.clientX, y: e.clientY, life: 40, c: cols });
+    for (var i = 0; i < particles.length; i++) {
+      var p = particles[i];
+      var dx = p.x - e.clientX, dy = p.y - e.clientY;
+      var d = Math.sqrt(dx * dx + dy * dy) || 1;
+      if (d < 240) { var f = (1 - d / 240) * 5.5; p.vx += dx / d * f; p.vy += dy / d * f; }
+    }
+  });
+  resize();
+  if (!reduce) requestAnimationFrame(draw); else { ctx.clearRect(0, 0, W, H); }
+
+  // ------------------------------------------------ videos from manifest
+  var videos = (window.VAJRA_COURSE_VIDEOS || []).filter(function (v) { return v && v.file && v.id; });
+  var player = document.getElementById('player');
+  var playerSrc = document.getElementById('playerSrc');
+  var nowTitle = document.getElementById('nowTitle');
+  var nowSub = document.getElementById('nowSub');
+  var playlist = document.getElementById('playlist');
+  var cards = document.getElementById('videoCards');
+  var MOD_NAMES = { m0: 'Getting Started', m1: 'Variables, Values & Strings', m2: 'Logic, Conditions & Loops', m3: 'Tasks, Lambdas & Recursion', m4: 'Lists & Maps', m5: 'Classes, Inheritance & Modules', m6: 'Errors, Tests & the CLI', m7: 'Data: tables, stats & charts', m8: 'Animation, Cartoon & 3D', m9: 'Full-Stack Websites', m10: 'Authorized Security Labs' };
+
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+  function fmtTotal(sec) {
+    sec = Math.round(sec || 0);
+    var m = Math.floor(sec / 60), s = sec % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  function setActive(id) {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-vid]'), function (el) {
+      el.classList.toggle('active', el.getAttribute('data-vid') === id);
+    });
+  }
+
+  function playVideo(id, scroll) {
+    var v = null;
+    for (var i = 0; i < videos.length; i++) if (videos[i].id === id) v = videos[i];
+    if (!v) return;
+    playerSrc.src = v.file;
+    player.poster = v.poster || '';
+    player.load();
+    nowTitle.textContent = v.title;
+    nowSub.textContent = 'Module ' + String(v.module || '').replace('m', '') + ' · ' + (MOD_NAMES[v.module] || v.part || 'Course') + ' · ' + (v.duration || '');
+    setActive(id);
+    var pr = player.play();
+    if (pr && pr.catch) pr.catch(function () {});
+    if (scroll) document.getElementById('watch').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  if (videos.length) {
+    var plHtml = '', cardHtml = '';
+    videos.forEach(function (v, i) {
+      var modNum = String(v.module || '').replace('m', '');
+      var sub = 'Module ' + modNum + ' · ' + (v.part || MOD_NAMES[v.module] || '');
+      plHtml += '<button type="button" class="pl-item' + (i === 0 ? ' active' : '') + '" data-vid="' + esc(v.id) + '">' +
+        '<span class="pl-thumb"><img src="' + esc(v.poster || '') + '" alt="" loading="lazy"><span class="dur">' + esc(v.duration || '') + '</span></span>' +
+        '<span class="pl-info"><b>' + esc(v.title) + '</b><span>' + esc(sub) + '</span></span></button>';
+      cardHtml += '<button type="button" class="vcard" data-vid="' + esc(v.id) + '">' +
+        '<span class="thumb"><img src="' + esc(v.poster || '') + '" alt="" loading="lazy"><span class="play"><i>▶</i></span><span class="dur">' + esc(v.duration || '') + '</span></span>' +
+        '<span class="vcard-body"><span class="tag">Module ' + esc(modNum) + ' · ' + esc(v.part || 'Video lesson') + '</span><h3>' + esc(v.title) + '</h3><p>' + esc(v.desc || '') + '</p></span></button>';
+    });
+    playlist.innerHTML = plHtml;
+    cards.innerHTML = cardHtml;
+    document.addEventListener('click', function (e) {
+      var el = e.target.closest ? e.target.closest('[data-vid]') : null;
+      if (!el) return;
+      playVideo(el.getAttribute('data-vid'), false);
+    });
+    // stats
+    var total = videos.reduce(function (a, v) { return a + (Number(v.seconds) || 0); }, 0);
+    if (total > 0) {
+      document.getElementById('statVideos').textContent = videos.length;
+      document.getElementById('statTime').textContent = Math.round(total / 60) + ' min';
+    }
+    // playwright-friendly hook
+    window.__vajraVideos = { count: videos.length, ids: videos.map(function (v) { return v.id; }), totalSeconds: total, play: playVideo };
+  } else {
+    playlist.innerHTML = '<p style="color:#94a3bd;font-size:13px;padding:8px">Videos are loading soon — meanwhile explore the <a href="course.html" style="color:#a5b4fc">text course</a>.</p>';
+    cards.innerHTML = '';
+  }
+
+  // ------------------------------------------------ copy buttons
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('button[data-copy]') : null;
+    if (!btn) return;
+    var text = btn.getAttribute('data-copy');
+    var done = function () {
+      var old = btn.textContent;
+      btn.textContent = '✓ Copied'; btn.classList.add('ok');
+      setTimeout(function () { btn.textContent = old; btn.classList.remove('ok'); }, 1400);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
+    } else { fallbackCopy(text); done(); }
+  });
+  function fallbackCopy(text) {
+    try { var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); } catch (e) {}
+  }
+
+  // ------------------------------------------------ scroll reveal
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+    }, { threshold: 0.08 });
+    Array.prototype.forEach.call(document.querySelectorAll('.reveal'), function (el) { io.observe(el); });
+  } else {
+    Array.prototype.forEach.call(document.querySelectorAll('.reveal'), function (el) { el.classList.add('in'); });
+  }
+})();
+</script>
+</body>
+</html>

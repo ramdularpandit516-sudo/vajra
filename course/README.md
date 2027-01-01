@@ -19,4 +19,15 @@ Video lessons can be added at any time without touching the page markup:
    - `poster`: optional thumbnail image path.
 3. Commit and push to `main`. GitHub Pages updates in ~1 minute.
 
-The page renders each video inside its module section and in the “Video lessons” wall at the top. Until then, every module shows a “video coming soon” slot.
+The page renders **every** video for a module inside its module section (multiple videos per module are supported) and all videos in the “Video lessons” wall. Modules with no videos yet show a “video coming soon” slot. The same manifest also powers the particle gallery at **https://ramdularpandit516-sudo.github.io/vajra/videos.html**.
+
+## Videos already included (code-generated)
+
+| id | module | file | duration |
+| --- | --- | --- | --- |
+| `course-intro` | m0 | `course/videos/course-intro.mp4` | 2:26 |
+| `course-basics` | m1 | `course/videos/course-basics.mp4` | 3:26 |
+| `course-power` | m4 | `course/videos/course-power.mp4` | 2:54 |
+| `course-master` | m7 | `course/videos/course-master.mp4` | 5:12 |
+
+All four are rendered from code (Pillow particle network + slides + code reveal, TTS voiceover, ffmpeg H.264/AAC) using `course/video-tools/`. `course-intro` is narrated by **Gemini TTS (Kore)**; Part 1-3 use the **Edge neural TTS fallback** (same scripts) because the Gemini free-tier daily limit of 10 TTS requests was exhausted. Re-run `course/video-tools` after quota resets to upgrade them to Gemini TTS. Ready-to-paste prompts for making more long-form videos are in [`VIDEO_PROMPTS.md`](VIDEO_PROMPTS.md).

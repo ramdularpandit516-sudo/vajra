@@ -11,9 +11,10 @@ Vajra is a real interpreted programming language — its own lexer, parser, AST 
 - **Full-stack websites:** `node vajra.js new shop --fullstack` scaffolds an in-memory API, frontend page and tests; `server.create()` + routes + `app.static("public")` + `app.serve(3000)` + `db.open()` SQLite for real data.
 - **Authorized security toolkit (5.1):** `sec.identify / crack / xorHex / unxorHex / rot13 / ports / headerAudit` — all scope-guarded, for your own labs, CTFs and authorized tests only.
 - **Stdlib (5.0+):** `stats`, `server`, `db` (SQLite via Node 22.5+), `env`, `path`, class inheritance + `super`, comprehensions, pair loops, `format()`, `clone()`, `int()`.
-- **Course (5.1):** a complete free course — **11 modules, 67 lessons, exercises and 11 projects** — at https://ramdularpandit516-sudo.github.io/vajra/course.html (video lessons can be added later and appear automatically).
+- **Course (5.1):** a complete free course — **11 modules, 67 lessons, exercises and 11 projects** — at https://ramdularpandit516-sudo.github.io/vajra/course.html, plus **4 code-generated video lessons** (particle motion graphics + Gemini voiceover + real runnable code) at https://ramdularpandit516-sudo.github.io/vajra/videos.html. Add more videos any time in `course/videos/` + `course/videos.js`.
 
 - 🎓 **Free complete course:** https://ramdularpandit516-sudo.github.io/vajra/course.html
+- 🎬 **Video lessons (particle gallery):** https://ramdularpandit516-sudo.github.io/vajra/videos.html
 - ⚡ **Live site + Playground + Docs:** https://ramdularpandit516-sudo.github.io/vajra/
 - ▶ **Multi-file Browser Runner (zero install):** https://ramdularpandit516-sudo.github.io/vajra/runner.html
 - 🧩 **VS Code extension (.vsix):** https://ramdularpandit516-sudo.github.io/vajra/download/vajra-lang-5.1.0.vsix
@@ -647,7 +648,7 @@ say sec.rot13("Vajra")                                   // "Iine n"
 
 ### The free complete course
 
-[`course.html`](https://ramdularpandit516-sudo.github.io/vajra/course.html) — 11 modules, 67 lessons, exercises with solutions, 11 projects, cheat sheet and a progress tracker saved in your browser. Every example has **▶ Run in Runner**. Video lessons can be added later in `course/videos/` + `course/videos.js` and appear automatically in the matching module.
+[`course.html`](https://ramdularpandit516-sudo.github.io/vajra/course.html) — 11 modules, 67 lessons, exercises with solutions, 11 projects, cheat sheet and a progress tracker saved in your browser. Every example has **▶ Run in Runner**. **4 code-generated video lessons** (particles + voiceover, covering all 11 modules) are live in the [particle video gallery](https://ramdularpandit516-sudo.github.io/vajra/videos.html) and inside their modules; more can be added any time in `course/videos/` + `course/videos.js` ([prompts to make more](course/VIDEO_PROMPTS.md)) and appear automatically in the matching module.
 
 ---
 
@@ -710,7 +711,11 @@ say sec.rot13("Vajra")                                   // "Iine n"
 vajra.js                     # full engine + CLI (browser + Node)
 index.html                   # live site: how-to, playground, docs, install (GitHub Pages)
 course.html                  # complete free course: 11 modules, 67 lessons, projects, cheat sheet
-course/videos.js             # video-lesson manifest (add videos later; course.html picks them up)
+videos.html                  # particle-powered video gallery + how-to-run cards (reads course/videos.js)
+course/videos.js             # video-lesson manifest (add videos later; course.html + videos.html pick them up)
+course/videos/               # generated course videos (MP4) + posters (JPG)
+course/VIDEO_PROMPTS.md      # ready-to-paste prompts for more long-form course videos + TTS
+course/video-tools/          # Python/Pillow particle renderer + Gemini TTS pipeline used for the videos
 course/README.md             # how to add video lessons
 runner.html                  # self-contained multi-file browser Runner — generated
 scripts/runner.template.html # Runner source template (edited by hand)

@@ -70,6 +70,10 @@ h1{font-size:clamp(34px,5.6vw,64px);line-height:1.05;letter-spacing:-.04em;font-
 .meta{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 16px;font-size:12.5px;color:var(--muted)}
 .meta span{border:1px solid var(--line);background:rgba(255,255,255,.03);border-radius:999px;padding:4px 10px}
 .video-slot{margin-bottom:16px}
+.video-slot .video-item + .video-item{margin-top:18px}
+.video-slot .video-frame{margin-bottom:0}
+.video-slot .video-cap{border-radius:0 0 15px 15px}
+.video-wrap-box{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#000}
 .video-empty{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;border:1px dashed rgba(255,255,255,.18);border-radius:14px;padding:18px;color:var(--muted);font-size:13px;background:rgba(255,255,255,.015)}
 .video-empty b{color:var(--text);font-size:14.5px}
 .ve-ico{font-size:22px}
@@ -157,7 +161,8 @@ h1{font-size:clamp(34px,5.6vw,64px);line-height:1.05;letter-spacing:-.04em;font-
 <nav class="nav-links">
 <a href="#modules">Modules</a>
 <a href="#projects">Projects</a>
-<a href="#videos">Videos</a>
+<a href="videos.html">🎬 Videos</a>
+<a href="#videos">Video lessons</a>
 <a href="#cheatsheet">Cheat sheet</a>
 <a href="runner.html">Runner</a>
 <a href="index.html">Home</a>
@@ -167,12 +172,13 @@ h1{font-size:clamp(34px,5.6vw,64px);line-height:1.05;letter-spacing:-.04em;font-
 <section class="hero wrap">
 <div class="kicker">🎓 Free Complete Course · Vajra 5.1 “Tagra”</div>
 <h1>Learn Vajra from zero to <span class="grad">animation, 3D &amp; full-stack</span></h1>
-<p class="lead">11 modules, 67 hands-on lessons, exercises with solutions and 11 real projects. Every code example can be run right in your browser — no install, no signup, 100% free. Video lessons are being added to each module.</p>
+<p class="lead">11 modules, 67 hands-on lessons, exercises with solutions and 11 real projects. Every code example can be run right in your browser — no install, no signup, 100% free. 4 code-generated video lessons (particles + voiceover) are live — and more are added to each module over time.</p>
 <div class="cta">
 <a class="btn primary" href="#m0">🚀 Start Module 0</a>
 <a class="btn ghost" href="runner.html" target="_blank" rel="noopener">▶ Open the Runner</a>
 <a class="btn ghost" href="index.html#playground">⚡ Playground</a>
 <a class="btn ghost" href="index.html#install">⬇ Install / VS Code</a>
+<a class="btn ghost" href="videos.html">🎬 Watch video lessons</a>
 </div>
 <div class="stats">
 <div class="stat"><b>11</b><span>modules</span></div>
@@ -1539,7 +1545,7 @@ say &quot;encrypted: &quot; + enc
 say &quot;decrypted: &quot; + sec.unxorHex(enc, &quot;key123&quot;)</code></pre></div></details></div><div class="project"><div class="prhead">🏆 Module 10 project</div><h3>Security lab report</h3><p>Write an authorized lab report page for your own localhost lab/app: scope statement, method checklist, hash/encoding challenge results with evidence, header audit summary and a findings table with severities and fixes. Render it to a shareable HTML page.</p><div class="prtip">Tip: build it in the Runner, save the files, and test with <code>assert</code> before moving on.</div></div></section>
 </section>
 <section class="wrap section" id="videos">
-<div class="sec-head"><div class="kicker">Video Lessons</div><h2>🎬 Video lessons</h2><p>Recorded walkthroughs are added to each module over time. They appear here and inside their module automatically. Meanwhile every text lesson and code example is ready to use.</p></div>
+<div class="sec-head"><div class="kicker">Video Lessons</div><h2>🎬 Video lessons</h2><p>4 code-generated video lessons with particle motion graphics and voiceover are live now — they also appear inside their modules automatically (m0, m1, m4, m7). New videos can be dropped in and will show up here too. Prefer a cinema-style view? Open the <a href="videos.html" style="color:#a5b4fc;font-weight:650">particle video gallery</a>.</p></div>
 <div class="video-wall" id="videoWall"><div class="vw-empty"><b>🎬 Videos coming soon</b>No video lessons have been published yet. New videos will be added to the modules — start with the text lessons and runnable code above!</div></div>
 </section>
 <section class="wrap section" id="projects">
@@ -1671,11 +1677,18 @@ say &quot;decrypted: &quot; + sec.unxorHex(enc, &quot;key123&quot;)</code></pre>
     return '<video controls preload="metadata"' + (v.poster ? ' poster="' + String(v.poster).replace(/"/g, '&quot;') + '"' : '') + ' src="' + String(v.file || '').replace(/"/g, '&quot;') + '"></video>';
   }
   if (vids.length) {
+    var byMod = {};
     vids.forEach(function (v) {
-      var slot = document.querySelector('[data-video="' + v.module + '"]');
-      if (slot) {
-        slot.innerHTML = '<div class="video-frame">' + player(v) + '</div><div class="video-cap"><b>🎬 ' + (v.title || v.id) + '</b><span>' + (v.duration || '') + '</span></div>';
-      }
+      if (!v.module) return;
+      if (!byMod[v.module]) byMod[v.module] = [];
+      byMod[v.module].push(v);
+    });
+    Object.keys(byMod).forEach(function (mid) {
+      var slot = document.querySelector('[data-video="' + mid + '"]');
+      if (!slot) return;
+      slot.innerHTML = byMod[mid].map(function (v) {
+        return '<div class="video-item"><div class="video-frame">' + player(v) + '</div><div class="video-cap"><b>🎬 ' + (v.title || v.id) + '</b><span>' + (v.duration || '') + '</span></div></div>';
+      }).join('');
     });
     var wall = document.getElementById('videoWall');
     if (wall) {
