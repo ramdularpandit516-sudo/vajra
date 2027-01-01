@@ -9,7 +9,9 @@
   },
   "Say with interpolation": {
     "prefix": "sayi",
-    "body": ["say \"Hello ${1:name}! total = ${2:1 + 1}\""],
+    "body": [
+      "say \"Hello ${1:name}! total = ${2:1 + 1}\""
+    ],
     "description": "say with ${...} string interpolation"
   },
   "Raw multi-line string": {
@@ -23,7 +25,9 @@
   },
   "Set variable": {
     "prefix": "set",
-    "body": ["set ${1:name} ${2:\"value\"}"],
+    "body": [
+      "set ${1:name} ${2:\"value\"}"
+    ],
     "description": "Create or update a variable"
   },
   "If / else if / else (English)": {
@@ -265,7 +269,9 @@
   },
   "Footer (web.footer)": {
     "prefix": "webfooter",
-    "body": ["web.footer(\"© ${1:2026} ${2:Brand} · Built with Vajra ⚡\")"],
+    "body": [
+      "web.footer(\"© ${1:2026} ${2:Brand} · Built with Vajra ⚡\")"
+    ],
     "description": "Page footer"
   },
   "Higher-order map / filter / reduce": {
@@ -359,7 +365,9 @@
   },
   "Assertion": {
     "prefix": "assert",
-    "body": ["assert(${1:condition}, \"${2:clear message if it fails}\")"],
+    "body": [
+      "assert(${1:condition}, \"${2:clear message if it fails}\")"
+    ],
     "description": "Check a condition with a plain-English message"
   },
   "Class with init and methods": {
@@ -384,22 +392,30 @@
   },
   "Create class instance": {
     "prefix": "new",
-    "body": ["new ${1:ClassName}(${2:args})"],
+    "body": [
+      "new ${1:ClassName}(${2:args})"
+    ],
     "description": "Create a new object from a class"
   },
   "Lambda (anonymous task)": {
     "prefix": "lambda",
-    "body": ["set ${1:double} with ${2:x} => ${3:x * 2}"],
+    "body": [
+      "set ${1:double} with ${2:x} => ${3:x * 2}"
+    ],
     "description": "One-line lambda task for map / filter / reduce / sort"
   },
   "Ternary expression": {
     "prefix": "ternary",
-    "body": ["${1:\"yes\"} if ${2:condition} else ${3:\"no\"}"],
+    "body": [
+      "${1:\"yes\"} if ${2:condition} else ${3:\"no\"}"
+    ],
     "description": "Short inline if/else expression"
   },
   "Throw an error": {
     "prefix": "throw",
-    "body": ["throw \"${1:something went wrong}\""],
+    "body": [
+      "throw \"${1:something went wrong}\""
+    ],
     "description": "Raise a catchable runtime error"
   },
   "Use another .vj module": {
@@ -412,12 +428,16 @@
   },
   "List slice": {
     "prefix": "slice",
-    "body": ["${1:items}[${2:1}:${3:3}]"],
+    "body": [
+      "${1:items}[${2:1}:${3:3}]"
+    ],
     "description": "Take a slice of a list or string"
   },
   "Dot methods chain": {
     "prefix": "method",
-    "body": ["${1:items}.${2:filter}(with ${3:x} => ${4:x > 0}).${5:join}(\", \")"],
+    "body": [
+      "${1:items}.${2:filter}(with ${3:x} => ${4:x > 0}).${5:join}(\", \")"
+    ],
     "description": "Chain list / string / map methods"
   },
   "Web stats row": {
@@ -473,27 +493,37 @@
   },
   "Web CTA banner": {
     "prefix": "webcta",
-    "body": ["web.cta(\"${1:Ready to start?}\", \"${2:Join thousands of happy teams.}\", \"${3:Get started}\", \"${4:/signup}\")"],
+    "body": [
+      "web.cta(\"${1:Ready to start?}\", \"${2:Join thousands of happy teams.}\", \"${3:Get started}\", \"${4:/signup}\")"
+    ],
     "description": "Call-to-action banner with a button"
   },
   "Web testimonial": {
     "prefix": "webtestimonial",
-    "body": ["web.testimonial(\"${1:This changed how we ship.}\", \"${2:Asha Mehta}\", \"${3:Head of Product}\")"],
+    "body": [
+      "web.testimonial(\"${1:This changed how we ship.}\", \"${2:Asha Mehta}\", \"${3:Head of Product}\")"
+    ],
     "description": "Quote card with author and role"
   },
   "Web alert banner": {
     "prefix": "webalert",
-    "body": ["web.alert(\"${1:Saved successfully}\", \"${2:success}\")"],
+    "body": [
+      "web.alert(\"${1:Saved successfully}\", \"${2:success}\")"
+    ],
     "description": "Info / success / warn / error alert box"
   },
   "Web progress bar": {
     "prefix": "webprogress",
-    "body": ["web.progress(${1:60}, ${2:100})"],
+    "body": [
+      "web.progress(${1:60}, ${2:100})"
+    ],
     "description": "Progress bar with value and max"
   },
   "Web select dropdown": {
     "prefix": "webselect",
-    "body": ["web.select(\"${1:Country}\", [\"${2:India}\", \"${3:USA}\", \"${4:UK}\"])"],
+    "body": [
+      "web.select(\"${1:Country}\", [\"${2:India}\", \"${3:USA}\", \"${4:UK}\"])"
+    ],
     "description": "Label + select dropdown"
   },
   "Web timeline": {
@@ -507,7 +537,9 @@
   },
   "Web gallery": {
     "prefix": "webgallery",
-    "body": ["web.gallery([\"${1:https://example.com/a.jpg}\", { src: \"${2:https://example.com/b.jpg}\", caption: \"${3:Caption}\" }])"],
+    "body": [
+      "web.gallery([\"${1:https://example.com/a.jpg}\", { src: \"${2:https://example.com/b.jpg}\", caption: \"${3:Caption}\" }])"
+    ],
     "description": "Responsive image gallery with captions"
   },
   "Class inheritance (extends + super)": {
@@ -528,17 +560,25 @@
   },
   "List comprehension": {
     "prefix": "comp",
-    "body": ["[${1:n * n} for ${2:n} in ${3:numbers} if ${4:n > 0}]"],
+    "body": [
+      "[${1:n * n} for ${2:n} in ${3:numbers} if ${4:n > 0}]"
+    ],
     "description": "Build a list with a comprehension and optional condition"
   },
   "For pair (destructuring)": {
     "prefix": "forpair",
-    "body": ["for ${1:i}, ${2:item} in ${3:enumerate(list)}", "  say \"${1:i}: ${2:item}\"", "end"],
+    "body": [
+      "for ${1:i}, ${2:item} in ${3:enumerate(list)}",
+      "  say \"${1:i}: ${2:item}\"",
+      "end"
+    ],
     "description": "Loop with two or more variables per item (enumerate, map.items)"
   },
   "String format": {
     "prefix": "format",
-    "body": ["\"${1:Hello}, {}!\".format(${2:name})"],
+    "body": [
+      "\"${1:Hello}, {}!\".format(${2:name})"
+    ],
     "description": "Fill {} placeholders in a string"
   },
   "Server app (routes + JSON)": {
@@ -573,5 +613,80 @@
       "say \"stddev: ${3:round(stats.stddev(data), 2)}\""
     ],
     "description": "Mean, median and standard deviation with the stats module"
+  },
+  "Let variable (friendly alias)": {
+    "prefix": "let",
+    "body": [
+      "let ${1:name} = ${2:\"value\"}"
+    ],
+    "description": "Create a variable using the friendly let/const/var alias"
+  },
+  "Define function (def / fn)": {
+    "prefix": "def",
+    "body": [
+      "def ${1:name}(${2:a, b})",
+      "  give ${3:a + b}",
+      "end"
+    ],
+    "description": "Define a function with the friendly def/fn alias and (params)"
+  },
+  "Animation scene + WebM player": {
+    "prefix": "animscene",
+    "body": [
+      "set s anim.scene({w: 1280, h: 720, fps: 60, duration: 4, gradient: [\"#070b18\", \"#1b1040\"], title: \"${1:My animation}\"})",
+      "set box anim.rect({x: 200, y: 200, w: 240, h: 140, radius: 24, color: \"#7c5cff\", glow: \"#7c5cff\"})",
+      "set label anim.text(\"${2:Vajra 5.1}\", {x: 640, y: 360, size: 72, color: \"#ffffff\", align: \"center\"})",
+      "s.add([box, label])",
+      "s.animate(box, {x: [200, 760], rotate: [0, 360]}, {duration: 3, ease: \"inOutCubic\"})",
+      "s.animate(label, {opacity: [0, 1], scale: [0.6, 1]}, {start: 0.5, duration: 1, ease: \"outBack\"})",
+      "show s   // press ● Record WebM in Preview to save a video"
+    ],
+    "description": "Animated 2D scene with shapes, tweens and Record WebM player"
+  },
+  "Animate element (keyframes + easing)": {
+    "prefix": "animate",
+    "body": [
+      "s.animate(${1:el}, {${2:x}: [${3:0}, ${4:300}], ${5:rotate}: [0, 360]}, {start: ${6:0}, duration: ${7:1.5}, ease: \"${8:outBack}\", repeat: ${9:0}, yoyo: ${10:false}})"
+    ],
+    "description": "Add a keyframed animation track to an element in an anim scene"
+  },
+  "3D scene (anim3d boxes + spheres)": {
+    "prefix": "scene3d",
+    "body": [
+      "set s anim3d.scene({w: 1280, h: 720, duration: 6, fps: 60, grid: true, gradient: [\"#050816\", \"#150b33\"], title: \"${1:Vajra 3D}\"})",
+      "set cube s.add(anim3d.box({x: 0, y: 0, z: 0, w: 150, h: 150, d: 150, color: \"#7c5cff\", edge: \"rgba(255,255,255,0.35)\"}))",
+      "set ball s.add(anim3d.sphere({x: 180, y: -40, z: 40, r: 40, color: \"#22d3ee\", glow: \"#22d3ee\"}))",
+      "s.animate(cube, {ry: [0, 360], y: [-30, 20]}, {duration: 6, ease: \"linear\"})",
+      "s.animate(ball, {y: [-100, 60]}, {duration: 2, repeat: 2, yoyo: true, ease: \"inOutQuad\"})",
+      "s.animateCamera({yaw: 34, zoom: 1.12}, {duration: 3, yoyo: true, repeat: 1})",
+      "show s"
+    ],
+    "description": "Software 3D scene with boxes, spheres, camera motion and WebM recording"
+  },
+  "Animated SVG chart (plot)": {
+    "prefix": "plot",
+    "body": [
+      "set chart plot.${1:bar}([{label: \"${2:Jan}\", value: ${3:12}}, {label: \"Feb\", value: 19}], {title: \"${4:Sales}\", width: 680, height: 380})",
+      "show chart"
+    ],
+    "description": "Build an animated SVG bar/line/pie/donut/area chart"
+  },
+  "DataFrame table (CSV + group + join)": {
+    "prefix": "table",
+    "body": [
+      "set t table.csv(\"${1:name,team,score}\\nAsha,dev,90\\nRavi,ops,70\")",
+      "set top table.sortBy(t, \"${2:score}\", \"desc\")",
+      "say \"top: \" + table.rows(top)[0].${1:name}",
+      "set g table.groupAgg(t, \"${3:team}\", {${2:score}: [\"sum\", \"mean\", \"count\"]})",
+      "say json.build(table.rows(g))"
+    ],
+    "description": "Load CSV into a table and filter, sort, group and aggregate"
+  },
+  "Parallel tasks": {
+    "prefix": "parallel",
+    "body": [
+      "set results parallel([${1:taskA}, ${2:taskB}])"
+    ],
+    "description": "Run several tasks at the same time and collect results in order"
   }
 }

@@ -1,0 +1,29 @@
+// table.vj — DataFrame-lite: CSV → filter → group → join → print (Vajra 5.1)
+// Run: node vajra.js run examples/table.vj
+
+set orders table.csv("id,customer,city,amount\n1,Asha,Delhi,1200\n2,Ravi,Mumbai,800\n3,Mira,Delhi,2400\n4,Dev,Mumbai,450\n5,Asha,Mumbai,900")
+
+say "Rows: " + str(table.count(orders))
+
+set big table.where(orders, with row => row.amount >= 900)
+say "Orders >= 900: " + str(table.count(big))
+
+set byCity table.groupAgg(orders, "city", {amount: ["sum", "mean", "count"]})
+for row in table.rows(byCity)
+  say "${row.city}: total ${row.amount_sum}, avg ${row.amount_mean}, count ${row.amount_count}"
+end
+
+set customers table.from([
+  {customer: "Asha", tier: "gold"},
+  {customer: "Ravi", tier: "silver"},
+  {customer: "Mira", tier: "gold"},
+  {customer: "Dev", tier: "silver"}
+])
+set joined table.join(orders, customers, "customer")
+say "Joined rows: " + str(table.count(joined))
+for row in table.rows(table.sortBy(joined, "amount", "desc")).slice(0, 3)
+  say "  ${row.customer} (${row.tier}) — ₹${row.amount}"
+end
+
+set out table.select(orders, ["customer", "city", "amount"])
+print(table.toCsv(out))

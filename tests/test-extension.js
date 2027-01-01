@@ -166,7 +166,7 @@ function makeDoc(fileName, text) {
   });
 
   await test('version is consistent (engine, package.json, extension)', () => {
-    assert.strictEqual(vajra.VERSION, '5.0.0');
+    assert.strictEqual(vajra.VERSION, '5.1.0');
     assert.strictEqual(pkg.version, vajra.VERSION);
     const rootPkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
     assert.strictEqual(rootPkg.version, vajra.VERSION);
@@ -181,15 +181,17 @@ function makeDoc(fileName, text) {
   });
 
   await test('every template runs without errors; site templates render a preview', async () => {
-    assert.strictEqual(tmpl.templates.length, 12);
+    assert.strictEqual(tmpl.templates.length, 16);
     const ids = tmpl.templates.map(t => t.id).sort();
-    assert.deepStrictEqual(ids, ['api-server', 'blank', 'class-demo', 'contact', 'dashboard', 'data-report', 'docs', 'landing', 'portfolio', 'security-lab', 'starter', 'startup']);
+    assert.deepStrictEqual(ids, ['animation', 'api-server', 'blank', 'cartoon', 'class-demo', 'contact', 'dashboard', 'data-report', 'docs', 'fullstack', 'landing', 'portfolio', 'scene-3d', 'security-lab', 'starter', 'startup']);
     for (const t of tmpl.templates) {
       const r = await vajra.run(t.code);
       assert.strictEqual(r.error, null, t.id + ' failed: ' + JSON.stringify(r.error));
-      if (!['starter', 'blank', 'class-demo', 'api-server'].includes(t.id)) {
+      if (['animation', 'cartoon', 'scene-3d'].includes(t.id)) {
+        assert.ok(r.preview && r.preview.includes('<!DOCTYPE html>') && r.preview.includes('vjCanvas') && r.preview.includes('Record WebM'), t.id + ' should render an animation player');
+      } else if (!['starter', 'blank', 'class-demo', 'api-server'].includes(t.id)) {
         assert.ok(r.preview && r.preview.includes('<!DOCTYPE html>'), t.id + ' should render a site preview');
-        assert.ok(r.preview.includes('vj-hero'), t.id + ' should include the hero section');
+        if (t.id !== 'fullstack') assert.ok(r.preview.includes('vj-hero'), t.id + ' should include the hero section');
       }
     }
   });
@@ -211,7 +213,7 @@ function makeDoc(fileName, text) {
     state.previewCreated = 0;
     await state.commands['vajra.run']();
     const outText = state.outputLines.join('\n');
-    assert.ok(/▶ Vajra 5\.0\.0 — landing\.vj/.test(outText), 'header printed: ' + outText);
+    assert.ok(/▶ Vajra 5\.1\.0 — landing\.vj/.test(outText), 'header printed: ' + outText);
     assert.ok(/✅ Done · \d+ ms/.test(outText), 'done line present');
     assert.strictEqual(state.previewCreated, 1);
     assert.ok(state.previewHtml.includes('Ship your next product') && state.previewHtml.includes('Nebula'), 'preview html set');
@@ -237,7 +239,7 @@ function makeDoc(fileName, text) {
     await state.commands['vajra.run'](Uri.file(starterPath));
     const text = state.outputLines.join('\n');
     assert.ok(/Hello Vajra! 2 \+ 2 = 4/.test(text), 'starter ran from uri arg');
-    assert.ok(/▶ Vajra 5\.0\.0 — starter\.vj/.test(text));
+    assert.ok(/▶ Vajra 5\.1\.0 — starter\.vj/.test(text));
   });
 
   await test('diagnostics: parser errors produce a squiggle with the right line; valid code clears it', () => {
@@ -309,17 +311,19 @@ function makeDoc(fileName, text) {
     await state.commands['vajra.openRunner']();
     await state.commands['vajra.openDocs']();
     await state.commands['vajra.openInstall']();
-    assert.strictEqual(state.openedExternal.length, 4);
+    await state.commands['vajra.openCourse']();
+    assert.strictEqual(state.openedExternal.length, 5);
     assert.ok(state.openedExternal[0].includes('ramdularpandit516-sudo.github.io/vajra/'));
     assert.ok(state.openedExternal[1].endsWith('/runner.html'));
     assert.ok(state.openedExternal[2].endsWith('/#docs'));
     assert.ok(state.openedExternal[3].endsWith('/#install'));
+    assert.ok(state.openedExternal[4].endsWith('/course.html'));
   });
 
-  await test('snippets: ≥ 60 valid snippets with unique prefixes and English descriptions', () => {
+  await test('snippets: ≥ 72 valid snippets with unique prefixes and English descriptions', () => {
     const snippets = JSON.parse(fs.readFileSync(path.join(extDir, 'snippets', 'vajra.json'), 'utf8'));
     const names = Object.keys(snippets);
-    assert.ok(names.length >= 60, 'expected at least 60 snippets, got ' + names.length);
+    assert.ok(names.length >= 72, 'expected at least 72 snippets, got ' + names.length);
     const prefixes = names.map(n => snippets[n].prefix);
     assert.strictEqual(new Set(prefixes).size, prefixes.length, 'prefixes must be unique');
     for (const n of names) {
@@ -327,7 +331,7 @@ function makeDoc(fileName, text) {
       assert.ok(s.prefix && Array.isArray(s.body) && s.body.length > 0, 'bad snippet ' + n);
       assert.ok(s.description && !/[\u0900-\u097F]/.test(s.description), 'description should be English: ' + n);
     }
-    for (const p of ['if', 'raw', 'webform', 'webcode', 'webpage', 'task', 'taskmap', 'scopehttp', 'class', 'lambda', 'usemod', 'webstats', 'webfaq', 'extends', 'comp', 'forpair', 'format', 'server', 'db', 'stats']) {
+    for (const p of ['if', 'raw', 'webform', 'webcode', 'webpage', 'task', 'taskmap', 'scopehttp', 'class', 'lambda', 'usemod', 'webstats', 'webfaq', 'extends', 'comp', 'forpair', 'format', 'server', 'db', 'stats', 'let', 'def', 'animscene', 'animate', 'scene3d', 'plot', 'table', 'parallel']) {
       assert.ok(prefixes.includes(p), 'missing snippet prefix ' + p);
     }
   });
@@ -335,13 +339,13 @@ function makeDoc(fileName, text) {
   await test('grammar highlights v3 keywords, word operators and triple-quoted strings', () => {
     const g = JSON.parse(fs.readFileSync(path.join(extDir, 'syntaxes', 'vajra.tmLanguage.json'), 'utf8'));
     const kw = g.repository.keywords.patterns.map(p => p.match).join(' ');
-    for (const w of ['if', 'else', 'done', 'return', 'is', 'above', 'below', 'class', 'new', 'use', 'finally', 'throw', 'extends', 'super']) {
+    for (const w of ['if', 'else', 'done', 'return', 'is', 'above', 'below', 'class', 'new', 'use', 'finally', 'throw', 'extends', 'super', 'elif', 'let', 'def', 'fn']) {
       assert.ok(kw.includes(w), 'grammar keywords missing ' + w);
     }
     const mods = g.repository.modules.patterns.map(p => p.match).join(' ');
-    for (const m of ['stats', 'server', 'db', 'env', 'path']) assert.ok(mods.includes(m), 'grammar modules missing ' + m);
+    for (const m of ['stats', 'server', 'db', 'env', 'path', 'anim', 'anim3d', 'table', 'plot', 'matrix', 'sec']) assert.ok(mods.includes(m), 'grammar modules missing ' + m);
     const bi = g.repository.builtins.patterns.map(p => p.match).join(' ');
-    for (const b of ['clone', 'int']) assert.ok(bi.includes(b), 'grammar builtins missing ' + b);
+    for (const b of ['clone', 'int', 'parallel']) assert.ok(bi.includes(b), 'grammar builtins missing ' + b);
     const opMatch = g.repository.operators.patterns[0].match;
     assert.ok(opMatch.includes('\\*\\*') && opMatch.includes('=>') && opMatch.includes('\\+='), 'v4 operators in grammar');
     const str = g.repository.strings.patterns.map(p => p.begin || '').join(' ');

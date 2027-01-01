@@ -1,0 +1,22 @@
+// scene-3d.vj — 3D scene: rotating cube + glowing core + orbiting spheres (Vajra 5.1)
+set s anim3d.scene({
+  w: 1280, h: 720, duration: 6, fps: 60,
+  gradient: ["#050816", "#150b33", "#06243a"], title: "Vajra 3D",
+  grid: true, gridColor: "rgba(34,211,238,0.22)",
+  yaw: 28, pitch: 16, dist: 760
+})
+
+set cube s.add(anim3d.box({x: 0, y: -10, z: 0, w: 160, h: 160, d: 160, color: "#7c5cff", edge: "rgba(255,255,255,0.35)", glow: "#7c5cff", glowBlur: 26}))
+set core s.add(anim3d.sphere({x: 0, y: -10, z: 0, r: 42, color: "#22d3ee", glow: "#22d3ee", glowBlur: 30}))
+set o1 s.add(anim3d.sphere({x: 190, y: -10, z: 0, r: 26, color: "#f472b6"}))
+set o2 s.add(anim3d.sphere({x: -190, y: -10, z: 0, r: 22, color: "#facc15"}))
+
+s.animate(cube, {ry: [0, 360], y: [-30, 10, -30]}, {duration: 6, ease: "linear"})
+s.animate(cube, {rz: [0, 360]}, {duration: 12, ease: "linear"})
+s.animate(core, {scale: [0.85, 1.15, 0.85]}, {duration: 2, repeat: 2, ease: "inOutSine"})
+s.animate(o1, {x: [190, 0, -190, 0, 190], z: [0, 190, 0, -190, 0], y: [-10, 40, -10, 40, -10]}, {duration: 6, ease: "linear"})
+s.animate(o2, {x: [-190, 0, 190, 0, -190], z: [0, -190, 0, 190, 0], y: [-10, 40, -10, 40, -10]}, {duration: 6, ease: "linear"})
+s.animateCamera({yaw: 30, pitch: 18, zoom: 1.12}, {duration: 3, ease: "inOutSine", yoyo: true, repeat: 1})
+
+// CLI:  node vajra.js render scene-3d.vj  → open HTML → ● Record WebM
+show s

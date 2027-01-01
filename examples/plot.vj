@@ -1,0 +1,23 @@
+// plot.vj — data → table → animated SVG charts (Vajra 5.1)
+// Run:  node vajra.js run examples/plot.vj
+// Render the dashboard to HTML:  node vajra.js render examples/plot.vj
+
+set sales table.from([
+  {month: "Jan", sales: 42, team: "dev"},
+  {month: "Feb", sales: 58, team: "dev"},
+  {month: "Mar", sales: 51, team: "ops"},
+  {month: "Apr", sales: 77, team: "ops"},
+  {month: "May", sales: 93, team: "dev"},
+  {month: "Jun", sales: 88, team: "ops"}
+])
+
+set rows table.rows(sales)
+set bars plot.bar(rows, {labelKey: "month", valueKey: "sales", title: "Monthly sales", width: 680, height: 360})
+set line plot.line(rows, {labelKey: "month", valueKey: "sales", title: "Growth trend", width: 680, height: 360})
+set pie plot.pie([["Dev", 168], ["Ops", 216]], {title: "Sales by team", width: 520, height: 360})
+
+say "Peak month sales: " + str(table.summary(sales)[0].max)
+say "Bars SVG size: " + str(len(bars))
+
+set page "<!DOCTYPE html><html><head><meta charset='utf-8'><title>Vajra Dashboard</title><style>body{margin:0;background:#070b18;color:#e8eefc;font-family:Inter,system-ui,sans-serif;padding:32px}h1{margin:0 0 22px;letter-spacing:-.02em}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:22px;align-items:start}</style></head><body><h1>⚡ Vajra Analytics Dashboard</h1><div class='grid'>" + bars + line + pie + "</div></body></html>"
+show page

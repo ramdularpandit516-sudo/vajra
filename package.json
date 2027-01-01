@@ -1,6 +1,6 @@
 {
   "name": "vajra-lang",
-  "version": "5.0.0",
+  "version": "5.1.0",
   "description": "Vajra 5.0 - English-first, sentence-simple, powerhouse scripting, API, data and web language (.vj) for authorized security testing, CTF, learning and premium websites.",
   "main": "vajra.js",
   "bin": {
@@ -19,6 +19,14 @@
     "examples/",
     "README.md"
   ],
-  "keywords": ["language", "interpreter", "security", "ctf", "scripting", "vajra", "web"],
+  "keywords": [
+    "language",
+    "interpreter",
+    "security",
+    "ctf",
+    "scripting",
+    "vajra",
+    "web"
+  ],
   "license": "MIT"
 }

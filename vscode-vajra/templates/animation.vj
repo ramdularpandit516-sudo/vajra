@@ -1,0 +1,21 @@
+// animation.vj — 2D animation timeline → HTML player with ● Record WebM (Vajra 5.1)
+// Press ▶ Run and open the Preview tab, then press ● Record WebM to save a real video.
+set s anim.scene({w: 1280, h: 720, fps: 60, duration: 5, gradient: ["#070b18", "#1b1040", "#0b2942"], title: "Vajra Animation"})
+
+set g1 anim.circle({x: 240, y: 160, r: 210, color: "#7c5cff", opacity: 0.28, glow: "#7c5cff", glowBlur: 120})
+set g2 anim.circle({x: 1040, y: 580, r: 230, color: "#22d3ee", opacity: 0.22, glow: "#22d3ee", glowBlur: 120})
+set card anim.rect({x: 340, y: 250, w: 600, h: 220, radius: 36, color: "#0d1424", stroke: "#7c5cff", strokeWidth: 3})
+set title anim.text("Vajra 5.1", {x: 640, y: 330, size: 96, color: "#ffffff", align: "center", weight: "800"})
+set sub anim.text("Tagra · animate · record · share", {x: 640, y: 420, size: 30, color: "#22d3ee", align: "center"})
+set dot anim.star({x: 640, y: 140, points: 5, r: 46, color: "#facc15"})
+
+s.add([g1, g2, dot, card, title, sub])
+s.animate(g1, {scale: [0.7, 1.15, 0.7], x: [240, 360, 240]}, {duration: 5, ease: "inOutSine"})
+s.animate(g2, {scale: [1.1, 0.8, 1.1], x: [1040, 900, 1040]}, {duration: 5, ease: "inOutSine"})
+s.animate(dot, {y: [140, 210], rotate: [0, 360]}, {duration: 2.5, ease: "inOutCubic", yoyo: true, repeat: 1})
+s.animate(card, {scale: [0.6, 1, 1], opacity: [0, 1, 1], rotate: [-4, 0]}, {duration: 1.2, ease: "outBack"})
+s.animate(title, {y: [380, 330], opacity: [0, 1], scale: [0.7, 1]}, {start: 0.3, duration: 1, ease: "outBack"})
+s.animate(sub, {opacity: [0, 1], y: [450, 420]}, {start: 0.9, duration: 0.8, ease: "outCubic"})
+
+// CLI:  node vajra.js render animation.vj  → open HTML → ● Record WebM
+show s

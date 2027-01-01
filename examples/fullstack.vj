@@ -1,0 +1,43 @@
+// fullstack.vj — full-stack API demo: SQLite database + JSON API + static frontend
+// Run the API checks:  node vajra.js run examples/fullstack.vj
+// Start a real web server (uncomment app.serve below):  node vajra.js serve examples/fullstack.vj
+
+set db db.open(":memory:")
+db.exec("CREATE TABLE items (id INTEGER PRIMARY KEY, name TEXT, price INTEGER)")
+
+task listItems with req
+  give server.json(db.query("SELECT id, name, price FROM items ORDER BY id"))
+end
+
+task addItem with req
+  set body req.body
+  set name str(body.name) if "name" in body else "Untitled"
+  set price body.price if "price" in body else 0
+  set r db.run("INSERT INTO items (name, price) VALUES (?, ?)", [name, price])
+  give server.json({id: r.lastId, name: name, price: price}, 201)
+end
+
+task removeItem with req
+  db.run("DELETE FROM items WHERE id = ?", [int(req.params.id)])
+  give server.json({deleted: int(req.params.id)})
+end
+
+set app server.create()
+app.get("/api/health", with req => server.json({ok: true, stack: "Vajra full-stack"}))
+app.get("/api/items", listItems)
+app.post("/api/items", addItem)
+app.delete("/api/items/:id", removeItem)
+app.static("public")
+
+# In-memory API checks (these run instantly, no port needed)
+set a app.handle({method: "POST", path: "/api/items", body: {name: "Keyboard", price: 2499}})
+set b app.handle({method: "POST", path: "/api/items", body: {name: "Mouse", price: 999}})
+say "POST → " + str(a.status) + " " + a.body
+say "GET  → " + app.handle({method: "GET", path: "/api/items"}).body
+say "DEL  → " + app.handle({method: "DELETE", path: "/api/items/1"}).body
+say "LEFT → " + app.handle({method: "GET", path: "/api/items"}).body
+say "404  → status " + str(app.handle({method: "GET", path: "/api/nope"}).status)
+
+# Real HTTP server with the frontend at http://localhost:3000:
+# app.serve(3000, {cors: true})
+db.close()

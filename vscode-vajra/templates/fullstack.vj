@@ -1,0 +1,60 @@
+// fullstack.vj — full-stack demo: JSON API + database-ready backend + HTML frontend
+// Preview shows the app UI with live API data. To run a real server (CLI):
+//   node vajra.js serve fullstack.vj   → http://localhost:3000
+set items [
+  {id: 1, name: "Vajra Sticker", price: 99},
+  {id: 2, name: "Tagra Hoodie", price: 1299}
+]
+set nextId 3
+
+task listItems with req
+  give server.json(items)
+end
+
+task createItem with req
+  set body req.body
+  set name str(body.name) if "name" in body else "New item"
+  set price body.price if "price" in body else 0
+  set item {id: nextId, name: name, price: price}
+  set nextId nextId + 1
+  items.push(item)
+  give server.json(item, 201)
+end
+
+task deleteItem with req
+  set id int(req.params.id)
+  set i items.length - 1
+  while i >= 0
+    if items[i].id is id
+      items.pop(i)
+    end
+    set i i - 1
+  end
+  give server.json({deleted: id})
+end
+
+set app server.create()
+app.get("/api/health", with req => server.json({ok: true, app: "vajra-fullstack"}))
+app.get("/api/items", listItems)
+app.post("/api/items", createItem)
+app.delete("/api/items/:id", deleteItem)
+app.static("public")
+
+// Backend works in-memory in every environment (browser + CLI)
+set created app.handle({method: "POST", path: "/api/items", body: {name: "Cap", price: 499}})
+say "POST /api/items → " + str(created.status) + " " + created.body
+say "GET  /api/items → " + app.handle({method: "GET", path: "/api/items"}).body
+say app.handle({method: "DELETE", path: "/api/items/1"}).body
+say "Health: " + app.handle({method: "GET", path: "/api/health"}).body
+
+// Frontend preview (in a real server this file is served from public/index.html
+// and calls the API with fetch — here we render the same UI with live data)
+set rows ""
+for it in items
+  set rows rows + "<li><span>" + it.name + "<b class='p'>₹" + str(it.price) + "</b></span></li>"
+end
+set page "<!DOCTYPE html><html><head><meta charset='utf-8'><title>Full-stack Vajra</title><style>body{margin:0;font-family:Inter,system-ui,sans-serif;background:#070b18;color:#e8eefc}main{max-width:680px;margin:0 auto;padding:42px 20px}h1{letter-spacing:-.02em;margin:0 0 6px}p{color:#94a3b8}ul{list-style:none;padding:0;display:grid;gap:10px}li{display:flex;justify-content:space-between;padding:14px 16px;border-radius:12px;background:#0d1424;border:1px solid rgba(148,163,184,.2)}.p{color:#22d3ee;margin-left:12px}.tag{display:inline-block;margin-top:16px;padding:6px 12px;border-radius:999px;background:rgba(52,211,153,.15);color:#86efac;font-size:13px}</style></head><body><main><h1>⚡ Full-stack Vajra</h1><p>JSON API + in-memory data + HTML frontend. CLI: <code>node vajra.js serve fullstack.vj</code> and add SQLite with <code>db.open()</code>.</p><ul>" + rows + "</ul><span class='tag'>API healthy · 200 OK</span></main></body></html>"
+
+// For a real server on http://localhost:3000 uncomment:
+// app.serve(3000, {cors: true})
+show page

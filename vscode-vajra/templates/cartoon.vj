@@ -1,0 +1,37 @@
+// cartoon.vj — a bouncy cartoon character built from shapes (Vajra 5.1)
+set s anim.scene({w: 960, h: 540, duration: 4, fps: 60, gradient: ["#ffe8f0", "#d7ecff"], title: "Cartoon"})
+
+set sun anim.star({x: 850, y: 90, points: 8, r: 54, inner: 26, color: "#fbbf24"})
+set glow anim.circle({x: 850, y: 90, r: 86, color: "#fde68a", opacity: 0.45})
+set ground anim.rect({x: 0, y: 420, w: 960, h: 120, color: "#86efac"})
+set cloud1 anim.ellipse({x: 180, y: 110, rx: 78, ry: 34, color: "#ffffff", opacity: 0.9})
+set cloud2 anim.ellipse({x: 250, y: 96, rx: 54, ry: 30, color: "#ffffff", opacity: 0.9})
+set body anim.rect({x: 380, y: 270, w: 200, h: 160, color: "#7c5cff", radius: 60})
+set head anim.circle({x: 480, y: 230, r: 86, color: "#f9a8d4"})
+set earL anim.circle({x: 412, y: 158, r: 30, color: "#f472b6"})
+set earR anim.circle({x: 548, y: 158, r: 30, color: "#f472b6"})
+set eyeL anim.circle({x: 448, y: 216, r: 15, color: "#111827"})
+set eyeR anim.circle({x: 512, y: 216, r: 15, color: "#111827"})
+set nose anim.triangle({x: 480, y: 244, w: 26, h: 22, color: "#be185d"})
+set smile anim.path({d: "M 446 268 Q 480 300 514 268", stroke: "#9d174d", strokeWidth: 7})
+set hat anim.polygon({points: [[480, 92], [570, 158], [390, 158]], color: "#22d3ee", stroke: "#0e7490", strokeWidth: 5})
+set pom anim.circle({x: 480, y: 88, r: 16, color: "#facc15"})
+
+for p in [sun, glow, ground, cloud1, cloud2, body, head, earL, earR, eyeL, eyeR, nose, smile, hat, pom]
+  s.add(p)
+end
+
+s.animate(sun, {rotate: [0, 360]}, {duration: 4, ease: "linear"})
+s.animate(cloud1, {x: [180, 300]}, {duration: 4, ease: "inOutSine"})
+s.animate(cloud2, {x: [250, 370]}, {duration: 4, ease: "inOutSine"})
+for part in [body, head, earL, earR, eyeL, eyeR, nose, smile, hat, pom]
+  s.animate(part, {y: [0, -34]}, {duration: 0.5, ease: "outBounce", repeat: 7, yoyo: true})
+end
+for eye in [eyeL, eyeR]
+  s.animate(eye, {scale: [1, 0.15, 1]}, {start: 1.2, duration: 0.28, repeat: 3})
+end
+s.animate(earL, {rotate: [-8, 8]}, {duration: 0.5, repeat: 7, yoyo: true, ease: "inOutSine"})
+s.animate(earR, {rotate: [8, -8]}, {duration: 0.5, repeat: 7, yoyo: true, ease: "inOutSine"})
+s.animate(hat, {rotate: [-4, 4]}, {duration: 0.5, repeat: 7, yoyo: true, ease: "inOutSine"})
+
+show s

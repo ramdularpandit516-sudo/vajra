@@ -15,6 +15,7 @@ const PLAYGROUND_URL = SITE_URL;
 const RUNNER_URL = SITE_URL + 'runner.html';
 const DOCS_URL = SITE_URL + '#docs';
 const INSTALL_URL = SITE_URL + '#install';
+const COURSE_URL = SITE_URL + 'course.html';
 
 let outChannel = null;
 let statusBar = null;
@@ -51,7 +52,8 @@ function activate(context) {
     vscode.commands.registerCommand('vajra.openPlayground', () => openUrl(PLAYGROUND_URL)),
     vscode.commands.registerCommand('vajra.openRunner', () => openUrl(RUNNER_URL)),
     vscode.commands.registerCommand('vajra.openDocs', () => openUrl(DOCS_URL)),
-    vscode.commands.registerCommand('vajra.openInstall', () => openUrl(INSTALL_URL))
+    vscode.commands.registerCommand('vajra.openInstall', () => openUrl(INSTALL_URL)),
+    vscode.commands.registerCommand('vajra.openCourse', () => openUrl(COURSE_URL))
   );
 
   // CodeLens buttons above every .vj file: ▶ Run | 📦 Build standalone HTML

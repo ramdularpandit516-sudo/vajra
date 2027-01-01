@@ -1,19 +1,43 @@
-# ⚡ Vajra 5.0 "Titan" — English-first, sentence-simple, HUGE scripting, API & data language (`.vj`)
+# ⚡ Vajra 5.1 "Tagra" — easy, fast, English-first language: scripts, animation & 3D, data charts, full-stack web & authorized security labs (`.vj`)
 
-> **Forget Python boilerplate. Learn Vajra.** — plain-English keywords, **classes with inheritance**, **list comprehensions**, **multi-file modules**, **100+ built-in words & 21 modules**, a built-in **web API server**, **SQLite database**, **statistics**, built-in security, a zero-install **multi-file browser Runner**, a standalone HTML bundler, and a **VS Code extension with 12 runnable templates** that builds complete websites without writing HTML.
+> **Forget Python boilerplate. Learn Vajra.** — plain-English keywords **plus friendly Python-style aliases** (`let`, `def`, `elif`), a **Turbo fast path**, **2D + cartoon + 3D animation** that records real WebM videos, **DataFrames & animated SVG charts**, **27 built-in modules**, a built-in **web API server + SQLite + full-stack scaffold**, a zero-install **multi-file browser Runner**, a **complete free course**, and a **VS Code extension with 16 runnable templates**.
 
-Vajra is a real interpreted programming language — its own lexer, parser, AST interpreter and CLI. **v5.0 "Titan"** adds everything you need to write full programs, not just scripts:
+Vajra is a real interpreted programming language — its own lexer, parser, AST interpreter and CLI. **v5.1 "Tagra"** makes it easier to learn and much more powerful:
 
-- **Language:** `class Child extends Parent` with `super(...)` / `super.method(...)`, list comprehensions `[n * n for n in nums if n % 2 is 0]`, pair loops `for i, x in enumerate(xs)` / `for k, v in map.items()`, `"Hi {}!".format(name)` placeholders, `clone(v)` deep copy, `int(v)`.
-- **Stdlib:** `stats` (mean, median, mode, variance, stddev, percentile, correlation, linearRegression, normalize), `server` (routes, `:params`, `*` wildcards, static files, CORS, JSON/HTML/text/redirect responses), `db` (SQLite via Node 22.5+), `env` (environment variables + script args), `path` (cross-platform path helpers).
-- **Module system:** `use "lib/greet.vj" as greet` — any `.vj` file is a module; `use "mylib" as m` also resolves `vajra_modules/mylib/main.vj`. Works in CLI, VS Code extension, browser Runner and bundled standalone HTML.
-- **Tooling:** `vajra test` test runner (`*.test.vj`), `vajra new <name>` project scaffolder, `vajra serve` web servers, standalone HTML builder that bundles local modules, multi-file browser Runner with share links.
+- **Easier syntax (5.1):** `let x = 5`, `const`, `var` aliases for `set`; `def add(a, b = 1)` / `fn` / `function` / `func` aliases for `task`; Python-style `elif` / `elseif`; BOM-tolerant files.
+- **Faster (5.1):** automatic **Turbo mode** — pure-compute loops, comprehensions and recursion run on a fast synchronous path (loops up to ~4× faster, big gains on arrays and string building).
+- **Animation + 3D (5.1):** `anim` (canvas timeline with rect, circle, ellipse, triangle, star, polygon, path, line, text, image, keyframes, 30+ easings) and `anim3d` (software 3D boxes, spheres, camera moves, grid floor). Both open a player with Play, scrub, PNG frame and a **● Record WebM** button that saves a real video.
+- **Data + charts (5.1):** `table` (DataFrame-lite: CSV auto-conversion, where, sortBy, map, groupBy, groupAgg, join, summary), `plot` (animated SVG bar / line / pie / donut / area charts), `matrix` (linear algebra: det, inverse, multiply, dot, transpose…), `parallel([taskA, taskB])`.
+- **Full-stack websites:** `node vajra.js new shop --fullstack` scaffolds an in-memory API, frontend page and tests; `server.create()` + routes + `app.static("public")` + `app.serve(3000)` + `db.open()` SQLite for real data.
+- **Authorized security toolkit (5.1):** `sec.identify / crack / xorHex / unxorHex / rot13 / ports / headerAudit` — all scope-guarded, for your own labs, CTFs and authorized tests only.
+- **Stdlib (5.0+):** `stats`, `server`, `db` (SQLite via Node 22.5+), `env`, `path`, class inheritance + `super`, comprehensions, pair loops, `format()`, `clone()`, `int()`.
+- **Course (5.1):** a complete free course — **11 modules, 67 lessons, exercises and 11 projects** — at https://ramdularpandit516-sudo.github.io/vajra/course.html (video lessons can be added later and appear automatically).
 
-- 🌐 **Live site + Playground + Docs:** https://ramdularpandit516-sudo.github.io/vajra/
-- 🌐 **Multi-file Browser Runner (zero install):** https://ramdularpandit516-sudo.github.io/vajra/runner.html
-- 🧩 **VS Code extension (.vsix):** https://ramdularpandit516-sudo.github.io/vajra/download/vajra-lang-5.0.0.vsix
-- 📦 **CLI:** `node vajra.js run app.vj` (Node.js 18+; `db` SQLite needs 22.5+)
+- 🎓 **Free complete course:** https://ramdularpandit516-sudo.github.io/vajra/course.html
+- ⚡ **Live site + Playground + Docs:** https://ramdularpandit516-sudo.github.io/vajra/
+- ▶ **Multi-file Browser Runner (zero install):** https://ramdularpandit516-sudo.github.io/vajra/runner.html
+- 🧩 **VS Code extension (.vsix):** https://ramdularpandit516-sudo.github.io/vajra/download/vajra-lang-5.1.0.vsix
+- 💻 **CLI:** `node vajra.js run app.vj` (Node.js 18+; `db` SQLite needs 22.5+)
 - 📄 **File extension:** `.vj`
+
+---
+
+---
+
+## What's new in 5.1 "Tagra"
+
+| Area | What you get |
+|---|---|
+| Easier syntax | `let` / `const` / `var` → variables · `def` / `fn` / `function` / `func` → tasks · `def add(a, b = 1)` parenthesised params · `elif` / `elseif` → `otherwise when` |
+| Turbo speed | Automatic fast synchronous path for pure loops, comprehensions and recursive tasks (no flags, no code changes) |
+| 2D + cartoon animation | `anim.scene`, `rect`, `circle`, `ellipse`, `triangle`, `star`, `polygon`, `path`, `line`, `text`, `image`, `s.animate(el, props, {start, duration, ease, repeat, yoyo})`, `anim.easings()`, `anim.colors()` |
+| 3D animation | `anim3d.scene({grid, yaw, pitch, dist})`, `anim3d.box`, `anim3d.sphere`, `s.animate`, `s.animateCamera({yaw, pitch, zoom})` |
+| WebM video export | Every `anim` / `anim3d` player has **● Record WebM** (canvas `MediaRecorder` → `vajra-animation.webm` / `vajra-3d.webm`) and a **PNG** frame button |
+| DataFrames | `table.from`, `table.csv` (numeric auto-convert), `table.read` (CLI), `rows`, `cols`, `count`, `select`, `head`, `tail`, `sortBy`, `where`, `map`, `groupBy`, `groupAgg`, `join`, `summary`, `toCsv` |
+| Animated charts | `plot.bar`, `plot.line`, `plot.pie`, `plot.donut`, `plot.area` → self-contained animated SVG (`{title, width, height, labelKey, valueKey, colors, animate}`) |
+| Full-stack scaffold | `node vajra.js new <name> --fullstack` → `main.vj`, `lib/api.vj` (`buildApp()`), `public/index.html`, `main.test.vj`; passes `node vajra.js test .` and serves on port 3000 |
+| Authorized security toolkit | `sec.identify`, `sec.crack` (md5/sha256 wordlists), `sec.xorHex`, `sec.unxorHex`, `sec.rot13`, `sec.ports` (CLI, scoped), `sec.headerAudit` (scoped) |
+| Other | `matrix.*` (zeros, ones, identity, from, toList, rows, cols, get, set, transpose, add, sub, scale, multiply, dot, trace, det, inverse), `parallel([tasks])`, CLI `render` command, 16 VS Code templates, 72 snippets, 11 new examples, free complete course |
 
 ---
 
@@ -21,17 +45,19 @@ Vajra is a real interpreted programming language — its own lexer, parser, AST 
 
 | Thing | Python + HTML | Vajra |
 |---|---|---|
-| Statement | `x = 5`, `print(x)`, `def f(a, b=1): return a+b` | `set x 5`, `say x`, `task add with a, b = 1` → `return a + b` |
+| Statement | `x = 5`, `print(x)`, `def f(a, b=1): return a+b` | `let x = 5`, `say x`, `def add(a, b = 1) … give a + b … end` (also `set` / `task … with`) |
 | Classes | `class Dog:` + `def __init__(self)` | `class Dog` → `set name = "x"`, `task init with n` → `me.name = n` |
 | Inheritance | `class Puppy(Dog)` + `super().__init__()` | `class Puppy extends Dog` + `super(name)` + `super.speak()` |
 | Comprehensions | `[n * n for n in xs if n % 2 == 0]` | `[n * n for n in xs if n % 2 is 0]` — same idea |
 | Lambdas | `lambda x: x * 2` | `with x => x * 2` |
 | Modules | `import lib` + packaging | `use "lib.vj" as lib` — any `.vj` file is a module |
 | Blocks | strict indentation | closed with `end` / `done` — no indentation stress |
-| Built-ins | stdlib + pip packages | **100+ built-in words & 21 modules**, zero imports |
+| Built-ins | stdlib + pip packages | **100+ built-in words & 27 modules**, zero imports |
 | Web API | Flask/FastAPI + pip + venv | `server.create()` → `app.get(...)` → `node vajra.js serve api.vj` |
 | SQLite | `sqlite3` module | `db.open("app.db")` → `db.query(...)`, `db.run(...)` |
 | Stats | `statistics` / numPy | `stats.mean / median / stddev / percentile / correlation` |
+| Animation / 3D | Manim / Three.js + toolchain | `anim.scene(...)` / `anim3d.scene(...)` → canvas player, **Record WebM** video, one file |
+| Data & charts | pandas + matplotlib + notebook | `table.csv(...)` + `plot.bar(...)` → animated SVG, zero setup |
 | Testing | pytest | `assert(...)` + `node vajra.js test .` (runs `*.test.vj`) |
 | Packaging | pip / venv / build tools | zero install in the browser; one file for the CLI |
 | Website | HTML + CSS + JS + framework + build chain | `web.page(...)` + `show page` — complete sections in a few lines |
@@ -54,17 +80,17 @@ Vajra is a real interpreted programming language — its own lexer, parser, AST 
 
 ### 2. VS Code extension (recommended for daily coding)
 
-Install [`vajra-lang-5.0.0.vsix`](https://ramdularpandit516-sudo.github.io/vajra/download/vajra-lang-5.0.0.vsix) once — **the engine is bundled; no Node.js, npm or Python needed**:
+Install [`vajra-lang-5.1.0.vsix`](https://ramdularpandit516-sudo.github.io/vajra/download/vajra-lang-5.1.0.vsix) once — **the engine is bundled; no Node.js, npm or Python needed**:
 
 ```bash
-code --install-extension vajra-lang-5.0.0.vsix
+code --install-extension vajra-lang-5.1.0.vsix
 ```
 
 Or in VS Code: `Ctrl+Shift+X` → `...` → **Install from VSIX…** → pick the file.
 
 Then open any `.vj` file and press **▶ Run Vajra** (CodeLens / title bar / `Ctrl+Alt+R` / right-click). Output goes to **Output → Vajra**; pages built with `show` open in the **Vajra Preview** panel. Press `Ctrl+Alt+B` for standalone HTML.
 
-**Starting a project?** Press `Ctrl+Alt+N` (**Vajra: New .vj File from Template**) and pick one of **12 runnable templates**: Starter, Landing page, Portfolio, Documentation, Dashboard, Contact page, Security lab report, Startup landing, Classes & lambdas tour, **API server (v5)**, **Data report (v5)**, or Blank. The extension also ships **64 snippets**, syntax highlighting, auto-indent/folding, live plain-English error squiggles, and quick links to the Playground, Runner and Docs.
+**Starting a project?** Press `Ctrl+Alt+N` (**Vajra: New .vj File from Template**) and pick one of **16 runnable templates**: Starter, Landing page, Portfolio, Documentation, Dashboard, Contact page, Security lab report, Startup landing, Classes & lambdas tour, API server, Data report, **🎬 Animation (Record WebM)**, **🧸 Cartoon character**, **🧊 3D scene**, **🧱 Full-stack app**, or Blank. The extension also ships **72 snippets** (including `let`, `def`, `animscene`, `animate`, `scene3d`, `plot`, `table`, `parallel`), syntax highlighting for every 5.1 module, auto-indent/folding, live plain-English error squiggles, and quick links to the **Free Course**, Playground, Runner and Docs.
 
 Source: [`vscode-vajra/`](vscode-vajra/).
 
@@ -74,6 +100,7 @@ Download [`vajra.js`](https://ramdularpandit516-sudo.github.io/vajra/vajra.js) (
 
 ```bash
 node vajra.js new my-app              # scaffold: vajra.json, main.vj, main.test.vj, lib/greet.vj
+node vajra.js new shop --fullstack    # full-stack website: API + frontend + tests
 cd my-app
 node ../vajra.js run main.vj          # run a script (extra args are available via env.args())
 node ../vajra.js serve main.vj        # same as run — for server.create() apps (or: serve file.vj 8080)
@@ -81,6 +108,7 @@ node ../vajra.js test .               # run all *.test.vj files (exit 1 on failu
 node ../vajra.js eval "say 2 ** 16"   # run inline code
 node ../vajra.js check main.vj        # syntax check only
 node ../vajra.js build main.vj        # standalone main.html (bundles every used module)
+node ../vajra.js render anim.vj       # animation / 3D / chart / page → HTML player (● Record WebM)
 node ../vajra.js repl                 # multi-line interactive shell
 node ../vajra.js version
 node ../vajra.js help
@@ -297,6 +325,8 @@ node vajra.js test app.test.vj
 Each file runs in its own engine; failures print the error with line number, the summary reports pass/fail counts, and the process exits with code 1 if anything failed.
 
 ### Keywords (+ natural aliases)
+
+**v5.1 friendly aliases:** variables `let x = 5`, `const x = 5`, `var x = 5`; functions `def name(a, b = 1) … end`, `fn`, `function`, `func` (or classic `task name with a, b = 1 … give … end`); conditionals `elif` / `elseif` for `otherwise when`. Current keywords:
 
 `set` · `say` · `if` / `else if` / `else` (classic: `when` / `otherwise`, `otherwise when`) · `end` / `done` · `while` · `repeat` · `for` · `task` / `return` (classic `give`) · `try` / `catch` / `finally` / `throw` · `class` / `new` / `extends` / `super` · `use` / `as` · `stop` · `scope` · `show` · `me`
 
@@ -517,6 +547,110 @@ show page
 
 ---
 
+---
+
+## 5.1 superpowers
+
+### Animation, cartoon & 3D
+
+```vajra
+// 2D + cartoon: shapes, keyframes, easings → canvas player → Record WebM
+set s anim.scene({w: 1280, h: 720, duration: 5, fps: 60, gradient: ["#070b18", "#1b1040"], title: "My animation"})
+set orb anim.circle({x: 220, y: 360, r: 90, color: "#7c5cff", glow: "#7c5cff", glowBlur: 40})
+set star anim.star({x: 900, y: 240, points: 5, r: 70, color: "#facc15"})
+set smile anim.path({d: "M 520 280 Q 640 420 760 280", stroke: "#22d3ee", strokeWidth: 10})
+set hat anim.polygon({points: [[480, 92], [570, 158], [390, 158]], color: "#22d3ee"})
+set label anim.text("Vajra 5.1", {x: 640, y: 110, size: 64, color: "#ffffff", align: "center"})
+s.add([orb, star, smile, hat, label])
+s.animate(orb, {x: [220, 900], rotate: [0, 360]}, {duration: 3, ease: "inOutCubic", repeat: 1, yoyo: true})
+s.animate(star, {rotate: [0, 360], scale: [1, 1.3, 1]}, {duration: 2, ease: "outElastic"})
+s.animate(label, {opacity: [0, 1], y: [150, 110]}, {start: 0.4, duration: 1, ease: "outBack"})
+show s                       // node vajra.js render anim.vj → open HTML → ● Record WebM
+
+// 3D: boxes + spheres + camera
+set world anim3d.scene({w: 1280, h: 720, duration: 6, grid: true, gradient: ["#050816", "#150b33"]})
+set cube world.add(anim3d.box({x: 0, y: 0, z: 0, w: 160, h: 160, d: 160, color: "#7c5cff", edge: "rgba(255,255,255,0.35)"}))
+set ball world.add(anim3d.sphere({x: 190, y: -30, z: 0, r: 36, color: "#22d3ee", glow: "#22d3ee"}))
+world.animate(cube, {ry: [0, 360], y: [-30, 20]}, {duration: 6, ease: "linear"})
+world.animate(ball, {x: [190, 0, -190, 0, 190], z: [0, 190, 0, -190, 0]}, {duration: 6})
+world.animateCamera({yaw: 30, zoom: 1.12}, {duration: 3, ease: "inOutSine", yoyo: true, repeat: 1})
+show world
+```
+
+Shapes: `anim.rect({x,y,w,h,radius})`, `anim.circle({x,y,r})`, `anim.ellipse({x,y,rx,ry})`, `anim.triangle({x,y,w,h})`, `anim.star({x,y,points,r,inner})`, `anim.polygon({points:[[x,y],...]})`, `anim.path({d, stroke, strokeWidth})`, `anim.line({x1,y1,x2,y2,color,width})`, `anim.text("...", {x,y,size,color,align,weight})`, `anim.image("url-or-data-uri", {x,y,w,h})`. Animate any of `x, y, rotate, scale, opacity, r, w, h, size, color` with keyframe lists. Easings: `linear, ease, easeIn, easeOut, easeInOut, in/out/inOut` × `Quad, Cubic, Quart, Quint, Sine, Expo, Circ, Back, Elastic, Bounce` — list them with `anim.easings()`.
+
+### DataFrames & charts
+
+```vajra
+set sales table.csv("month,sales\nJan,42\nFeb,58\nMar,51\nApr,77")
+say "top: " + table.rows(table.sortBy(sales, "sales", "desc"))[0].month
+set big table.where(sales, with r => r.sales above 50)
+set byMonth = table.groupAgg(sales, "month", {sales: ["sum", "mean", "count"]})
+say json.build(table.summary(sales))      // count, sum, mean, min, max, stddev per numeric column
+show plot.bar(table.rows(sales), {labelKey: "month", valueKey: "sales", title: "Monthly sales", width: 680, height: 380})
+```
+
+`table.join(orders, products, "id")` joins on a shared column. Charts: `plot.bar`, `plot.line`, `plot.pie`, `plot.donut`, `plot.area` (self-contained animated SVG; options `{title, width, height, labelKey, valueKey, colors, animate, bg, fg}`).
+
+### Full-stack websites
+
+```bash
+node vajra.js new myshop --fullstack   # main.vj, lib/api.vj, public/index.html, main.test.vj
+cd myshop
+node ../vajra.js test .                # API tests with app.handle() — pass in browser too
+node ../vajra.js serve main.vj         # → http://localhost:3000
+```
+
+```vajra
+// lib/api.vj — buildApp() returns a server app; routes use tasks or lambdas
+set app server.create()
+
+task listItems with req
+  give server.json(items)
+end
+
+task createItem with req
+  set item = {id: nextId, name: str(req.body.name)}
+  nextId += 1
+  items.push(item)
+  give server.json(item, 201)
+end
+
+app.get("/api/items", listItems)
+app.post("/api/items", createItem)
+app.delete("/api/items/:id", with req => server.json({deleted: int(req.params.id)}))
+app.static("public")                   // frontend files
+app.serve(3000, {cors: true})          // CLI only
+```
+
+- In-memory `app.handle({method, path, body})` tests routes without opening a port (browser + CLI).
+- SQLite: `set db = db.open("app.db")`, then `db.exec`, `db.run(sql, params)`, `db.query`, `db.get`, `db.tables`, `db.close` (CLI, Node 22.5+, always use `?` placeholders).
+- Frontend: plain HTML/JS in `public/` using `fetch('/api/items')`, or generate pages with `web.page(...)`.
+
+### Matrices, parallel & security labs
+
+```vajra
+set m matrix.from([[4, 7], [2, 6]])
+say "det = " + str(matrix.det(m))                 // 10
+say json.build(matrix.toList(matrix.inverse(m)))  // [[0.6, -0.7], [-0.2, 0.4]]
+
+say str(parallel([loadA, loadB]))                 // async tasks run at the same time, results in order
+
+// Authorized security-lab helpers (scope-guarded; only test systems you own or are allowed to test)
+say sec.identify("5d41402abc4b2a76b9719d911017c592")      // "md5"
+say sec.crack("5d41402abc4b2a76b9719d911017c592", ["admin", "hello"])  // "hello"
+say sec.xorHex("secret", "key")                          // hex string; sec.unxorHex(hex, "key") reverses it
+say sec.rot13("Vajra")                                   // "Iine n"
+```
+
+`sec.ports("127.0.0.1", [80, 443, 3000], {timeout: 500})` (CLI, requires `scope "127.0.0.1"` first) returns `{host, open, checked}`. `sec.headerAudit(url)` (requires scope) returns `{url, status, headers, missing, score}`.
+
+### The free complete course
+
+[`course.html`](https://ramdularpandit516-sudo.github.io/vajra/course.html) — 11 modules, 67 lessons, exercises with solutions, 11 projects, cheat sheet and a progress tracker saved in your browser. Every example has **▶ Run in Runner**. Video lessons can be added later in `course/videos/` + `course/videos.js` and appear automatically in the matching module.
+
+---
+
 ## Built-in words & modules
 
 | Category | Words |
@@ -548,6 +682,12 @@ show page
 | `http` | `http.get(url, headers?)`, `http.post(url, body?, headers?)`, `http.put`, `http.patch`, `http.delete`, `http.head`, `http.json` → `{status, ok, body, headers, url}` — all scope-guarded |
 | `file` | `read, write, append, exists, delete, list, isFile, isDir, mkdir, size, copy, move, readLines, writeLines, readJson, writeJson` — CLI only |
 | `web` | `page, nav, hero, heading, p, text, card, grid, stack, button, link, input, form, list, code, table, tag, note, footer, raw` + v4/v5 builders listed above |
+| `anim` (5.1) | `scene, rect, circle, ellipse, triangle, star, polygon, path, line, text, image, box, add, animate, html, duration, ease, easings, colors` — 2D/cartoon canvas timeline + WebM recording player |
+| `anim3d` (5.1) | `scene, box, sphere, add, html, duration` + scene methods `animate`, `animateCamera`, `camera` — software 3D engine + WebM recording |
+| `plot` (5.1) | `bar, line, pie, donut, area, colors` — animated self-contained SVG charts |
+| `table` (5.1) | `from, csv, read, toCsv, cols, rows, count, select, head, tail, sortBy, groupBy, groupAgg, join, summary, where, map` — DataFrame-lite |
+| `matrix` (5.1) | `zeros, ones, identity, from, toList, rows, cols, get, set, transpose, add, sub, scale, multiply, dot, trace, det, inverse` |
+| `sec` (5.1) | `identify, crack, xorHex, unxorHex, rot13, ports, headerAudit` — authorized security-lab helpers (network tools scope-guarded; `ports` CLI only) |
 
 ---
 
@@ -555,7 +695,7 @@ show page
 
 - **Scope Guard:** declare `scope "lab.local"` (or `"*.example.com"`) before any network call. Hosts outside your scope are blocked with a clear error.
 - **Safe HTML:** `web.p/card/button/...` and `web.el` escape all text; `javascript:` / `data:` links are blocked; attributes are escaped and event handlers are stripped.
-- **Sandboxed Preview:** websites run in a sandboxed iframe (`sandbox="allow-scripts allow-forms"`) — they cannot read the parent page.
+- **Sandboxed Preview:** previews run in a sandboxed iframe (`sandbox="allow-scripts allow-forms allow-downloads"`) — they cannot read the parent page; downloads let animation players save WebM videos and PNG frames.
 - **Limits:** 2,000,000 steps + recursion depth 200 — infinite loops stop with a clean error instead of hanging.
 - **No hidden eval:** a pure AST interpreter; scripts cannot execute arbitrary JavaScript.
 - **Plain-English errors** — every message has a line number and a `Did you mean…?` fix-it hint.
@@ -569,14 +709,18 @@ show page
 ```
 vajra.js                     # full engine + CLI (browser + Node)
 index.html                   # live site: how-to, playground, docs, install (GitHub Pages)
+course.html                  # complete free course: 11 modules, 67 lessons, projects, cheat sheet
+course/videos.js             # video-lesson manifest (add videos later; course.html picks them up)
+course/README.md             # how to add video lessons
 runner.html                  # self-contained multi-file browser Runner — generated
 scripts/runner.template.html # Runner source template (edited by hand)
-examples/                    # sample .vj scripts (tour.vj, inheritance.vj, comprehensions.vj,
-                             #   server-demo.vj, db-demo.vj, app.test.vj, modules.vj, site.vj, …)
-tests/run-tests.js           # engine tests: 61 tests (node tests/run-tests.js)
+examples/                    # sample .vj scripts (tour.vj, inheritance.vj, comprehensions.vj, server-demo.vj,
+                             #   db-demo.vj, app.test.vj, modules.vj, site.vj, animation.vj, cartoon.vj,
+                             #   anim3d.vj, plot.vj, table.vj, fullstack.vj, …)
+tests/run-tests.js           # engine tests: 71 tests (node tests/run-tests.js)
 tests/test-extension.js      # VS Code extension tests with a mocked vscode API (18 tests)
 bin/vajra.js                 # npm bin wrapper
-vscode-vajra/                # VS Code extension source (grammar, 64 snippets, 12 templates, extension.js)
+vscode-vajra/                # VS Code extension source (grammar, 72 snippets, 16 templates, extension.js)
 download/                    # built .vsix files served by GitHub Pages
 scripts/build-runner.js      # runner.html generator (npm run build:runner)
 scripts/package-extension.js # VSIX packager, zero npm deps (npm run build:vsix)
@@ -589,7 +733,8 @@ scripts/package-extension.js # VSIX packager, zero npm deps (npm run build:vsix)
 - [x] v3.0 "English-first" — natural English keywords and word operators, multi-line expressions, triple-quoted raw strings, smart `web.*` defaults, literal `web.code`, plain-English errors with suggestions, 8 VS Code templates + diagnostics
 - [x] v4.0 "Powerhouse" — classes (`class/new/me/init`), `use` modules, lambdas, default params, ternary, `in`/`not in`, slices, compound assignment, `**`, `throw/finally`, dot methods on strings/lists/maps, expanded stdlib, 19 new `web.*` builders, 10 VS Code templates + 57 snippets, multi-line REPL, `eval` and `check` CLI commands
 - [x] v5.0 "Titan" — class inheritance + `super`, list comprehensions, pair loops, `format()`, `clone()`, `int()`, `stats`, `server` (web API), `db` (SQLite), `env`, `path`, `vajra_modules` resolution, `test` / `new` / `serve` CLI commands, module bundling in `build`, multi-file browser Runner (files panel, share links, auto-save, standalone export), 12 VS Code templates + 64 snippets
-- [ ] v5.1 — code formatter, `vajra_modules` package manager, more templates and examples
+- [x] v5.1 "Tagra" — friendly syntax (`let/const/var`, `def/fn/function`, `elif/elseif`, parenthesised params), Turbo fast path, 2D + cartoon + 3D animation with WebM recording (`anim`, `anim3d`), DataFrame-lite `table`, animated SVG `plot`, `matrix`, `parallel`, authorized security toolkit `sec`, full-stack scaffold `new --fullstack`, CLI `render`, complete free course, 16 VS Code templates + 72 snippets + 11 new examples
+- [ ] v5.2 — code formatter, `vajra_modules` package manager, user video lessons on the course, more templates
 - [ ] v6.0 — bytecode compiler for speed + browser build tool
 - [ ] Open VSX / Marketplace public listing (after publisher account setup)
 

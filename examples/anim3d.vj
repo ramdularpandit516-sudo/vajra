@@ -1,0 +1,27 @@
+// anim3d.vj — a rotating 3D cube + orbiting spheres, rendered with a software 3D engine
+// Render:  node vajra.js render examples/anim3d.vj  → open HTML → Record WebM
+
+set s anim3d.scene({
+  w: 1280, h: 720, duration: 6, fps: 60,
+  gradient: ["#050816", "#150b33", "#06243a"],
+  title: "Vajra 3D",
+  grid: true, gridColor: "rgba(34,211,238,0.22)",
+  yaw: 28, pitch: 16, dist: 760
+})
+
+set cube s.add(anim3d.box({x: 0, y: -10, z: 0, w: 160, h: 160, d: 160, color: "#7c5cff", edge: "rgba(255,255,255,0.35)", glow: "#7c5cff", glowBlur: 26}))
+set core s.add(anim3d.sphere({x: 0, y: -10, z: 0, r: 42, color: "#22d3ee", glow: "#22d3ee", glowBlur: 30}))
+
+set orbit1 s.add(anim3d.sphere({x: 190, y: -10, z: 0, r: 26, color: "#f472b6"}))
+set orbit2 s.add(anim3d.sphere({x: -190, y: -10, z: 0, r: 22, color: "#facc15"}))
+set floor1 s.add(anim3d.box({x: 0, y: 160, z: 0, w: 420, h: 14, d: 420, color: "#1e293b", edge: "rgba(148,163,184,0.25)"}))
+
+s.animate(cube, {ry: [0, 360], y: [-30, 10, -30]}, {duration: 6, ease: "linear"})
+s.animate(cube, {rz: [0, 360]}, {duration: 12, ease: "linear"})
+s.animate(core, {scale: [0.85, 1.15, 0.85], glow: ["#22d3ee", "#7c5cff", "#22d3ee"]}, {duration: 2, repeat: 2, ease: "inOutSine"})
+s.animate(orbit1, {x: [190, 0, -190, 0, 190], z: [0, 190, 0, -190, 0], y: [-10, 40, -10, 40, -10]}, {duration: 6, ease: "linear"})
+s.animate(orbit2, {x: [-190, 0, 190, 0, -190], z: [0, -190, 0, 190, 0], y: [-10, 40, -10, 40, -10]}, {duration: 6, ease: "linear"})
+s.animateCamera({yaw: 20, pitch: 12, zoom: 1.04}, {duration: 3, ease: "inOutSine", yoyo: true, repeat: 1})
+s.animateCamera({yaw: 36, pitch: 20, zoom: 1.12}, {start: 3, duration: 3, ease: "inOutSine"})
+
+show s

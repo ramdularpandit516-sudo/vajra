@@ -1370,7 +1370,7 @@ test('v5: vajra_modules resolution + CLI new/test commands', async () => {
   const exOut = job.execFileSync(process.execPath, [vj, 'test', path.join(__dirname, '..', 'examples')], { encoding: 'utf8' });
   assert.ok(exOut.includes('app.test.vj') && /1 passed, 0 failed/.test(exOut), exOut);
   // every example script runs without error
-  for (const f of ['hello.vj', 'classes.vj', 'inheritance.vj', 'comprehensions.vj', 'server-demo.vj', 'db-demo.vj', 'modules.vj', 'tour.vj', 'site.vj']) {
+  for (const f of ['hello.vj', 'classes.vj', 'inheritance.vj', 'comprehensions.vj', 'server-demo.vj', 'db-demo.vj', 'modules.vj', 'tour.vj', 'site.vj', 'plot.vj', 'table.vj', 'cartoon.vj', 'anim3d.vj', 'animation.vj', 'fullstack.vj']) {
     const res = await run(fs.readFileSync(path.join(__dirname, '..', 'examples', f), 'utf8'), { baseDir: path.join(__dirname, '..', 'examples') });
     assert.strictEqual(res.error, null, f + ': ' + JSON.stringify(res.error));
   }
@@ -1396,6 +1396,218 @@ test('v5: error messages for new syntax', async () => {
   assert.ok(/needs a non-empty list of numbers/.test(e8.error.message), e8.error.message);
   const e9 = await run('say [x for x in [1, 2]');
   assert.ok(/Missing '\]' to close the list comprehension/.test(e9.error.message), e9.error.message);
+});
+
+test('v5.1: easier syntax (let/const/var, fn/def/function, elif, paren params)', async () => {
+  const r = await ok([
+    'let a = 2',
+    'const b = 3',
+    'var total = a + b',
+    'def add(x, y)',
+    '  give x + y',
+    'end',
+    'fn mul(x, y = 4)',
+    '  give x * y',
+    'end',
+    'say add(2, 3)',
+    'say mul(5)',
+    'say mul(5, 6)',
+    'if total is 99 then',
+    '  say "wrong"',
+    'elif total is 5 then',
+    '  say "five"',
+    'else',
+    '  say "other"',
+    'end',
+    'set nums [1, 2, 3]',
+    'say [n * 2 for n in nums]'
+  ].join('\n'));
+  assert.deepStrictEqual(r.output, ['5', '20', '30', 'five', '[2, 4, 6]']);
+});
+
+test('v5.1: Turbo mode fast path gives correct results', async () => {
+  const r = await ok([
+    'task fib with n',
+    '  when n < 2 then',
+    '    give n',
+    '  end',
+    '  give fib(n - 1) + fib(n - 2)',
+    'end',
+    'say fib(18)',
+    'set t 0',
+    'for i from 1 to 1000',
+    '  set t t + i',
+    'end',
+    'say t',
+    'set words [w.upper() for w in ["a", "b", "c"]]',
+    'say words.join("-")'
+  ].join('\n'));
+  assert.deepStrictEqual(r.output, ['2584', '500500', 'A-B-C']);
+});
+
+test('v5.1: anim module (scene, shapes, html player, ease, colors)', async () => {
+  const r = await ok([
+    'set s anim.scene({w: 640, h: 360, duration: 2.5, fps: 30, gradient: ["#0b1020", "#1b1040"], title: "Demo"})',
+    'set glow anim.circle({x: 120, y: 100, r: 90, color: "#7c5cff", opacity: 0.3})',
+    'set r anim.rect({x: 200, y: 120, w: 120, h: 80, color: "#22d3ee", radius: 16, glow: "#22d3ee"})',
+    'set t anim.text("Vajra", {x: 320, y: 300, size: 48, color: "#fff", align: "center"})',
+    'set e anim.ellipse({x: 400, y: 180, rx: 70, ry: 40, color: "#f472b6"})',
+    'set st anim.star({x: 500, y: 80, points: 5, r: 40, color: "#facc15"})',
+    'set tr anim.triangle({x: 80, y: 280, w: 90, h: 80, color: "#34d399"})',
+    'set pg anim.polygon({points: [[10, 10], [50, 10], [30, 40]], color: "#fb923c"})',
+    'set pa anim.path({d: "M 20 320 Q 120 260 220 320", stroke: "#fff", strokeWidth: 4})',
+    'set ln anim.line({x1: 20, y1: 20, x2: 200, y2: 20, color: "#22d3ee", width: 3})',
+    's.add(glow)',
+    's.add(r)',
+    's.add([t, e, st, tr, pg, pa, ln])',
+    's.animate(r, {x: [200, 360], rotate: [0, 12, 0], color: ["#22d3ee", "#7c5cff"]}, {start: 0.2, duration: 1.5, ease: "outBounce", repeat: 1, yoyo: true})',
+    'say s.elements.length',
+    'say s.durationNow()',
+    'set html s.html()',
+    'say html.includes("vjCanvas") and html.includes("Record WebM") and html.includes("__vajraAnim")',
+    'say anim.html(s, {controls: false}).includes("id=\\"vjRange\\"")',
+    'say anim.ease("outBounce", 0.5) > 0.5',
+    'say anim.colors().length'
+  ].join('\n'));
+  assert.deepStrictEqual(r.output, ['9', '2.5', 'true', 'false', 'true', '7']);
+  const bad = await run('set s anim.scene({})\nset r anim.rect({})\ns.add(r)\ns.animate(r, {x: 10}, {ease: "nope"})');
+  assert.ok(/Unknown easing 'nope'/.test(bad.error.message), bad.error && bad.error.message);
+});
+
+test('v5.1: anim3d module (3D box/sphere scene, camera, html player)', async () => {
+  const r = await ok([
+    'set s anim3d.scene({w: 800, h: 450, duration: 3, grid: true, title: "3D demo"})',
+    'set cube s.add(anim3d.box({x: 0, y: 0, z: 0, w: 120, h: 120, d: 120, color: "#7c5cff"}))',
+    'set ball s.add(anim3d.sphere({x: 120, y: -40, z: 40, r: 40, color: "#22d3ee"}))',
+    's.animate(cube, {ry: [0, 360], y: [-30, 20]}, {duration: 3, ease: "inOutCubic"})',
+    's.animate(ball, {y: [-80, 60]}, {duration: 1.5, repeat: 1, yoyo: true, ease: "inOutQuad"})',
+    's.animateCamera({yaw: 30, zoom: 1.1}, {duration: 3, ease: "inOutSine"})',
+    'say s.elements.length',
+    'say anim3d.duration(s)',
+    'set html s.html()',
+    'say html.includes("vjCanvas") and html.includes("Record WebM") and html.includes("__vajraAnim")',
+    'say html.includes("inOutCubic")',
+    'say html.includes("vajra-3d.webm")'
+  ].join('\n'));
+  assert.deepStrictEqual(r.output, ['2', '3', 'true', 'true', 'true']);
+  const bad = await run('set s anim.scene({})\nsay anim3d.html(s)');
+  assert.ok(/needs a 3D scene/.test(bad.error.message), bad.error && bad.error.message);
+});
+
+test('v5.1: matrix module (linear algebra)', async () => {
+  const r = await ok([
+    'set a matrix.from([[1, 2], [3, 4]])',
+    'set b matrix.from([[5, 6], [7, 8]])',
+    'say matrix.rows(a) + "x" + matrix.cols(a)',
+    'say matrix.det(a)',
+    'say json.build(matrix.toList(matrix.multiply(a, b)))',
+    'say json.build(matrix.toList(matrix.transpose(a)))',
+    'say json.build(matrix.toList(matrix.inverse(matrix.from([[4, 7], [2, 6]]))))',
+    'say matrix.dot([1, 2, 3], [4, 5, 6])',
+    'say matrix.trace(matrix.identity(3))',
+    'set m matrix.zeros(2, 2)',
+    'matrix.set(m, 0, 1, 9)',
+    'say matrix.get(matrix.add(m, matrix.ones(2, 2)), 0, 1)'
+  ].join('\n'));
+  assert.deepStrictEqual(r.output, ['2x2', '-2', '[[19,22],[43,50]]', '[[1,3],[2,4]]', '[[0.6000000000000001,-0.7000000000000001],[-0.2,0.4]]', '32', '3', '10']);
+  const bad = await run('say matrix.multiply(matrix.ones(2, 3), matrix.ones(2, 3))');
+  assert.ok(/Cannot multiply 2x3 by 2x3/.test(bad.error.message), bad.error && bad.error.message);
+});
+
+test('v5.1: sec module (authorized toolkit + scope guard)', async () => {
+  const r = await ok([
+    'say sec.identify("5d41402abc4b2a76b9719d911017c592")',
+    'say sec.identify("not-a-hash")',
+    'say sec.crack("5d41402abc4b2a76b9719d911017c592", ["apple", "hello", "world"])',
+    'set h sec.xorHex("secret", "k3y")',
+    'say sec.unxorHex(h, "k3y")',
+    'say sec.rot13("Vajra")',
+    'say sec.rot13(sec.rot13("Vajra"))'
+  ].join('\n'));
+  assert.deepStrictEqual(r.output, ['md5', 'unknown', 'hello', 'secret', 'Inwen', 'Vajra']);
+  const bad = await run('say sec.ports("127.0.0.1", [80, 443])');
+  assert.ok(/Scope guard: declare an authorized target first/.test(bad.error.message), bad.error && bad.error.message);
+});
+
+test('v5.1: table module (CSV, filter, groupAgg, join, summary)', async () => {
+  const r = await ok([
+    'set t table.csv("name,team,score\\nAsha,dev,90\\nRavi,dev,70\\nMira,ops,80\\nDev,ops,60")',
+    'say table.count(t)',
+    'say table.cols(t).join(",")',
+    'say table.count(table.where(t, with row => row.score >= 80))',
+    'set top table.sortBy(t, "score", "desc")',
+    'say table.rows(top)[0].name',
+    'set g table.groupAgg(t, "team", {score: ["sum", "mean", "count"]})',
+    'say table.rows(g)[0].score_sum + " " + table.rows(g)[0].score_count + " " + table.rows(g)[1].score_mean',
+    'set teams table.from([{team: "dev", lead: "Purav"}, {team: "ops", lead: "Asha"}])',
+    'set j table.join(t, teams, "team")',
+    'say table.count(j) + " " + table.rows(j)[0].lead',
+    'say table.toCsv(table.select(t, ["name", "score"])).split("\\n").length',
+    'say table.summary(t)[0].max',
+    'say table.rows(table.head(t, 2)).length + " " + table.rows(table.tail(t, 1)).length'
+  ].join('\n'));
+  assert.deepStrictEqual(r.output, ['4', 'name,team,score', '2', 'Asha', '160 2 70', '4 Purav', '5', '90', '2 1']);
+  const bad = await run('say table.count([1, 2])');
+  assert.ok(/needs a table/.test(bad.error.message), bad.error && bad.error.message);
+});
+
+test('v5.1: plot module (animated SVG charts)', async () => {
+  const r = await ok([
+    'set bar plot.bar([{label: "Jan", value: 12}, {label: "Feb", value: 19}, {label: "Mar", value: 7}], {title: "Sales"})',
+    'set line plot.line({a: 3, b: 9, c: 5}, {title: "Trend"})',
+    'set pie plot.pie([["Dev", 60], ["Ops", 40]], {title: "Teams"})',
+    'set donut plot.donut([10, 20, 30])',
+    'set area plot.area([5, 8, 6, 11])',
+    'say bar.startsWith("<svg") and bar.includes("vjBar") and bar.includes("Sales")',
+    'say line.includes("vjLine")',
+    'say pie.includes("vjSlice")',
+    'say donut.includes("vjSlice") and area.includes("vjFade")',
+    'say plot.bar([1, 2], {animate: false}).includes("class=\\"vj-bar\\"")',
+    'say plot.colors().length >= 5'
+  ].join('\n'));
+  assert.deepStrictEqual(r.output, ['true', 'true', 'true', 'true', 'false', 'true']);
+  const bad = await run('say plot.bar([])');
+  assert.ok(/at least one data point/.test(bad.error.message), bad.error && bad.error.message);
+});
+
+test('v5.1: parallel builtin runs tasks concurrently', async () => {
+  const r = await ok([
+    'task one',
+    '  sleep(60)',
+    '  give 21',
+    'end',
+    'task two',
+    '  sleep(60)',
+    '  give 21',
+    'end',
+    'set res parallel([one, two])',
+    'say json.build(res)',
+    'let direct parallel([with => 1 + 1])',
+    'say json.build(direct)'
+  ].join('\n'));
+  assert.deepStrictEqual(r.output, ['[21,21]', '[2]']);
+  const bad = await run('say parallel([1, 2])');
+  assert.ok(/needs tasks in the list/.test(bad.error.message), bad.error && bad.error.message);
+});
+
+test('v5.1: CLI render + fullstack scaffold', async () => {
+  const job = require('child_process');
+  const vj = path.join(__dirname, '..', 'vajra.js');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vajra51-'));
+  const script = path.join(dir, 'card.vj');
+  fs.writeFileSync(script, 'set s anim.scene({w: 320, h: 180, duration: 1})\nset r anim.rect({x: 20, y: 20, w: 100, h: 60})\ns.add(r)\ns.animate(r, {x: [20, 180]}, {duration: 1})\nshow s\n');
+  const outHtml = path.join(dir, 'card.html');
+  const renderOut = job.execFileSync(process.execPath, [vj, 'render', script, outHtml], { encoding: 'utf8' });
+  assert.ok(/Rendered/.test(renderOut) && fs.existsSync(outHtml));
+  const html = fs.readFileSync(outHtml, 'utf8');
+  assert.ok(html.includes('Record WebM') && html.includes('vjCanvas'));
+  const fsOut = job.execFileSync(process.execPath, [vj, 'new', 'shop', '--fullstack'], { cwd: dir, encoding: 'utf8' });
+  assert.ok(/full-stack Vajra website/.test(fsOut));
+  assert.ok(fs.existsSync(path.join(dir, 'shop', 'public', 'index.html')) && fs.existsSync(path.join(dir, 'shop', 'lib', 'api.vj')));
+  const testOut = job.execFileSync(process.execPath, [vj, 'test', '.'], { cwd: path.join(dir, 'shop'), encoding: 'utf8' });
+  assert.ok(/1 passed, 0 failed/.test(testOut), testOut);
+  const appRes = await run('use "lib/api.vj" as api\nset app api.buildApp()\nset r app.handle({method: "GET", path: "/api/health"})\nsay r.status\nsay json.parse(r.body).ok', { baseDir: path.join(dir, 'shop') });
+  assert.deepStrictEqual(appRes.output, ['200', 'true']);
 });
 
 (async () => {

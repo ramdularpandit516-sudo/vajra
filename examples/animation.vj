@@ -1,0 +1,49 @@
+# Vajra 5.1 — animated title card, drawn on a timeline and exported as video.
+# Render a standalone player:  node vajra.js render examples/animation.vj
+# Then open the HTML and press "● Record WebM" — or preview it in the Runner.
+
+set s anim.scene({w: 1280, h: 720, fps: 60, duration: 6, gradient: ["#070b18", "#1b1040", "#0b2942"], title: "Vajra 5.1"})
+
+# Soft glow orbs in the background
+set glow1 anim.circle({x: 200, y: 140, r: 230, color: "#7c5cff", opacity: 0.26, glow: "#7c5cff", glowBlur: 120})
+set glow2 anim.circle({x: 1090, y: 610, r: 250, color: "#22d3ee", opacity: 0.2, glow: "#22d3ee", glowBlur: 120})
+s.add(glow1)
+s.add(glow2)
+
+# Thin ring pulsing behind the title
+set ring anim.circle({x: 640, y: 330, r: 250, color: "rgba(0,0,0,0)", stroke: "#7c5cff", strokeWidth: 3, opacity: 0.35})
+s.add(ring)
+
+# Orbiting dot that sweeps across the frame
+set dot anim.circle({x: 640, y: 180, r: 11, color: "#f472b6", glow: "#f472b6", glowBlur: 28})
+s.add(dot)
+
+# Title, subtitle and pill badge
+set title anim.text("VAJRA 5.1", {x: 640, y: 330, size: 128, color: "#ffffff", align: "center", weight: "800", glow: "#7c5cff", glowBlur: 34})
+set sub anim.text("animate · chart · record · ship", {x: 640, y: 420, size: 34, color: "#a5b4fc", align: "center", weight: "600"})
+set pill anim.rect({x: 520, y: 478, w: 240, h: 54, radius: 27, color: "#22d3ee"})
+set pillText anim.text("TAGRA EDITION", {x: 640, y: 506, size: 22, color: "#04121c", align: "center", weight: "800"})
+set line anim.line({x1: 120, y1: 620, x2: 120, y2: 620, color: "#22d3ee", width: 4, opacity: 0.8, glow: "#22d3ee", glowBlur: 16})
+
+s.add(title)
+s.add(sub)
+s.add(pill)
+s.add(pillText)
+s.add(line)
+
+# Timeline — everything is measured in seconds
+s.animate(title, {opacity: [0, 1], y: [410, 330], scale: [0.7, 1]}, {start: 0.15, duration: 1.0, ease: "outBack"})
+s.animate(ring, {scale: [0.6, 1.15, 1], opacity: [0, 0.5, 0.3]}, {start: 0.3, duration: 1.6, ease: "outCubic"})
+s.animate(sub, {opacity: [0, 1], y: [455, 420]}, {start: 0.85, duration: 0.9, ease: "outCubic"})
+s.animate(pill, {opacity: [0, 1], scale: [0.4, 1]}, {start: 1.5, duration: 0.55, ease: "outBack"})
+s.animate(pillText, {opacity: [0, 1]}, {start: 1.65, duration: 0.5, ease: "outCubic"})
+s.animate(line, {x2: 1160, y2: 620}, {start: 0.6, duration: 2.4, ease: "inOutCubic"})
+s.animate(dot, {x: [80, 640, 1200], y: [180, 240, 520], scale: [2.4, 1.6, 2.4]}, {start: 0.2, duration: 4.6, ease: "inOutSine"})
+s.animate(glow1, {x: [200, 360, 200], opacity: [0.26, 0.42, 0.26]}, {start: 0, duration: 3, ease: "inOutSine", repeat: 1, yoyo: true})
+s.animate(glow2, {x: [1090, 930, 1090], opacity: [0.2, 0.36, 0.2]}, {start: 0, duration: 3, ease: "inOutSine", repeat: 1, yoyo: true})
+s.animate(title, {opacity: [1, 1, 0]}, {start: 4.9, duration: 1.0, ease: "inQuad"})
+s.animate(sub, {opacity: [1, 1, 0]}, {start: 4.9, duration: 1.0, ease: "inQuad"})
+s.animate(pill, {opacity: [1, 1, 0]}, {start: 4.9, duration: 1.0, ease: "inQuad"})
+s.animate(pillText, {opacity: [1, 1, 0]}, {start: 4.9, duration: 1.0, ease: "inQuad"})
+
+show s
